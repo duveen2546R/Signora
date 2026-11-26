@@ -16,6 +16,19 @@ def words(text):
     return plan_function_words(text).words
 
 
+def test_letter_before_grammar_classification_is_case_insensitive():
+    for text in ("b consonant", "B consonant", "e vowel"):
+        assert plan_function_words(text).tokens[0].kind == "letter"
+    assert plan_function_words("i have a book").tokens[0].kind == "word"
+
+
+def test_educational_preview_preserves_article_forms():
+    plan = plan_function_words("use a or an", preserve_articles=True)
+    assert plan.words == ["use", "a", "or", "an"]
+    assert plan.tokens[1].kind == "letter"
+    assert plan.omitted == []
+
+
 # --- Omission --------------------------------------------------------------------------------
 
 @pytest.mark.parametrize("text, expected", [

@@ -1,13 +1,31 @@
 export const YT_STATE = { ENDED: 0, PLAYING: 1, PAUSED: 2, BUFFERING: 3, CUED: 5 }
 
-// 'continue': video and avatar run together. 'pause': pause only when a sign overruns its cue.
+// 'continue': video and avatar run together and the video is never paused for the avatar.
+// 'pause': pause only when a sign overruns its cue.
 // 'sync-pause': pause the video at the exact start of every unit, wait for its motion if it is
 // still composing, play the whole sign, and resume the video only when the avatar finishes.
+//
+// In every policy a unit the video reaches by ordinary playback is owed a sign: one the video
+// passes while the avatar is still busy, or while its motion is still composing (`motionPending`),
+// is signed late, in order, never skipped. Only a seek (or starting mid-video) moves the schedule
+// past units, and only a 'sync-pause' unit whose hold the viewer overrode is ever left behind.
 export const OVERRUN_POLICIES = ['continue', 'pause', 'sync-pause']
 
-// A unit with `motionPending: true` is still being composed: it is waited for, never skipped.
 // In 'sync-pause' a pause that lands later than this past the unit's start is snapped back to it.
 const SNAP_TOLERANCE_MS = 40
+// Media time that moves this far from what the wall clock predicts is a seek.
+const SEEK_DRIFT_MS = 750
+// ... or this far, when the page has reported a seek (`noteSeek`) the drift alone would miss.
+const NOTED_SEEK_DRIFT_MS = 150
+// After an advertisement the player restores the lesson stream; its clock is not trusted until then.
+const AD_SETTLE_MS = 500
+
+/** How long a composed motion lasts at its natural speed, or 0 when it does not say. */
+function naturalDurationMs(motion) {
+  const frames = Number(motion?.frameCount)
+  const fps = Number(motion?.fps)
+  return Number.isFinite(frames) && Number.isFinite(fps) && fps > 0 ? (frames / fps) * 1000 : 0
+}
 
 export default class YouTubeSignScheduler {
   constructor({ media, avatar, units, loadMotion, onUnit, onSync, now = () => performance.now(),
@@ -31,8 +49,14 @@ export default class YouTubeSignScheduler {
     this.externalPaused = false
     this.heldUnit = null
     this.holdStartedMs = null
+    // The watchdog's allowance for the sign being held for: maxHoldMs on top of its own length.
+    this.holdBudgetMs = maxHoldMs
     this.overriddenUnit = null
     this.boundaryTimer = null
+    // False until the schedule has been placed at the video's position (first tick, or a seek).
+    this.positioned = false
+    this.adSettleUntil = null
+    this.seekNoted = false
     this.playerState = YT_STATE.CUED
     this.cache = new Map()
     this.lastMediaMs = null
@@ -73,12 +97,32 @@ export default class YouTubeSignScheduler {
       this.avatar.pause?.()
       this.onSync?.('Advertisement playing — signing paused')
     } else {
-      // Ad media time is not lesson media time; do not mistake the swap for a viewer seek.
-      this.lastMediaMs = Number(this.media.getCurrentTime?.() ?? 0) * 1000
+      // Ad media time is not lesson media time; do not mistake the swap for a viewer seek, and
+      // schedule nothing until the player has had a moment to restore the lesson's position.
+      this.lastMediaMs = this._mediaMs()
       this.lastWallMs = this.now()
+      this.adSettleUntil = this.now() + AD_SETTLE_MS
       if (this.playerState === YT_STATE.PLAYING && !this.autoPaused) this.avatar.resume?.()
       this.onSync?.('Advertisement ended')
     }
+  }
+
+  /** Follow the media's own advertisement probe, when it has one, before trusting its clock. */
+  _syncAdvertisement() {
+    const showing = this.media.isAdvertisement?.()
+    if (typeof showing === 'boolean') this.setExternalPause(showing)
+  }
+
+  /**
+   * The page saw the viewer seek. Seeks are also detected from the media clock alone, but only
+   * past SEEK_DRIFT_MS; this catches a short one, so no sign from the old position plays on.
+   */
+  noteSeek() {
+    // YouTube can emit seeking while switching the shared video element into or out of an ad.
+    // Those events do not represent a viewer seeking the lesson and must not clear its queue.
+    this._syncAdvertisement()
+    if (this.externalPaused || this.adSettleUntil !== null) return
+    this.seekNoted = true
   }
 
   /**
@@ -102,10 +146,42 @@ export default class YouTubeSignScheduler {
     return this.autoPaused && this.heldUnit && this.heldUnit !== this.active ? this.heldUnit : null
   }
 
+  /** A unit the video has reached whose motion is still composing; the avatar waits for it. */
+  get waitingUnit() {
+    if (this.active || this.lastMediaMs === null) return null
+    const unit = this.units[this.index]
+    return unit && unit.motionPending && unit.startMs <= this.lastMediaMs ? unit : null
+  }
+
+  /** The unit the avatar is signing, or will sign as soon as it is composed. */
+  get signingUnit() {
+    return this.active ?? this.bufferingUnit ?? this.waitingUnit
+  }
+
   _applyPendingPolicy() {
     if (this.pendingPolicy === null) return
     this.overrunPolicy = this.pendingPolicy
     this.pendingPolicy = null
+    // Only 'sync-pause' holds the video for a sign that is still composing; another mode never
+    // keeps that hold.
+    if (this.overrunPolicy !== 'sync-pause' && !this.active) {
+      if (this.autoPaused) {
+        this._release()
+        this.onSync?.('Video resumed')
+      }
+      this.heldUnit = null
+      this.overriddenUnit = null
+    }
+  }
+
+  /** The avatar must not move: an advertisement, or a pause or stall Signora did not cause. */
+  _avatarFrozen() {
+    return this.externalPaused || (!this.autoPaused
+      && (this.playerState === YT_STATE.PAUSED || this.playerState === YT_STATE.BUFFERING))
+  }
+
+  _mediaMs() {
+    return Number(this.media.getCurrentTime?.() ?? 0) * 1000
   }
 
   _hold(message, unit = this.active) {
@@ -128,6 +204,8 @@ export default class YouTubeSignScheduler {
   }
 
   setPlayerState(state) {
+    // An advertisement's own player events must never be read as the lesson's.
+    this._syncAdvertisement()
     // The viewer pressed play while the scheduler held the video: their choice wins, and the
     // held unit is not paused again.
     if (state === YT_STATE.PLAYING && this.autoPaused) {
@@ -172,13 +250,23 @@ export default class YouTubeSignScheduler {
       const motion = await this.cache.get(unit.id)
       if (motion?.loadError) throw motion.loadError
       if (generation !== this.generation || this.active) return
-      this.avatar.play(this.prepareMotion(motion, unit, this.overrunPolicy))
+      const prepared = this.prepareMotion(motion, unit, this.overrunPolicy)
+      this.avatar.play(prepared)
       this.active = unit
+      // The watchdog allows for the whole sign, at the slowest speed it can play at here.
+      const rate = this.overrunPolicy === 'sync-pause' ? 1
+        : Math.min(1, Number(this.media.getPlaybackRate?.() ?? 1) || 1)
+      this.holdBudgetMs = this.maxHoldMs + naturalDurationMs(prepared) / rate
       this.onSync?.('Signing')
       if (this.overrunPolicy === 'sync-pause' && this.playerState === YT_STATE.PLAYING
           && this.heldUnit !== unit && this.overriddenUnit !== unit) {
-        this._hold('Video paused while the avatar signs')
+        this._holdAt(unit, 'Video paused while the avatar signs', this._mediaMs())
       }
+      // ...and it times the sign, not the wait for it to be composed.
+      if (this.autoPaused) this.holdStartedMs = this.now()
+      // Started while the viewer has paused, the video is stalling or an ad plays: the sign waits
+      // frozen on its first frame and moves only when the lesson does.
+      if (this._avatarFrozen()) this.avatar.pause?.()
     } catch (error) {
       if (generation === this.generation) {
         this.index += 1
@@ -197,17 +285,26 @@ export default class YouTubeSignScheduler {
    */
   _engageSync(unit, mediaMs) {
     if (this.heldUnit !== unit && this.overriddenUnit !== unit && this.playerState === YT_STATE.PLAYING) {
-      this._hold(unit.motionAvailable ? 'Video paused while the avatar signs' : 'Buffering next sign…', unit)
-      if (mediaMs - unit.startMs > SNAP_TOLERANCE_MS && this.media.seekTo) {
-        this.media.seekTo(unit.startMs / 1000, true)
-        this.lastMediaMs = unit.startMs
-      }
+      this._holdAt(unit, unit.motionAvailable ? 'Video paused while the avatar signs' : 'Buffering next sign…', mediaMs)
     }
     if (unit.motionAvailable) this._launch(unit)
   }
 
-  /** One 'sync-pause' scheduling step; `previousMediaMs` is null when this tick was a seek. */
-  _syncStep(mediaMs, previousMediaMs) {
+  /** Hold the video for `unit`, put back on its start if the pause landed past it. */
+  _holdAt(unit, message, mediaMs) {
+    this._hold(message, unit)
+    if (mediaMs - unit.startMs > SNAP_TOLERANCE_MS && this.media.seekTo) {
+      this.media.seekTo(unit.startMs / 1000, true)
+      this.lastMediaMs = unit.startMs
+    }
+  }
+
+  /**
+   * One 'sync-pause' scheduling step. Every unit the video reaches is held for and signed, however
+   * late it is reached (a short caption crossed inside one tick, a backlog left by the other mode):
+   * the video is put back on its start first, so the sign still matches the spoken words.
+   */
+  _syncStep(mediaMs) {
     if (this.active) return
     for (;;) {
       const unit = this.units[this.index]
@@ -217,12 +314,10 @@ export default class YouTubeSignScheduler {
         this._armBoundary(unit, mediaMs)
         return
       }
-      // Crossed by ordinary playback since the last tick, however short the unit: never skipped.
-      const crossed = previousMediaMs !== null && unit.startMs > previousMediaMs
-      const passed = unit.endMs <= mediaMs && !crossed && !held
       const settledWithoutMotion = !unit.motionAvailable && !unit.motionPending
+      // The viewer pressed play while this unit was buffering, and its caption has now gone by.
       const abandoned = this.overriddenUnit === unit && unit.endMs <= mediaMs
-      if (passed || settledWithoutMotion || abandoned) {
+      if (settledWithoutMotion || abandoned) {
         if (held && this.autoPaused) this._release()
         if (held) this.heldUnit = null
         this.index += 1
@@ -251,6 +346,31 @@ export default class YouTubeSignScheduler {
     this.boundaryTimer = null
   }
 
+  /**
+   * 'continue'/'pause': start each unit once the video reaches it, one after another. A unit the
+   * video passes while the avatar is still signing, or while its motion is still composing, is
+   * signed late rather than skipped.
+   */
+  _playStep(mediaMs) {
+    if (this.active) return
+    for (;;) {
+      const unit = this.units[this.index]
+      if (!unit || mediaMs < unit.startMs) return
+      if (unit.motionAvailable) {
+        this._launch(unit)
+        return
+      }
+      if (unit.motionPending) return // composing: wait for it
+      this.index += 1 // settled without motion: nothing to sign
+    }
+  }
+
+  /** Start the schedule where the video already is: units over before then are not owed. */
+  _position(mediaMs) {
+    while (this.index < this.units.length && this.units[this.index].endMs <= mediaMs) this.index += 1
+    this.positioned = true
+  }
+
   _resync(mediaMs) {
     this.generation += 1
     this.active = null
@@ -263,35 +383,38 @@ export default class YouTubeSignScheduler {
     this._applyPendingPolicy()
     this.index = this.units.findIndex((unit) => unit.startMs >= mediaMs)
     if (this.index < 0) this.index = this.units.length
+    this.positioned = true
     this.onSync?.('Resynced after seek')
   }
 
   tick() {
     const wallMs = this.now()
-    const mediaMs = Number(this.media.getCurrentTime?.() ?? 0) * 1000
-    if (this.externalPaused) {
+    // Checked before the clock is read: an ad's media time must never schedule a lesson sign.
+    this._syncAdvertisement()
+    const mediaMs = this._mediaMs()
+    if (this.adSettleUntil !== null && wallMs >= this.adSettleUntil) this.adSettleUntil = null
+    if (this.externalPaused || this.adSettleUntil !== null) {
       this.lastMediaMs = mediaMs
       this.lastWallMs = wallMs
+      this.seekNoted = false
       return
     }
     const current = this.units.find((unit) => mediaMs >= unit.startMs && mediaMs < unit.endMs) ?? null
     this.onUnit?.(current)
 
-    let previousMediaMs = this.lastMediaMs
     if (this.lastMediaMs !== null && this.lastWallMs !== null) {
       const elapsedWall = wallMs - this.lastWallMs
       const expected = this.playerState === YT_STATE.PLAYING
         ? elapsedWall * Number(this.media.getPlaybackRate?.() ?? 1) : 0
-      if (Math.abs((mediaMs - this.lastMediaMs) - expected) > 750) {
-        this._resync(mediaMs)
-        previousMediaMs = null
-      }
+      const threshold = this.seekNoted ? NOTED_SEEK_DRIFT_MS : SEEK_DRIFT_MS
+      if (Math.abs((mediaMs - this.lastMediaMs) - expected) > threshold) this._resync(mediaMs)
     }
+    this.seekNoted = false
     this.lastMediaMs = mediaMs
     this.lastWallMs = wallMs
 
     if (this.active && this.autoPaused && this.holdStartedMs !== null
-        && wallMs - this.holdStartedMs > this.maxHoldMs) {
+        && wallMs - this.holdStartedMs > this.holdBudgetMs) {
       // An avatar that never reports completion must not keep the video paused forever.
       this.avatar.resetToIdle?.()
     }
@@ -314,23 +437,15 @@ export default class YouTubeSignScheduler {
     if (canHold && this.overrunPolicy === 'pause' && mediaMs >= this.active.endMs) {
       this._hold('Video paused while the sign finishes')
     } else if (canHold && this.overrunPolicy === 'sync-pause') {
-      this._hold('Video paused while the avatar signs')
+      // Signing began while the video was not playing (a viewer pause at the boundary); the video
+      // now waits for it, back on the unit's start.
+      this._holdAt(this.active, 'Video paused while the avatar signs', mediaMs)
     }
 
-    if (this.overrunPolicy === 'sync-pause') {
-      this._syncStep(mediaMs, previousMediaMs)
-      this._prefetch()
-      return
-    }
-
-    while (!this.active && this.index < this.units.length && this.units[this.index].endMs <= mediaMs) {
-      this.index += 1
-    }
-    const next = this.units[this.index]
-    if (!this.active && next && mediaMs >= next.startMs && mediaMs < next.endMs) {
-      if (next.motionAvailable) this._launch(next)
-      else if (!next.motionPending) this.index += 1
-    }
+    if (!this.positioned && !this.active) this._position(mediaMs)
+    // A snap-back above moved the video; schedule from where it now is.
+    if (this.overrunPolicy === 'sync-pause') this._syncStep(this.lastMediaMs)
+    else this._playStep(mediaMs)
     this._prefetch()
   }
 }

@@ -4,6 +4,7 @@ import {
   finishedEvent,
   handleCommand,
   isTrustedMessageEvent,
+  nextPlayId,
   readyEvent,
   resolveParentOrigin,
   signEvent,
@@ -94,4 +95,23 @@ test('isTrustedMessageEvent only accepts the resolved origin, never a wildcard',
   assert.equal(isTrustedMessageEvent({ origin: 'https://www.youtube.com' }, 'https://www.youtube.com'), true)
   assert.equal(isTrustedMessageEvent({ origin: 'https://evil.example' }, 'https://www.youtube.com'), false)
   assert.equal(isTrustedMessageEvent(null, 'https://www.youtube.com'), false)
+})
+
+test('the finished event names the play command whose motion ended', () => {
+  let playId = null
+  playId = nextPlayId({ signora: 'cmd', id: 7, method: 'play', args: [] }, playId)
+  playId = nextPlayId({ signora: 'cmd', id: 8, method: 'pause', args: [] }, playId)
+  assert.deepEqual(finishedEvent(playId), { signora: 'event', name: 'finished', playId: 7 })
+})
+
+test('clearing the avatar forgets the play it ended', () => {
+  let playId = nextPlayId({ signora: 'cmd', id: 3, method: 'play' }, null)
+  playId = nextPlayId({ signora: 'cmd', id: 4, method: 'resetToIdle' }, playId)
+  assert.equal(playId, null)
+  assert.deepEqual(finishedEvent(playId), { signora: 'event', name: 'finished' })
+})
+
+test('messages that are not commands leave the play id alone', () => {
+  assert.equal(nextPlayId({ signora: 'ack', id: 9 }, 5), 5)
+  assert.equal(nextPlayId(null, 5), 5)
 })

@@ -29,13 +29,32 @@ export class CaptionsUnavailableError extends Error {
 const PAGE = 'signora-page'
 const CONTENT = 'signora-content'
 
+/**
+ * Whether a captured `/api/timedtext` request belongs to the lesson video. An advertisement plays
+ * in the same player and can fetch its own captions; those name another video in their `v=`
+ * parameter and must never become lesson captions. A URL without `v=` cannot be attributed, so it
+ * is kept, as before.
+ */
+export function isLessonTimedText(url, videoId) {
+  if (!videoId) return true
+  let requested = ''
+  try {
+    requested = new URL(String(url), 'https://www.youtube.com').searchParams.get('v') || ''
+  } catch {
+    return true
+  }
+  return !requested || requested === videoId
+}
+
 /** Narrow postMessage client for the MAIN-world bridge in src/page/bridge.js. */
 export class PageBridge {
-  constructor() {
+  /** `videoId()` names the lesson video now on the page; captions for any other are ignored. */
+  constructor({ videoId = () => '' } = {}) {
     this.nextId = 1
     this.pending = new Map()
     this.captured = []
     this.listeners = new Set()
+    this.videoId = videoId
     this.onMessage = this.onMessage.bind(this)
     window.addEventListener('message', this.onMessage)
   }
@@ -47,6 +66,7 @@ export class PageBridge {
     const payload = data.payload || {}
 
     if (data.type === 'timedtext') {
+      if (!isLessonTimedText(payload.url, this.videoId())) return
       this.captured.push(payload)
       if (this.captured.length > 8) this.captured.shift()
       for (const listener of this.listeners) listener(payload)
@@ -124,6 +144,8 @@ function pickEnglishTrack(tracks, preferred) {
 function fromCaptured(bridge) {
   for (let i = bridge.captured.length - 1; i >= 0; i -= 1) {
     const payload = bridge.captured[i]
+    // Captured before an SPA navigation: another video's captions.
+    if (bridge.videoId && !isLessonTimedText(payload.url, bridge.videoId())) continue
     try {
       return { ...timedTextToVtt(payload.body), url: payload.url }
     } catch {

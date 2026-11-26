@@ -21,6 +21,8 @@ const STATUS_TEXT = {
   'catch-up': 'Video paused while the sign finishes',
   'sync-hold': 'Video paused while the avatar signs',
   'sync-buffering': 'Buffering next sign…',
+  'sync-resumed': 'Video resumed',
+  'signing-behind': 'Signing — catching up with the video',
   advertisement: 'Advertisement — signing paused',
   'buffering-signs': 'Buffering next signs…',
   ended: 'Finished',
@@ -61,11 +63,39 @@ const STATUS_KIND = {
   'catch-up': 'warn',
   'sync-hold': 'good',
   'sync-buffering': 'warn',
+  'sync-resumed': 'good',
+  'signing-behind': 'warn',
   'buffering-signs': 'warn',
   advertisement: 'warn',
   paused: 'warn',
   signing: 'good',
   ready: 'good',
+}
+
+/** How far past the end of its caption a sign may run before the overlay calls it "behind". */
+const BEHIND_MS = 250
+/** How long the overlay says "Video resumed" after a Sync and pause hold ends. */
+const RESUMED_NOTICE_MS = 1500
+
+/**
+ * The overlay status for one repaint. Pure, so every mode's states are testable: a hold or
+ * "Video resumed" can only be shown by Sync and pause (or the catch-up policy), never by Play
+ * together, and "Signing" is shown only while the avatar is really moving.
+ */
+export function playbackStatus({
+  policy, autoPaused, buffering, waiting, active, avatarPlaying, videoPaused, videoEnded, mediaMs,
+  resumedAgoMs = Infinity, readiness = 'idle',
+}) {
+  const behind = Boolean(active) && mediaMs >= active.endMs + BEHIND_MS
+  if (autoPaused && buffering) return 'sync-buffering'
+  if (autoPaused) return policy === 'sync-pause' ? 'sync-hold' : 'catch-up'
+  if (videoEnded) return avatarPlaying ? 'signing-behind' : 'ended'
+  if (videoPaused) return 'paused'
+  if (avatarPlaying) return behind ? 'signing-behind' : 'signing'
+  if (waiting) return 'buffering-signs'
+  if (policy === 'sync-pause' && resumedAgoMs < RESUMED_NOTICE_MS) return 'sync-resumed'
+  if (readiness === 'buffering-current' || readiness === 'buffering-lookahead') return 'buffering-signs'
+  return 'ready'
 }
 
 export class Overlay {

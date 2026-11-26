@@ -83,7 +83,9 @@ pnpm-debug.log*
 *.opendb
 *.VC.db
 sysinfo.txt
-
+/backend/data/video-plans/*.json.gz
+/SignoraAvatarTracking/Assets/_Recovery/
+/SignoraAvatarTracking/Assets/_Recovery.meta
 # Generated Unity WebGL/Burst output. Keep frontend/public/unity tracked: it is
 # the stable symlink through which Vite serves SignoraAvatarTracking/WebBuild.
 /SignoraAvatarTracking/WebBuild/

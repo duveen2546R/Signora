@@ -425,13 +425,32 @@ class CaptionsUnavailableError extends Error {
 const PAGE = 'signora-page'
 const CONTENT = 'signora-content'
 
+/**
+ * Whether a captured `/api/timedtext` request belongs to the lesson video. An advertisement plays
+ * in the same player and can fetch its own captions; those name another video in their `v=`
+ * parameter and must never become lesson captions. A URL without `v=` cannot be attributed, so it
+ * is kept, as before.
+ */
+function isLessonTimedText(url, videoId) {
+  if (!videoId) return true
+  let requested = ''
+  try {
+    requested = new URL(String(url), 'https://www.youtube.com').searchParams.get('v') || ''
+  } catch {
+    return true
+  }
+  return !requested || requested === videoId
+}
+
 /** Narrow postMessage client for the MAIN-world bridge in src/page/bridge.js. */
 class PageBridge {
-  constructor() {
+  /** `videoId()` names the lesson video now on the page; captions for any other are ignored. */
+  constructor({ videoId = () => '' } = {}) {
     this.nextId = 1
     this.pending = new Map()
     this.captured = []
     this.listeners = new Set()
+    this.videoId = videoId
     this.onMessage = this.onMessage.bind(this)
     window.addEventListener('message', this.onMessage)
   }
@@ -443,6 +462,7 @@ class PageBridge {
     const payload = data.payload || {}
 
     if (data.type === 'timedtext') {
+      if (!isLessonTimedText(payload.url, this.videoId())) return
       this.captured.push(payload)
       if (this.captured.length > 8) this.captured.shift()
       for (const listener of this.listeners) listener(payload)
@@ -520,6 +540,8 @@ function pickEnglishTrack(tracks, preferred) {
 function fromCaptured(bridge) {
   for (let i = bridge.captured.length - 1; i >= 0; i -= 1) {
     const payload = bridge.captured[i]
+    // Captured before an SPA navigation: another video's captions.
+    if (bridge.videoId && !isLessonTimedText(payload.url, bridge.videoId())) continue
     try {
       return { ...timedTextToVtt(payload.body), url: payload.url }
     } catch {
@@ -609,6 +631,7 @@ async function discoverCaptions(bridge, { onStatus = () => {} } = {}) {
 }
 
   __x.CaptionsUnavailableError = CaptionsUnavailableError;
+  __x.isLessonTimedText = isLessonTimedText;
   __x.PageBridge = PageBridge;
   __x.discoverCaptions = discoverCaptions;
 });
@@ -800,14 +823,32 @@ async function startSubtitleSource({
 __def("vendor/YouTubeSignScheduler.js", function (__x, __req) {
 const YT_STATE = { ENDED: 0, PLAYING: 1, PAUSED: 2, BUFFERING: 3, CUED: 5 }
 
-// 'continue': video and avatar run together. 'pause': pause only when a sign overruns its cue.
+// 'continue': video and avatar run together and the video is never paused for the avatar.
+// 'pause': pause only when a sign overruns its cue.
 // 'sync-pause': pause the video at the exact start of every unit, wait for its motion if it is
 // still composing, play the whole sign, and resume the video only when the avatar finishes.
+//
+// In every policy a unit the video reaches by ordinary playback is owed a sign: one the video
+// passes while the avatar is still busy, or while its motion is still composing (`motionPending`),
+// is signed late, in order, never skipped. Only a seek (or starting mid-video) moves the schedule
+// past units, and only a 'sync-pause' unit whose hold the viewer overrode is ever left behind.
 const OVERRUN_POLICIES = ['continue', 'pause', 'sync-pause']
 
-// A unit with `motionPending: true` is still being composed: it is waited for, never skipped.
 // In 'sync-pause' a pause that lands later than this past the unit's start is snapped back to it.
 const SNAP_TOLERANCE_MS = 40
+// Media time that moves this far from what the wall clock predicts is a seek.
+const SEEK_DRIFT_MS = 750
+// ... or this far, when the page has reported a seek (`noteSeek`) the drift alone would miss.
+const NOTED_SEEK_DRIFT_MS = 150
+// After an advertisement the player restores the lesson stream; its clock is not trusted until then.
+const AD_SETTLE_MS = 500
+
+/** How long a composed motion lasts at its natural speed, or 0 when it does not say. */
+function naturalDurationMs(motion) {
+  const frames = Number(motion?.frameCount)
+  const fps = Number(motion?.fps)
+  return Number.isFinite(frames) && Number.isFinite(fps) && fps > 0 ? (frames / fps) * 1000 : 0
+}
 
 class YouTubeSignScheduler {
   constructor({ media, avatar, units, loadMotion, onUnit, onSync, now = () => performance.now(),
@@ -831,8 +872,14 @@ class YouTubeSignScheduler {
     this.externalPaused = false
     this.heldUnit = null
     this.holdStartedMs = null
+    // The watchdog's allowance for the sign being held for: maxHoldMs on top of its own length.
+    this.holdBudgetMs = maxHoldMs
     this.overriddenUnit = null
     this.boundaryTimer = null
+    // False until the schedule has been placed at the video's position (first tick, or a seek).
+    this.positioned = false
+    this.adSettleUntil = null
+    this.seekNoted = false
     this.playerState = YT_STATE.CUED
     this.cache = new Map()
     this.lastMediaMs = null
@@ -873,12 +920,32 @@ class YouTubeSignScheduler {
       this.avatar.pause?.()
       this.onSync?.('Advertisement playing — signing paused')
     } else {
-      // Ad media time is not lesson media time; do not mistake the swap for a viewer seek.
-      this.lastMediaMs = Number(this.media.getCurrentTime?.() ?? 0) * 1000
+      // Ad media time is not lesson media time; do not mistake the swap for a viewer seek, and
+      // schedule nothing until the player has had a moment to restore the lesson's position.
+      this.lastMediaMs = this._mediaMs()
       this.lastWallMs = this.now()
+      this.adSettleUntil = this.now() + AD_SETTLE_MS
       if (this.playerState === YT_STATE.PLAYING && !this.autoPaused) this.avatar.resume?.()
       this.onSync?.('Advertisement ended')
     }
+  }
+
+  /** Follow the media's own advertisement probe, when it has one, before trusting its clock. */
+  _syncAdvertisement() {
+    const showing = this.media.isAdvertisement?.()
+    if (typeof showing === 'boolean') this.setExternalPause(showing)
+  }
+
+  /**
+   * The page saw the viewer seek. Seeks are also detected from the media clock alone, but only
+   * past SEEK_DRIFT_MS; this catches a short one, so no sign from the old position plays on.
+   */
+  noteSeek() {
+    // YouTube can emit seeking while switching the shared video element into or out of an ad.
+    // Those events do not represent a viewer seeking the lesson and must not clear its queue.
+    this._syncAdvertisement()
+    if (this.externalPaused || this.adSettleUntil !== null) return
+    this.seekNoted = true
   }
 
   /**
@@ -902,10 +969,42 @@ class YouTubeSignScheduler {
     return this.autoPaused && this.heldUnit && this.heldUnit !== this.active ? this.heldUnit : null
   }
 
+  /** A unit the video has reached whose motion is still composing; the avatar waits for it. */
+  get waitingUnit() {
+    if (this.active || this.lastMediaMs === null) return null
+    const unit = this.units[this.index]
+    return unit && unit.motionPending && unit.startMs <= this.lastMediaMs ? unit : null
+  }
+
+  /** The unit the avatar is signing, or will sign as soon as it is composed. */
+  get signingUnit() {
+    return this.active ?? this.bufferingUnit ?? this.waitingUnit
+  }
+
   _applyPendingPolicy() {
     if (this.pendingPolicy === null) return
     this.overrunPolicy = this.pendingPolicy
     this.pendingPolicy = null
+    // Only 'sync-pause' holds the video for a sign that is still composing; another mode never
+    // keeps that hold.
+    if (this.overrunPolicy !== 'sync-pause' && !this.active) {
+      if (this.autoPaused) {
+        this._release()
+        this.onSync?.('Video resumed')
+      }
+      this.heldUnit = null
+      this.overriddenUnit = null
+    }
+  }
+
+  /** The avatar must not move: an advertisement, or a pause or stall Signora did not cause. */
+  _avatarFrozen() {
+    return this.externalPaused || (!this.autoPaused
+      && (this.playerState === YT_STATE.PAUSED || this.playerState === YT_STATE.BUFFERING))
+  }
+
+  _mediaMs() {
+    return Number(this.media.getCurrentTime?.() ?? 0) * 1000
   }
 
   _hold(message, unit = this.active) {
@@ -928,6 +1027,8 @@ class YouTubeSignScheduler {
   }
 
   setPlayerState(state) {
+    // An advertisement's own player events must never be read as the lesson's.
+    this._syncAdvertisement()
     // The viewer pressed play while the scheduler held the video: their choice wins, and the
     // held unit is not paused again.
     if (state === YT_STATE.PLAYING && this.autoPaused) {
@@ -972,13 +1073,23 @@ class YouTubeSignScheduler {
       const motion = await this.cache.get(unit.id)
       if (motion?.loadError) throw motion.loadError
       if (generation !== this.generation || this.active) return
-      this.avatar.play(this.prepareMotion(motion, unit, this.overrunPolicy))
+      const prepared = this.prepareMotion(motion, unit, this.overrunPolicy)
+      this.avatar.play(prepared)
       this.active = unit
+      // The watchdog allows for the whole sign, at the slowest speed it can play at here.
+      const rate = this.overrunPolicy === 'sync-pause' ? 1
+        : Math.min(1, Number(this.media.getPlaybackRate?.() ?? 1) || 1)
+      this.holdBudgetMs = this.maxHoldMs + naturalDurationMs(prepared) / rate
       this.onSync?.('Signing')
       if (this.overrunPolicy === 'sync-pause' && this.playerState === YT_STATE.PLAYING
           && this.heldUnit !== unit && this.overriddenUnit !== unit) {
-        this._hold('Video paused while the avatar signs')
+        this._holdAt(unit, 'Video paused while the avatar signs', this._mediaMs())
       }
+      // ...and it times the sign, not the wait for it to be composed.
+      if (this.autoPaused) this.holdStartedMs = this.now()
+      // Started while the viewer has paused, the video is stalling or an ad plays: the sign waits
+      // frozen on its first frame and moves only when the lesson does.
+      if (this._avatarFrozen()) this.avatar.pause?.()
     } catch (error) {
       if (generation === this.generation) {
         this.index += 1
@@ -997,17 +1108,26 @@ class YouTubeSignScheduler {
    */
   _engageSync(unit, mediaMs) {
     if (this.heldUnit !== unit && this.overriddenUnit !== unit && this.playerState === YT_STATE.PLAYING) {
-      this._hold(unit.motionAvailable ? 'Video paused while the avatar signs' : 'Buffering next sign…', unit)
-      if (mediaMs - unit.startMs > SNAP_TOLERANCE_MS && this.media.seekTo) {
-        this.media.seekTo(unit.startMs / 1000, true)
-        this.lastMediaMs = unit.startMs
-      }
+      this._holdAt(unit, unit.motionAvailable ? 'Video paused while the avatar signs' : 'Buffering next sign…', mediaMs)
     }
     if (unit.motionAvailable) this._launch(unit)
   }
 
-  /** One 'sync-pause' scheduling step; `previousMediaMs` is null when this tick was a seek. */
-  _syncStep(mediaMs, previousMediaMs) {
+  /** Hold the video for `unit`, put back on its start if the pause landed past it. */
+  _holdAt(unit, message, mediaMs) {
+    this._hold(message, unit)
+    if (mediaMs - unit.startMs > SNAP_TOLERANCE_MS && this.media.seekTo) {
+      this.media.seekTo(unit.startMs / 1000, true)
+      this.lastMediaMs = unit.startMs
+    }
+  }
+
+  /**
+   * One 'sync-pause' scheduling step. Every unit the video reaches is held for and signed, however
+   * late it is reached (a short caption crossed inside one tick, a backlog left by the other mode):
+   * the video is put back on its start first, so the sign still matches the spoken words.
+   */
+  _syncStep(mediaMs) {
     if (this.active) return
     for (;;) {
       const unit = this.units[this.index]
@@ -1017,12 +1137,10 @@ class YouTubeSignScheduler {
         this._armBoundary(unit, mediaMs)
         return
       }
-      // Crossed by ordinary playback since the last tick, however short the unit: never skipped.
-      const crossed = previousMediaMs !== null && unit.startMs > previousMediaMs
-      const passed = unit.endMs <= mediaMs && !crossed && !held
       const settledWithoutMotion = !unit.motionAvailable && !unit.motionPending
+      // The viewer pressed play while this unit was buffering, and its caption has now gone by.
       const abandoned = this.overriddenUnit === unit && unit.endMs <= mediaMs
-      if (passed || settledWithoutMotion || abandoned) {
+      if (settledWithoutMotion || abandoned) {
         if (held && this.autoPaused) this._release()
         if (held) this.heldUnit = null
         this.index += 1
@@ -1051,6 +1169,31 @@ class YouTubeSignScheduler {
     this.boundaryTimer = null
   }
 
+  /**
+   * 'continue'/'pause': start each unit once the video reaches it, one after another. A unit the
+   * video passes while the avatar is still signing, or while its motion is still composing, is
+   * signed late rather than skipped.
+   */
+  _playStep(mediaMs) {
+    if (this.active) return
+    for (;;) {
+      const unit = this.units[this.index]
+      if (!unit || mediaMs < unit.startMs) return
+      if (unit.motionAvailable) {
+        this._launch(unit)
+        return
+      }
+      if (unit.motionPending) return // composing: wait for it
+      this.index += 1 // settled without motion: nothing to sign
+    }
+  }
+
+  /** Start the schedule where the video already is: units over before then are not owed. */
+  _position(mediaMs) {
+    while (this.index < this.units.length && this.units[this.index].endMs <= mediaMs) this.index += 1
+    this.positioned = true
+  }
+
   _resync(mediaMs) {
     this.generation += 1
     this.active = null
@@ -1063,35 +1206,38 @@ class YouTubeSignScheduler {
     this._applyPendingPolicy()
     this.index = this.units.findIndex((unit) => unit.startMs >= mediaMs)
     if (this.index < 0) this.index = this.units.length
+    this.positioned = true
     this.onSync?.('Resynced after seek')
   }
 
   tick() {
     const wallMs = this.now()
-    const mediaMs = Number(this.media.getCurrentTime?.() ?? 0) * 1000
-    if (this.externalPaused) {
+    // Checked before the clock is read: an ad's media time must never schedule a lesson sign.
+    this._syncAdvertisement()
+    const mediaMs = this._mediaMs()
+    if (this.adSettleUntil !== null && wallMs >= this.adSettleUntil) this.adSettleUntil = null
+    if (this.externalPaused || this.adSettleUntil !== null) {
       this.lastMediaMs = mediaMs
       this.lastWallMs = wallMs
+      this.seekNoted = false
       return
     }
     const current = this.units.find((unit) => mediaMs >= unit.startMs && mediaMs < unit.endMs) ?? null
     this.onUnit?.(current)
 
-    let previousMediaMs = this.lastMediaMs
     if (this.lastMediaMs !== null && this.lastWallMs !== null) {
       const elapsedWall = wallMs - this.lastWallMs
       const expected = this.playerState === YT_STATE.PLAYING
         ? elapsedWall * Number(this.media.getPlaybackRate?.() ?? 1) : 0
-      if (Math.abs((mediaMs - this.lastMediaMs) - expected) > 750) {
-        this._resync(mediaMs)
-        previousMediaMs = null
-      }
+      const threshold = this.seekNoted ? NOTED_SEEK_DRIFT_MS : SEEK_DRIFT_MS
+      if (Math.abs((mediaMs - this.lastMediaMs) - expected) > threshold) this._resync(mediaMs)
     }
+    this.seekNoted = false
     this.lastMediaMs = mediaMs
     this.lastWallMs = wallMs
 
     if (this.active && this.autoPaused && this.holdStartedMs !== null
-        && wallMs - this.holdStartedMs > this.maxHoldMs) {
+        && wallMs - this.holdStartedMs > this.holdBudgetMs) {
       // An avatar that never reports completion must not keep the video paused forever.
       this.avatar.resetToIdle?.()
     }
@@ -1114,23 +1260,15 @@ class YouTubeSignScheduler {
     if (canHold && this.overrunPolicy === 'pause' && mediaMs >= this.active.endMs) {
       this._hold('Video paused while the sign finishes')
     } else if (canHold && this.overrunPolicy === 'sync-pause') {
-      this._hold('Video paused while the avatar signs')
+      // Signing began while the video was not playing (a viewer pause at the boundary); the video
+      // now waits for it, back on the unit's start.
+      this._holdAt(this.active, 'Video paused while the avatar signs', mediaMs)
     }
 
-    if (this.overrunPolicy === 'sync-pause') {
-      this._syncStep(mediaMs, previousMediaMs)
-      this._prefetch()
-      return
-    }
-
-    while (!this.active && this.index < this.units.length && this.units[this.index].endMs <= mediaMs) {
-      this.index += 1
-    }
-    const next = this.units[this.index]
-    if (!this.active && next && mediaMs >= next.startMs && mediaMs < next.endMs) {
-      if (next.motionAvailable) this._launch(next)
-      else if (!next.motionPending) this.index += 1
-    }
+    if (!this.positioned && !this.active) this._position(mediaMs)
+    // A snap-back above moved the video; schedule from where it now is.
+    if (this.overrunPolicy === 'sync-pause') this._syncStep(this.lastMediaMs)
+    else this._playStep(mediaMs)
     this._prefetch()
   }
 }
@@ -1163,7 +1301,8 @@ const { YT_STATE } = __req("vendor/YouTubeSignScheduler.js");
  *   - `play` fires before playback actually resumes; `playing` is the real transition, and
  *     reporting PLAYING too early would let the scheduler measure drift against a clock that
  *     has not started moving.
- *   - `seeked` is intentionally not a state change. The scheduler already detects a seek inside
+ *   - `seeking`/`seeked` are intentionally not state changes (main.js reports a viewer's seek to
+ *     the scheduler with `noteSeek()` instead). The scheduler already detects a seek inside
  *     `tick()` by comparing media-time movement against wall-clock movement, and that path is
  *     covered by the existing scheduler tests. Forwarding a state here would refresh the
  *     scheduler's drift baseline and suppress the resync it is supposed to trigger.
@@ -1179,7 +1318,7 @@ function videoEventToPlayerState(eventName) {
 }
 
 /** Events worth subscribing to on the page's video element. */
-const WATCHED_EVENTS = ['playing', 'pause', 'waiting', 'ended', 'seeked', 'ratechange']
+const WATCHED_EVENTS = ['playing', 'pause', 'waiting', 'ended', 'seeking', 'seeked', 'ratechange']
 
 /**
  * YouTube marks its player while an advertisement has temporarily replaced the lesson stream.
@@ -1206,6 +1345,8 @@ function isYouTubeAdvertisement(video) {
  */
 function createYouTubeMedia(video) {
   let pausedByExtension = false
+  // Set by our own snap-back seek, so its `seeking` event is not mistaken for the viewer's.
+  let seekingByExtension = false
 
   return {
     // --- scheduler contract ---
@@ -1217,8 +1358,11 @@ function createYouTubeMedia(video) {
     },
     // Used by 'sync-pause' to put a pause that landed a tick late back on the caption boundary.
     seekTo: (seconds) => {
+      seekingByExtension = true
       try { video.currentTime = Number(seconds) || 0 } catch { /* detached element */ }
     },
+    // The scheduler checks this every tick, so an ad's clock never schedules a lesson sign.
+    isAdvertisement: () => isYouTubeAdvertisement(video),
     playVideo: () => {
       pausedByExtension = false
       try {
@@ -1235,6 +1379,12 @@ function createYouTubeMedia(video) {
     isPausedByExtension: () => pausedByExtension && Boolean(video.paused),
     /** Called when a pause is observed that the extension did not initiate. */
     noteExternalPause: () => { pausedByExtension = false },
+    /** For a `seeking` event: true (once) when the seek was the extension's own snap-back. */
+    consumeExtensionSeek: () => {
+      const ours = seekingByExtension
+      seekingByExtension = false
+      return ours
+    },
     element: video,
   }
 }
@@ -1491,7 +1641,8 @@ __def("src/avatar/unity-iframe.js", function (__x, __req) {
  * Host page -> extension:
  *   { signora: 'ready' }                       once window.signsure is calibrated
  *   { signora: 'ack', id, value }              result of a command
- *   { signora: 'event', name: 'finished' }     playback drained (SignoraPlayer.onFinished)
+ *   { signora: 'event', name: 'finished', playId }  playback drained (SignoraPlayer.onFinished);
+ *                                              `playId` is the id of the 'play' command it ends
  *   { signora: 'event', name: 'sign', gloss, occurrenceIndex }
  */
 
@@ -1520,6 +1671,9 @@ class UnityIframeAvatarAdapter extends AvatarAdapter {
     this.paused = false
     this.rate = 1
     this.activeGloss = null
+    // Id of the 'play' command now on screen: a `finished` event for an earlier one is stale.
+    this.playId = null
+    this.lastError = null
 
     this.onMessage = this.onMessage.bind(this)
   }
@@ -1574,12 +1728,15 @@ class UnityIframeAvatarAdapter extends AvatarAdapter {
       const entry = this.pending.get(data.id)
       if (entry) {
         this.pending.delete(data.id)
-        entry.resolve(data.value)
+        entry.resolve(entry.raw ? data : data.value)
       }
       return
     }
     if (data.signora === 'event') {
       if (data.name === 'finished') {
+        // A sign that ended just as a seek replaced it must not end the replacement: in Sync and
+        // pause that would hand the video back before the new sign had been performed.
+        if (data.playId != null && data.playId !== this.playId) return
         this.playing = false
         this.activeGloss = null
         this.#emit('finished')
@@ -1597,6 +1754,7 @@ class UnityIframeAvatarAdapter extends AvatarAdapter {
       paused: this.paused,
       rate: this.rate,
       activeGloss: this.activeGloss,
+      error: this.lastError,
       // Unity is authoritative about progress; the overlay shows the gloss instead of a bar.
       progress: null,
       durationMs: null,
@@ -1605,20 +1763,21 @@ class UnityIframeAvatarAdapter extends AvatarAdapter {
     })
   }
 
-  #send(method, args = [], { expectAck = false } = {}) {
+  #send(method, args = [], { expectAck = false, raw = false, onId = null } = {}) {
     if (!this.frame?.contentWindow) {
       warn('unity frame is not mounted; dropping', method)
       return expectAck ? Promise.resolve(undefined) : undefined
     }
     const id = this.nextId
     this.nextId += 1
+    onId?.(id)
     const message = { signora: 'cmd', id, method, args }
     if (!expectAck) {
       this.frame.contentWindow.postMessage(message, this.origin)
       return undefined
     }
     return new Promise((resolve) => {
-      this.pending.set(id, { resolve })
+      this.pending.set(id, { resolve, raw })
       this.frame.contentWindow.postMessage(message, this.origin)
       setTimeout(() => {
         if (this.pending.delete(id)) resolve(undefined)
@@ -1630,7 +1789,20 @@ class UnityIframeAvatarAdapter extends AvatarAdapter {
     this.playing = true
     this.paused = false
     this.activeGloss = null
-    this.#send('play', [motion])
+    this.lastError = null
+    let playId = null
+    const reply = this.#send('play', [motion], { expectAck: true, raw: true, onId: (id) => { playId = id } })
+    this.playId = playId
+    // The host page refused the motion (e.g. not calibrated yet): nothing is being performed, so
+    // say so now rather than leave a Sync and pause hold waiting for a `finished` that never comes.
+    Promise.resolve(reply).then((ack) => {
+      if (!ack?.error || this.playId !== playId) return
+      warn('unity avatar could not play the motion:', ack.error)
+      this.playing = false
+      this.activeGloss = null
+      this.lastError = ack.error
+      this.#emit('error')
+    })
     this.#emit('play')
   }
 
@@ -1661,6 +1833,7 @@ class UnityIframeAvatarAdapter extends AvatarAdapter {
   }
 
   clear() {
+    this.playId = null
     this.playing = false
     this.paused = false
     this.activeGloss = null
@@ -1669,6 +1842,7 @@ class UnityIframeAvatarAdapter extends AvatarAdapter {
   }
 
   resetToIdle() {
+    this.playId = null
     this.playing = false
     this.paused = false
     this.activeGloss = null
@@ -1731,6 +1905,8 @@ const STATUS_TEXT = {
   'catch-up': 'Video paused while the sign finishes',
   'sync-hold': 'Video paused while the avatar signs',
   'sync-buffering': 'Buffering next sign…',
+  'sync-resumed': 'Video resumed',
+  'signing-behind': 'Signing — catching up with the video',
   advertisement: 'Advertisement — signing paused',
   'buffering-signs': 'Buffering next signs…',
   ended: 'Finished',
@@ -1771,11 +1947,39 @@ const STATUS_KIND = {
   'catch-up': 'warn',
   'sync-hold': 'good',
   'sync-buffering': 'warn',
+  'sync-resumed': 'good',
+  'signing-behind': 'warn',
   'buffering-signs': 'warn',
   advertisement: 'warn',
   paused: 'warn',
   signing: 'good',
   ready: 'good',
+}
+
+/** How far past the end of its caption a sign may run before the overlay calls it "behind". */
+const BEHIND_MS = 250
+/** How long the overlay says "Video resumed" after a Sync and pause hold ends. */
+const RESUMED_NOTICE_MS = 1500
+
+/**
+ * The overlay status for one repaint. Pure, so every mode's states are testable: a hold or
+ * "Video resumed" can only be shown by Sync and pause (or the catch-up policy), never by Play
+ * together, and "Signing" is shown only while the avatar is really moving.
+ */
+function playbackStatus({
+  policy, autoPaused, buffering, waiting, active, avatarPlaying, videoPaused, videoEnded, mediaMs,
+  resumedAgoMs = Infinity, readiness = 'idle',
+}) {
+  const behind = Boolean(active) && mediaMs >= active.endMs + BEHIND_MS
+  if (autoPaused && buffering) return 'sync-buffering'
+  if (autoPaused) return policy === 'sync-pause' ? 'sync-hold' : 'catch-up'
+  if (videoEnded) return avatarPlaying ? 'signing-behind' : 'ended'
+  if (videoPaused) return 'paused'
+  if (avatarPlaying) return behind ? 'signing-behind' : 'signing'
+  if (waiting) return 'buffering-signs'
+  if (policy === 'sync-pause' && resumedAgoMs < RESUMED_NOTICE_MS) return 'sync-resumed'
+  if (readiness === 'buffering-current' || readiness === 'buffering-lookahead') return 'buffering-signs'
+  return 'ready'
 }
 
 class Overlay {
@@ -2058,6 +2262,7 @@ class Overlay {
   __x.MODE_TEXT = MODE_TEXT;
   __x.unitNotice = unitNotice;
   __x.subtitleSourceText = subtitleSourceText;
+  __x.playbackStatus = playbackStatus;
   __x.Overlay = Overlay;
 });
 
@@ -2229,7 +2434,7 @@ const { startSubtitleSource } = __req("src/captions/bundled.js");
 const { WATCHED_EVENTS, createYouTubeMedia, isYouTubeAdvertisement, videoEventToPlayerState } = __req("src/media/youtube-media.js");
 const { MockAvatarAdapter } = __req("src/avatar/adapter.js");
 const { UnityIframeAvatarAdapter } = __req("src/avatar/unity-iframe.js");
-const { Overlay } = __req("src/overlay/overlay.js");
+const { Overlay, playbackStatus } = __req("src/overlay/overlay.js");
 const {
   describeReadiness, diffNewlyReady, isPlanTerminal, progressSummary, summarizeIssues, toScheduleUnits,
 } = __req("src/plan/progressive.js");
@@ -2284,6 +2489,8 @@ class SignoraSession {
     this.videoId = videoId()
     this.unsupported = []
     this.adShowing = false
+    // When 'sync-pause' last handed the video back, so the overlay can say "Video resumed".
+    this.resumedAt = 0
     this.destroyed = false
     // A subtitle file the viewer picked, kept for this tab: it overrides bundled lesson SRTs and
     // YouTube captions for the video it was picked on, including after Retry or navigating back.
@@ -2318,7 +2525,7 @@ class SignoraSession {
     this.planStatusValue = 'pending'
     this.lastVtt = ''
 
-    this.bridge = new PageBridge()
+    this.bridge = new PageBridge({ videoId: () => this.videoId })
     this.video = await waitForVideo()
     if (!this.video) {
       this.overlay.update({ status: 'no-captions', detail: 'No <video> element found on this page.' })
@@ -2547,8 +2754,10 @@ class SignoraSession {
         activeGloss: state.activeGloss,
         rate: this.media?.getPlaybackRate?.() ?? state.rate ?? 1,
       }
-      if (state.playing && !state.paused) patch.status = 'signing'
+      if (state.reason === 'error') patch.detail = `The avatar could not play this sign: ${state.error}`
       this.overlay.update(patch)
+      // The status line itself is painted from the scheduler's state (paintStatus), so a sign
+      // starting never claims "Signing" over a hold or buffering state.
       if (this.adapterKind === 'mock') {
         this.overlay.renderMock({
           activeGloss: state.activeGloss, playing: state.playing, paused: state.paused,
@@ -2604,10 +2813,15 @@ class SignoraSession {
           playbackTiming: { targetDurationMs: Math.max(250, unit.endMs - unit.startMs) },
         }
       },
-      onSync: (detail) => this.overlay.update({ detail }),
+      onSync: (detail) => {
+        if (detail === 'Video resumed') this.resumedAt = Date.now()
+        this.overlay.update({ detail })
+      },
     })
 
     this.bindVideoEvents()
+    // Known before the first tick, so a pre-roll ad can never start a lesson sign.
+    this.syncAdvertisementState()
     this.scheduler.start()
     // Seed the scheduler with the player's current state so a video already playing is picked up.
     this.scheduler.setPlayerState(this.video.paused ? YT_STATE.PAUSED : YT_STATE.PLAYING)
@@ -2649,11 +2863,23 @@ class SignoraSession {
 
     for (const name of WATCHED_EVENTS) {
       add(this.video, name, () => {
+        // Browsers can emit pause at natural end as well as ended. Treat that pause as
+        // end-of-video so queued signing can continue instead of freezing.
+        if (name === 'pause' && this.video.ended) {
+          this.scheduler?.setPlayerState(YT_STATE.ENDED)
+          return
+        }
         if (name === 'ratechange') {
           const rate = this.media.getPlaybackRate()
           // In 'sync-pause' the avatar keeps natural speed; the video resumes at the viewer's rate.
           this.adapter?.setPlaybackRate(avatarRateFor(this.scheduler?.overrunPolicy, rate))
           this.overlay.update({ rate })
+          return
+        }
+        if (name === 'seeking') {
+          // The viewer's seek (not Signora's own snap-back to a caption boundary): drop the sign
+          // from the old position even when the jump is too short to show in media time alone.
+          if (!this.media.consumeExtensionSeek()) this.scheduler?.noteSeek()
           return
         }
         if (name === 'seeked') {
@@ -2684,11 +2910,11 @@ class SignoraSession {
   /**
    * Translate the live media/adapter/plan state into the overlay's status line.
    *
-   * Caption and gloss text come from `describeReadiness` against `this.allUnits` - the full,
-   * timestamped unit list known since the moment the plan was created - rather than from the
-   * scheduler's own unit array, which only ever contains units that have already finished
-   * composing. That split is what lets the overlay say "buffering" for a caption whose sign is
-   * still being composed, instead of showing nothing at all.
+   * The caption and glosses shown are those of the unit the avatar is actually signing (or is
+   * held or waiting for), so they stay with the sign even when Play together is running behind
+   * the video. With nothing being signed they come from `describeReadiness` against
+   * `this.allUnits`, the full timestamped unit list, so a caption still composing reads
+   * "buffering" instead of showing nothing.
    */
   paintStatus() {
     if (!this.scheduler || !this.adapter) return
@@ -2700,33 +2926,38 @@ class SignoraSession {
       return
     }
     const snapshot = this.adapter.snapshot?.() ?? {}
-    const paused = Boolean(this.video?.paused)
-    const autoPaused = Boolean(this.scheduler.autoPaused)
     const mediaMs = this.media.getCurrentTime() * 1000
     const readiness = describeReadiness(
       mediaMs, this.allUnits, this.readyIds, this.planStatusValue, config().lookaheadUnits,
     )
-
-    let status
-    if (autoPaused && this.scheduler.bufferingUnit) status = 'sync-buffering'
-    else if (autoPaused) status = this.scheduler.overrunPolicy === 'sync-pause' ? 'sync-hold' : 'catch-up'
-    else if (this.video?.ended) status = 'ended'
-    else if (paused) status = 'paused'
-    else if (snapshot.playing) status = 'signing'
-    else if (readiness.state === 'buffering-current' || readiness.state === 'buffering-lookahead') {
-      status = 'buffering-signs'
-    } else status = 'ready'
+    const signing = this.scheduler.signingUnit
+    const status = playbackStatus({
+      policy: this.scheduler.overrunPolicy,
+      autoPaused: Boolean(this.scheduler.autoPaused),
+      buffering: Boolean(this.scheduler.bufferingUnit),
+      waiting: Boolean(this.scheduler.waitingUnit),
+      active: this.scheduler.active,
+      avatarPlaying: Boolean(snapshot.playing) && !snapshot.paused,
+      videoPaused: Boolean(this.video?.paused),
+      videoEnded: Boolean(this.video?.ended),
+      mediaMs,
+      resumedAgoMs: Date.now() - this.resumedAt,
+      readiness: readiness.state,
+    })
 
     const patch = {
       status, progress: snapshot.progress ?? 0, rate: this.media.getPlaybackRate(),
       modePending: this.scheduler.pendingPolicy !== null,
     }
-    const shown = readiness.unit ?? readiness.units?.[0] ?? null
+    const shown = signing
+      ? this.allUnits.find((unit) => unit.id === signing.id) ?? signing
+      : readiness.unit ?? readiness.units?.[0] ?? null
     if (shown) {
       patch.caption = shown.text || ''
       patch.glosses = shown.glosses || []
-      // Nothing is current yet when only the look-ahead is shown, so nothing is highlighted.
-      patch.activeGloss = readiness.unit ? snapshot.activeGloss ?? null : null
+      // Highlight only while that unit's own motion is on screen.
+      patch.activeGloss = (signing ? this.scheduler.active === signing : Boolean(readiness.unit))
+        ? snapshot.activeGloss ?? null : null
       patch.unitStatus = shown.status
       patch.fingerspelledWords = shown.fingerspelledWords || []
     }

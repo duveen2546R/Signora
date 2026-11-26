@@ -323,7 +323,7 @@ test('stop() (navigation, reload) never leaves the video held', async () => {
   assert.equal(h.video.paused, false)
 })
 
-test('play together is unchanged: never paused, a late unit plays only inside its own caption', async () => {
+test('play together is never paused, and a unit composed after its caption is signed late, not skipped', async () => {
   const units = [COMPOSING(1, 1000, 3000, 240), COMPOSING(2, 4000, 5000, 60)]
   const h = harness(units, { mode: 'play-together', rate: 1 })
   await h.run(1500)
@@ -332,9 +332,10 @@ test('play together is unchanged: never paused, a late unit plays only inside it
   assert.equal(h.avatar.isPlaying(), true, 'composed during its caption: signed, fitted to the cue')
   assert.equal(h.launched[0].policy, 'continue')
   await h.run(4000) // unit 2's caption passes while it is still composing
+  assert.equal(h.scheduler.waitingUnit?.id, 2, 'the avatar waits for it; the video does not')
   h.compose(2)
   await h.run(1000)
-  assert.equal(h.launched.length, 1, 'too late for its caption: skipped, as before')
+  assert.deepEqual(h.launched.map((l) => l.id), [1, 2], 'signed as soon as it is composed')
   assert.equal(h.video.paused, false)
   assert.equal(h.scheduler.autoPaused, false)
 })

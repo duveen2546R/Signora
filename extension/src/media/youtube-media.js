@@ -20,7 +20,8 @@ import { YT_STATE } from '../../vendor/YouTubeSignScheduler.js'
  *   - `play` fires before playback actually resumes; `playing` is the real transition, and
  *     reporting PLAYING too early would let the scheduler measure drift against a clock that
  *     has not started moving.
- *   - `seeked` is intentionally not a state change. The scheduler already detects a seek inside
+ *   - `seeking`/`seeked` are intentionally not state changes (main.js reports a viewer's seek to
+ *     the scheduler with `noteSeek()` instead). The scheduler already detects a seek inside
  *     `tick()` by comparing media-time movement against wall-clock movement, and that path is
  *     covered by the existing scheduler tests. Forwarding a state here would refresh the
  *     scheduler's drift baseline and suppress the resync it is supposed to trigger.
@@ -36,7 +37,7 @@ export function videoEventToPlayerState(eventName) {
 }
 
 /** Events worth subscribing to on the page's video element. */
-export const WATCHED_EVENTS = ['playing', 'pause', 'waiting', 'ended', 'seeked', 'ratechange']
+export const WATCHED_EVENTS = ['playing', 'pause', 'waiting', 'ended', 'seeking', 'seeked', 'ratechange']
 
 /**
  * YouTube marks its player while an advertisement has temporarily replaced the lesson stream.
@@ -63,6 +64,8 @@ export function isYouTubeAdvertisement(video) {
  */
 export function createYouTubeMedia(video) {
   let pausedByExtension = false
+  // Set by our own snap-back seek, so its `seeking` event is not mistaken for the viewer's.
+  let seekingByExtension = false
 
   return {
     // --- scheduler contract ---
@@ -74,8 +77,11 @@ export function createYouTubeMedia(video) {
     },
     // Used by 'sync-pause' to put a pause that landed a tick late back on the caption boundary.
     seekTo: (seconds) => {
+      seekingByExtension = true
       try { video.currentTime = Number(seconds) || 0 } catch { /* detached element */ }
     },
+    // The scheduler checks this every tick, so an ad's clock never schedules a lesson sign.
+    isAdvertisement: () => isYouTubeAdvertisement(video),
     playVideo: () => {
       pausedByExtension = false
       try {
@@ -92,6 +98,12 @@ export function createYouTubeMedia(video) {
     isPausedByExtension: () => pausedByExtension && Boolean(video.paused),
     /** Called when a pause is observed that the extension did not initiate. */
     noteExternalPause: () => { pausedByExtension = false },
+    /** For a `seeking` event: true (once) when the seek was the extension's own snap-back. */
+    consumeExtensionSeek: () => {
+      const ours = seekingByExtension
+      seekingByExtension = false
+      return ours
+    },
     element: video,
   }
 }

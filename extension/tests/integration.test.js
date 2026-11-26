@@ -234,3 +234,23 @@ test('reaching the end of the video leaves the avatar idle', async () => {
   await h.run(300, { playing: false })
   assert.equal(h.avatar.isPlaying(), false)
 })
+
+test('play together drains reached actions after the video ends', async () => {
+  const h = harness([
+    UNIT(1, 100, 500, { frames: 180, glosses: ['FIRST'] }),
+    UNIT(2, 600, 900, { frames: 120, glosses: ['SECOND'] }),
+  ])
+  h.scheduler.setOverrunPolicy('continue')
+  h.video.paused = false
+  h.emit('playing')
+  await h.run(1000)
+  assert.equal(h.avatar.snapshot().activeGloss, 'FIRST')
+  h.video.ended = true
+  h.video.paused = true
+  h.emit('ended')
+  await h.run(2500, { playing: false })
+  assert.equal(h.avatar.snapshot().activeGloss, 'SECOND')
+  await h.run(2200, { playing: false })
+  assert.equal(h.avatar.isPlaying(), false)
+  assert.equal(h.scheduler.index, 2)
+})

@@ -35,6 +35,54 @@ def test_caption_policy_removes_articles_but_keeps_content_sign(session):
     assert [item.gloss for item in result.items] == ["FATHER"]
 
 
+def test_educational_caption_preserves_a_and_an(session):
+    for letter in "ABCDEFGHIJKLMNOPQRSTUVWXYZ":
+        add(session, letter)
+    add(session, "USE", "use")
+    result = resolve_caption(session, "use a or an", preserve_articles=True)
+    assert result.status == "literal-preview"
+    assert [item.gloss for item in result.items] == ["USE", "A", "O", "R", "A", "N"]
+
+
+def test_educational_caption_plays_available_single_letter_recordings(session):
+    for letter in "BIOU":
+        add(session, letter)
+    for word in ("b", "B", "i", "o", "u"):
+        result = resolve_caption(session, word, preserve_articles=True)
+        assert result.status == "literal-preview"
+        assert [item.gloss for item in result.items] == [word.upper()]
+
+
+def test_video_caption_uses_available_single_letters_without_article_mode(session):
+    for letter in "IS":
+        add(session, letter)
+    result = resolve_caption(session, "i s")
+    assert result.status == "literal-preview"
+    assert [item.gloss for item in result.items] == ["I", "S"]
+
+
+def test_educational_caption_uses_number_one_recording(session):
+    add(session, "1")
+    for letter in "ONE":
+        add(session, letter)
+    result = resolve_caption(session, "one", preserve_articles=True)
+    assert [item.gloss for item in result.items] == ["1"]
+    assert not result.items[0].fingerspelled
+
+
+@pytest.mark.parametrize("word, digit", [
+    ("zero", "0"), ("one", "1"), ("two", "2"), ("three", "3"),
+    ("four", "4"), ("five", "5"), ("six", "6"), ("seven", "7"),
+    ("eight", "8"), ("nine", "9"), ("ten", "10"),
+    ("hundred", "100"), ("thousand", "1000"),
+])
+def test_video_caption_uses_available_number_recording(session, word, digit):
+    add(session, digit)
+    result = resolve_caption(session, word, preserve_articles=True)
+    assert [item.gloss for item in result.items] == [digit]
+    assert not result.items[0].fingerspelled
+
+
 def test_unknown_word_skips_whole_unit_when_alphabet_is_incomplete(session):
     add(session, "FATHER", "father")
     add(session, "X", "")

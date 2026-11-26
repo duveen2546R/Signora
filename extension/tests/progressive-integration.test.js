@@ -77,7 +77,7 @@ test('the first unit plays as soon as it alone becomes ready, before any later u
   assert.equal(h.avatar.snapshot().activeGloss, 'HELLO')
 })
 
-test('a unit that becomes ready after its caption window has fully passed is not played', async () => {
+test('a unit that becomes ready after its caption window has fully passed is signed late, not skipped', async () => {
   const h = harness()
   let readyIds = new Set()
   const allUnits = [UNIT(1, 1000, 2000, ['HELLO'])]
@@ -89,7 +89,7 @@ test('a unit that becomes ready after its caption window has fully passed is not
   allUnits[0].status = 'literal-preview'; allUnits[0].motionAvailable = true
   h.applyPoll(allUnits, readyIds)
   await h.run(300)
-  assert.equal(h.avatar.isPlaying(), false, 'too late - the viewer has already moved on')
+  assert.equal(h.avatar.isPlaying(), true, 'the video reached it, so it is owed a sign')
 })
 
 test('a unit that becomes ready while still inside its own window still plays', async () => {

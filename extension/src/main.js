@@ -22,7 +22,7 @@ import { startSubtitleSource } from './captions/bundled.js'
 import { WATCHED_EVENTS, createYouTubeMedia, isYouTubeAdvertisement, videoEventToPlayerState } from './media/youtube-media.js'
 import { MockAvatarAdapter } from './avatar/adapter.js'
 import { UnityIframeAvatarAdapter } from './avatar/unity-iframe.js'
-import { Overlay } from './overlay/overlay.js'
+import { Overlay, playbackStatus } from './overlay/overlay.js'
 import {
   describeReadiness, diffNewlyReady, isPlanTerminal, progressSummary, summarizeIssues, toScheduleUnits,
 } from './plan/progressive.js'
@@ -77,6 +77,8 @@ export class SignoraSession {
     this.videoId = videoId()
     this.unsupported = []
     this.adShowing = false
+    // When 'sync-pause' last handed the video back, so the overlay can say "Video resumed".
+    this.resumedAt = 0
     this.destroyed = false
     // A subtitle file the viewer picked, kept for this tab: it overrides bundled lesson SRTs and
     // YouTube captions for the video it was picked on, including after Retry or navigating back.
@@ -111,7 +113,7 @@ export class SignoraSession {
     this.planStatusValue = 'pending'
     this.lastVtt = ''
 
-    this.bridge = new PageBridge()
+    this.bridge = new PageBridge({ videoId: () => this.videoId })
     this.video = await waitForVideo()
     if (!this.video) {
       this.overlay.update({ status: 'no-captions', detail: 'No <video> element found on this page.' })
@@ -340,8 +342,10 @@ export class SignoraSession {
         activeGloss: state.activeGloss,
         rate: this.media?.getPlaybackRate?.() ?? state.rate ?? 1,
       }
-      if (state.playing && !state.paused) patch.status = 'signing'
+      if (state.reason === 'error') patch.detail = `The avatar could not play this sign: ${state.error}`
       this.overlay.update(patch)
+      // The status line itself is painted from the scheduler's state (paintStatus), so a sign
+      // starting never claims "Signing" over a hold or buffering state.
       if (this.adapterKind === 'mock') {
         this.overlay.renderMock({
           activeGloss: state.activeGloss, playing: state.playing, paused: state.paused,
@@ -397,10 +401,15 @@ export class SignoraSession {
           playbackTiming: { targetDurationMs: Math.max(250, unit.endMs - unit.startMs) },
         }
       },
-      onSync: (detail) => this.overlay.update({ detail }),
+      onSync: (detail) => {
+        if (detail === 'Video resumed') this.resumedAt = Date.now()
+        this.overlay.update({ detail })
+      },
     })
 
     this.bindVideoEvents()
+    // Known before the first tick, so a pre-roll ad can never start a lesson sign.
+    this.syncAdvertisementState()
     this.scheduler.start()
     // Seed the scheduler with the player's current state so a video already playing is picked up.
     this.scheduler.setPlayerState(this.video.paused ? YT_STATE.PAUSED : YT_STATE.PLAYING)
@@ -442,11 +451,23 @@ export class SignoraSession {
 
     for (const name of WATCHED_EVENTS) {
       add(this.video, name, () => {
+        // Browsers can emit pause at natural end as well as ended. Treat that pause as
+        // end-of-video so queued signing can continue instead of freezing.
+        if (name === 'pause' && this.video.ended) {
+          this.scheduler?.setPlayerState(YT_STATE.ENDED)
+          return
+        }
         if (name === 'ratechange') {
           const rate = this.media.getPlaybackRate()
           // In 'sync-pause' the avatar keeps natural speed; the video resumes at the viewer's rate.
           this.adapter?.setPlaybackRate(avatarRateFor(this.scheduler?.overrunPolicy, rate))
           this.overlay.update({ rate })
+          return
+        }
+        if (name === 'seeking') {
+          // The viewer's seek (not Signora's own snap-back to a caption boundary): drop the sign
+          // from the old position even when the jump is too short to show in media time alone.
+          if (!this.media.consumeExtensionSeek()) this.scheduler?.noteSeek()
           return
         }
         if (name === 'seeked') {
@@ -477,11 +498,11 @@ export class SignoraSession {
   /**
    * Translate the live media/adapter/plan state into the overlay's status line.
    *
-   * Caption and gloss text come from `describeReadiness` against `this.allUnits` - the full,
-   * timestamped unit list known since the moment the plan was created - rather than from the
-   * scheduler's own unit array, which only ever contains units that have already finished
-   * composing. That split is what lets the overlay say "buffering" for a caption whose sign is
-   * still being composed, instead of showing nothing at all.
+   * The caption and glosses shown are those of the unit the avatar is actually signing (or is
+   * held or waiting for), so they stay with the sign even when Play together is running behind
+   * the video. With nothing being signed they come from `describeReadiness` against
+   * `this.allUnits`, the full timestamped unit list, so a caption still composing reads
+   * "buffering" instead of showing nothing.
    */
   paintStatus() {
     if (!this.scheduler || !this.adapter) return
@@ -493,33 +514,38 @@ export class SignoraSession {
       return
     }
     const snapshot = this.adapter.snapshot?.() ?? {}
-    const paused = Boolean(this.video?.paused)
-    const autoPaused = Boolean(this.scheduler.autoPaused)
     const mediaMs = this.media.getCurrentTime() * 1000
     const readiness = describeReadiness(
       mediaMs, this.allUnits, this.readyIds, this.planStatusValue, config().lookaheadUnits,
     )
-
-    let status
-    if (autoPaused && this.scheduler.bufferingUnit) status = 'sync-buffering'
-    else if (autoPaused) status = this.scheduler.overrunPolicy === 'sync-pause' ? 'sync-hold' : 'catch-up'
-    else if (this.video?.ended) status = 'ended'
-    else if (paused) status = 'paused'
-    else if (snapshot.playing) status = 'signing'
-    else if (readiness.state === 'buffering-current' || readiness.state === 'buffering-lookahead') {
-      status = 'buffering-signs'
-    } else status = 'ready'
+    const signing = this.scheduler.signingUnit
+    const status = playbackStatus({
+      policy: this.scheduler.overrunPolicy,
+      autoPaused: Boolean(this.scheduler.autoPaused),
+      buffering: Boolean(this.scheduler.bufferingUnit),
+      waiting: Boolean(this.scheduler.waitingUnit),
+      active: this.scheduler.active,
+      avatarPlaying: Boolean(snapshot.playing) && !snapshot.paused,
+      videoPaused: Boolean(this.video?.paused),
+      videoEnded: Boolean(this.video?.ended),
+      mediaMs,
+      resumedAgoMs: Date.now() - this.resumedAt,
+      readiness: readiness.state,
+    })
 
     const patch = {
       status, progress: snapshot.progress ?? 0, rate: this.media.getPlaybackRate(),
       modePending: this.scheduler.pendingPolicy !== null,
     }
-    const shown = readiness.unit ?? readiness.units?.[0] ?? null
+    const shown = signing
+      ? this.allUnits.find((unit) => unit.id === signing.id) ?? signing
+      : readiness.unit ?? readiness.units?.[0] ?? null
     if (shown) {
       patch.caption = shown.text || ''
       patch.glosses = shown.glosses || []
-      // Nothing is current yet when only the look-ahead is shown, so nothing is highlighted.
-      patch.activeGloss = readiness.unit ? snapshot.activeGloss ?? null : null
+      // Highlight only while that unit's own motion is on screen.
+      patch.activeGloss = (signing ? this.scheduler.active === signing : Boolean(readiness.unit))
+        ? snapshot.activeGloss ?? null : null
       patch.unitStatus = shown.status
       patch.fingerspelledWords = shown.fingerspelledWords || []
     }

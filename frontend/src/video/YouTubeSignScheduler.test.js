@@ -97,6 +97,10 @@ test('an advertisement freezes the current sign and never schedules lesson motio
   assert.ok(value.calls.includes('resume-sign'))
   value.scheduler.tick()
   await Promise.resolve()
+  assert.equal(value.calls.includes('play-sign'), false, 'not while the lesson stream is being restored')
+  value.setTime(1700) // the wall clock doubles as media time here
+  value.scheduler.tick()
+  await Promise.resolve()
   assert.ok(value.calls.includes('play-sign'), 'the lesson resumes only after the ad ends')
 })
 

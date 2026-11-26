@@ -128,7 +128,7 @@ def _expand(raw: str) -> list[tuple[str, str]]:
     return [(word, raw)]
 
 
-def plan_function_words(text: str) -> FunctionWordPlan:
+def plan_function_words(text: str, *, preserve_articles: bool = False) -> FunctionWordPlan:
     """Decide which words of `text` are signed, in order. See the module docstring."""
     value = unicodedata.normalize("NFKC", text).replace("’", "'")
     question = "?" in value
@@ -159,8 +159,14 @@ def plan_function_words(text: str) -> FunctionWordPlan:
     candidates: list[Token | None] = []
     for i, (word, raw) in enumerate(expanded):
         nxt = words[i + 1] if i + 1 < len(words) else ""
-        letter_context = previous(i) in _LETTER_CONTEXT or previous(i) in ARTICLES
-        if len(word) == 1 and letter_context:
+        # Grammar lessons also name a letter immediately before its classification, e.g.
+        # "b consonant". Do not reinterpret a standalone pronoun I as a letter generally.
+        letter_context = (previous(i) in _LETTER_CONTEXT or previous(i) in ARTICLES
+                          or (len(word) == 1 and nxt in {"vowel", "consonant"}))
+        if preserve_articles and word in ARTICLES:
+            # Literal educational preview: explicitly spell the English forms being taught.
+            candidates.append(Token(word, "letter" if word == "a" else "word", raw))
+        elif len(word) == 1 and letter_context:
             # "grade A", "an A", "the letter i": a named letter, signed as that letter.
             candidates.append(Token(word, "letter", raw))
         elif word in ("a", "an") and nxt in _COUNTED:

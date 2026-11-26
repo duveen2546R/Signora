@@ -33,7 +33,9 @@ export const api = {
   analysisFile: (jobId, name, download = false) => `${BASE}/analyses/${encodeURIComponent(jobId)}/files/${encodeURIComponent(name)}${download ? '?download=true' : ''}`,
   health: () => request('/health'),
 
-  listSigns: ({ q = '', limit = 200 } = {}) =>
+  // The API permits up to 500 signs in one response. Keep the full current vocabulary visible
+  // instead of silently truncating the library at the old 200-item default.
+  listSigns: ({ q = '', limit = 500 } = {}) =>
     request(`/signs?limit=${limit}${q ? `&q=${encodeURIComponent(q)}` : ''}`),
 
   setCanonical: (clipId) => request(`/signs/${clipId}/canonical`, { method: 'POST' }),

@@ -301,9 +301,10 @@ This video (*"signora testing"*, 58 s) **does** expose an English caption track 
 | **Play** | Avatar starts signing at the first caption unit that has composed motion, without waiting for the rest. |
 | **Pause** (user) | Avatar freezes immediately. Status `Paused`. The video is **never** auto-resumed. |
 | **Resume** | Avatar continues from exactly where it froze. |
-| **Seek / scrub** | Status `Resynced after seek`; stale motion is dropped; a part-elapsed unit is skipped rather than restarted; a backwards scrub replays that unit; polling keeps feeding newly-ready units in afterwards. |
+| **Seek / scrub** | Status `Resynced after seek`; stale motion (including motion still loading for the old position) is dropped, even for a seek shorter than a second; a part-elapsed unit is skipped rather than restarted; a backwards scrub replays that unit; polling keeps feeding newly-ready units in afterwards. |
 | **Speed change** (0.5×–2×) | Overlay's **Speed** updates and the avatar consumes motion at the new rate. |
-| **Sign longer than its cue** (Play together) | The video keeps playing; the motion is time-scaled to its cue window. |
+| **Sign longer than its cue** (Play together) | The video keeps playing; the motion is time-scaled to its cue window. If it still runs past the next caption (the avatar's speed-up is capped at 4×), the next sign follows it, late, with status `Signing — catching up with the video` — it is never skipped. |
+| **Advertisement** | Status `Advertisement — signing paused`; the avatar freezes on its frame and nothing is scheduled on the ad's clock or from the ad's captions. Signing resumes from the same frame when the lesson returns. |
 | **Any sign** (Sync and pause) | Status `Video paused while the avatar signs`; YouTube pauses when the sign starts (fingerspelled words included) and resumes when it ends — **only because the extension paused it**. |
 | **Switch mode while playing** | The header chip and the pressed button change immediately; `applies after the current sign` shows until the next unit boundary. A hold already taken is still released. |
 | **Mid-video, waiting on a slow unit** | Status `Buffering next signs…` with the actual upcoming caption text shown — never a frozen "0/10". |
@@ -323,8 +324,11 @@ keeps working.
 The overlay's **Playback mode** buttons (also shown as a chip in the header, visible when the panel
 is collapsed) choose between:
 
-- **Play together** (default, the previous behaviour) — video and avatar run simultaneously; each
+- **Play together** (default) — video and avatar run simultaneously at the viewer's speed; each
   unit's motion is fitted to its caption window and the video is never paused for the avatar.
+  A unit the video reaches is always signed: if the previous sign is still running, or the unit is
+  still being composed, the avatar signs it late, in order, and the panel shows the caption it is
+  actually signing. A seek is the only thing that moves the avatar past captions.
 - **Sync and pause** — timestamp-accurate signing:
   - The video plays normally until media time reaches a caption unit's start, then YouTube is
     paused at exactly that timestamp. A timer fires on the boundary itself; if a pause still lands
@@ -336,7 +340,9 @@ is collapsed) choose between:
     every later unit.
   - If a unit is still being composed when its timestamp arrives, the video waits there with
     **Buffering next sign…** and the sign plays as soon as it is ready. A late unit is never
-    skipped, and the video never runs past a sign timestamp.
+    skipped, and the video never runs past a sign timestamp. Time spent buffering does not count
+    against the no-finish watchdog below, so a slow composition can never cut its sign short.
+  - When the hold ends the status reads **Video resumed**.
   - At 1.5× or 2× the boundary is still decided on media time, so it is simply reached sooner.
 
 The choice is saved in `chrome.storage.sync` (`signora.playbackMode`). It is implemented in the
@@ -346,16 +352,23 @@ marked `motionPending`, and updates them in place as the backend finishes them (
 
 Holds are attributed to Signora, and are released safely:
 - Pressing play during a hold (or while buffering) overrides it. That unit is not held again, and
-  is still signed if it arrives within its caption.
+  is still signed if it arrives within its caption. Pausing after that freezes the avatar on its
+  frame, as in Play together. A Signora hold itself never freezes the avatar.
+- A unit the video reaches late (after an override, or switching over from Play together with a
+  backlog) is still held for: the video is put back on its start first.
 - A seek releases the hold and waits at the next boundary instead.
 - Buffering of the video during a hold does not freeze the avatar.
 - A unit the backend settles without motion (unsupported, rejected) releases the hold.
 - Units still pending when the plan ends, or when the backend stops answering, stop being waited for.
 - Navigating away or reloading the extension stops the scheduler, which releases any hold.
-- A hold whose sign never reports finishing is released after `maxHoldMs` (60 s), so YouTube is
-  never left paused indefinitely.
+- A hold whose sign never reports finishing is released after `maxHoldMs` (60 s) on top of the
+  sign's own length, so YouTube is never left paused indefinitely and a long sign is never cut.
+- Switching to Play together while a unit is buffering hands the video back at once.
+- With Unity, each `finished` event names the play it ends, so one arriving late from an earlier
+  sign cannot release the video early; a motion the host page refuses is reported immediately.
 
-Play together is unchanged.
+In both modes a sign that starts while the viewer has paused (or the video is stalling, or an ad
+is playing) waits frozen on its first frame.
 
 When a unit is fingerspelled, the panel labels it **Fingerspelling (alphabet fallback, not a
 reviewed ISL sign)**; other literal units are labelled **Literal preview**.
@@ -451,7 +464,7 @@ Verified by the commands in [Tests](#tests):
 - **Progressive plan consumption** — proven with the real scheduler, constructed with zero units
   and fed them one at a time: the first unit plays before a second one even exists; a unit that
   finishes composing while still inside its own caption window still plays; a unit that resolves
-  only after its window has passed is correctly skipped (nothing left to deliver on time); a slow
+  only after its window has passed is still signed, late, rather than skipped; a slow
   unit composing in the background never interrupts one already playing; and `progressSummary`
   never reports a false `0/N` once at least one unit is ready.
 - **The real-browser capture/loader bugs found during manual testing are fixed and now guarded by
@@ -605,9 +618,10 @@ node extension/tools/sync-vendor.mjs --check
 | `extension/tests/media.test.js` | `<video>` event → `YT_STATE` mapping, pause attribution |
 | `extension/tests/avatar.test.js` | `MockAvatarAdapter` timing fidelity against an injected clock |
 | `extension/tests/progressive.test.js` | the pure readiness/buffering/diff logic in `src/plan/progressive.js` |
-| `extension/tests/progressive-integration.test.js` | the real scheduler + mock adapter, fed units one at a time exactly as `main.js` does — first unit plays before the rest exist, a late unit is correctly skipped or correctly still played depending on timing, background composition never interrupts an active sign |
+| `extension/tests/progressive-integration.test.js` | the real scheduler + mock adapter, fed units one at a time exactly as `main.js` does — first unit plays before the rest exist, a late unit is still signed (never skipped), background composition never interrupts an active sign |
 | `extension/tests/integration.test.js` | the original full scheduler behaviour: pause/resume/seek/speed/overrun/skip/recovery |
 | `extension/tests/sync-pause.test.js` | Sync and pause end to end: exact pause at a caption boundary (snapped back, and timer-driven), waiting for a late-composing unit with buffering shown, full natural-speed sign, resume only on the avatar's finished event, 2× playback, no late unit ever skipped, unit failures, viewer play/pause, seek, video buffering, stop, and Play together unchanged |
+| `extension/tests/mode-guarantees.test.js` | the guarantees of both modes: Play together never pauses for a long blended action and signs the next caption late rather than missing it; Sync and pause pauses on each boundary, holds through a 90 s action after a 70 s composing wait, and never misses a word after a long action; composing units waited for in order; viewer pause freezes and resume continues from the exact frame; short seeks and in-flight loads never play stale motion; pre-roll and mid-roll ads never trigger lesson signs; ad captions rejected; honest status per mode; stale Unity `finished` events ignored |
 | `extension/tests/playback-mode.test.js` | both playback modes, switching mid-playback, viewer pause/seek/buffering/speed in each mode, `chrome.storage.sync` persistence, fallback labels |
 | `extension/tests/bundled-subtitles.test.js` | the video-ID lesson manifest, byte-identical bundled copies, known ID → bundled SRT, unknown ID → YouTube discovery, missing/malformed/backend-rejected lesson → visible error + fallback, a manual pick overriding automatic loading |
 | `extension/tests/bundle.test.js` | the **generated bundle**, evaluated in a `vm` context the way Chrome loads it — exists because the first loader passed every ES-module test and still did nothing in a real browser |
@@ -652,7 +666,8 @@ extension/
     bundle-subtitles.mjs             SRT Files/ -> subtitles/ copy (+ --check staleness guard)
     sync-vendor.mjs                  copy + --check drift guard
   tests/                             convert, media, avatar, progressive, progressive-integration,
-                                      integration, bundle, bundled-subtitles, sync-pause, vendor-sync
+                                      integration, bundle, bundled-subtitles, sync-pause,
+                                      mode-guarantees, vendor-sync
 
 frontend/src/
   pages/AvatarHost.jsx               Unity avatar host page, embedded as an iframe by the extension

@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react'
 import SignoraStage from '../components/SignoraStage'
 import {
-  finishedEvent, handleCommand, isTrustedMessageEvent, readyEvent, resolveParentOrigin, signEvent,
+  finishedEvent, handleCommand, isTrustedMessageEvent, nextPlayId, readyEvent, resolveParentOrigin,
+  signEvent,
 } from '../unity/avatarHostBridge'
 
 /**
@@ -18,6 +19,7 @@ import {
 export default function AvatarHost() {
   const readyRef = useRef(false)
   const trustedOriginRef = useRef(null)
+  const playIdRef = useRef(null)
 
   useEffect(() => {
     const trustedOrigin = resolveParentOrigin(window)
@@ -25,6 +27,7 @@ export default function AvatarHost() {
 
     function onMessage(event) {
       if (!isTrustedMessageEvent(event, trustedOrigin)) return
+      playIdRef.current = nextPlayId(event.data, playIdRef.current)
       const reply = handleCommand(event.data, window.signsure)
       if (reply) window.parent?.postMessage(reply, trustedOrigin)
     }
@@ -52,7 +55,7 @@ export default function AvatarHost() {
           window.parent?.postMessage(signEvent(gloss, occurrenceIndex), trustedOriginRef.current)
         }}
         onIdle={() => {
-          window.parent?.postMessage(finishedEvent(), trustedOriginRef.current)
+          window.parent?.postMessage(finishedEvent(playIdRef.current), trustedOriginRef.current)
         }}
       />
     </div>

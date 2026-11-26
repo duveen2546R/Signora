@@ -8,7 +8,7 @@
  *   extension -> host: { signora: 'cmd', id, method, args }
  *   host -> extension: { signora: 'ack', id, value }             (reply to one command)
  *                       { signora: 'ready' }                      (once the avatar is calibrated)
- *                       { signora: 'event', name: 'finished' }     (SignoraPlayer.onFinished)
+ *                       { signora: 'event', name: 'finished', playId } (SignoraPlayer.onFinished)
  *                       { signora: 'event', name: 'sign', gloss, occurrenceIndex }
  *
  * Kept framework-free and DOM-free so it is testable in plain Node: `handleCommand` takes a
@@ -48,9 +48,20 @@ export function signEvent(gloss, occurrenceIndex) {
   return { signora: 'event', name: 'sign', gloss, occurrenceIndex }
 }
 
-/** `SignoraStage`'s `onIdle` -> the `finished` event. */
-export function finishedEvent() {
-  return { signora: 'event', name: 'finished' }
+/**
+ * `SignoraStage`'s `onIdle` -> the `finished` event, naming the 'play' command whose motion just
+ * ended so the extension can ignore one that arrives after a newer sign has started.
+ */
+export function finishedEvent(playId = null) {
+  return playId == null ? { signora: 'event', name: 'finished' } : { signora: 'event', name: 'finished', playId }
+}
+
+/** The id to report with the next `finished` event, after relaying `message` to the avatar. */
+export function nextPlayId(message, currentPlayId) {
+  if (!message || message.signora !== 'cmd') return currentPlayId
+  if (message.method === 'play') return message.id
+  if (message.method === 'clear' || message.method === 'resetToIdle') return null
+  return currentPlayId
 }
 
 export function readyEvent() {

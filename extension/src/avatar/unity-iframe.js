@@ -21,7 +21,8 @@
  * Host page -> extension:
  *   { signora: 'ready' }                       once window.signsure is calibrated
  *   { signora: 'ack', id, value }              result of a command
- *   { signora: 'event', name: 'finished' }     playback drained (SignoraPlayer.onFinished)
+ *   { signora: 'event', name: 'finished', playId }  playback drained (SignoraPlayer.onFinished);
+ *                                              `playId` is the id of the 'play' command it ends
  *   { signora: 'event', name: 'sign', gloss, occurrenceIndex }
  */
 
@@ -50,6 +51,9 @@ export class UnityIframeAvatarAdapter extends AvatarAdapter {
     this.paused = false
     this.rate = 1
     this.activeGloss = null
+    // Id of the 'play' command now on screen: a `finished` event for an earlier one is stale.
+    this.playId = null
+    this.lastError = null
 
     this.onMessage = this.onMessage.bind(this)
   }
@@ -104,12 +108,15 @@ export class UnityIframeAvatarAdapter extends AvatarAdapter {
       const entry = this.pending.get(data.id)
       if (entry) {
         this.pending.delete(data.id)
-        entry.resolve(data.value)
+        entry.resolve(entry.raw ? data : data.value)
       }
       return
     }
     if (data.signora === 'event') {
       if (data.name === 'finished') {
+        // A sign that ended just as a seek replaced it must not end the replacement: in Sync and
+        // pause that would hand the video back before the new sign had been performed.
+        if (data.playId != null && data.playId !== this.playId) return
         this.playing = false
         this.activeGloss = null
         this.#emit('finished')
@@ -127,6 +134,7 @@ export class UnityIframeAvatarAdapter extends AvatarAdapter {
       paused: this.paused,
       rate: this.rate,
       activeGloss: this.activeGloss,
+      error: this.lastError,
       // Unity is authoritative about progress; the overlay shows the gloss instead of a bar.
       progress: null,
       durationMs: null,
@@ -135,20 +143,21 @@ export class UnityIframeAvatarAdapter extends AvatarAdapter {
     })
   }
 
-  #send(method, args = [], { expectAck = false } = {}) {
+  #send(method, args = [], { expectAck = false, raw = false, onId = null } = {}) {
     if (!this.frame?.contentWindow) {
       warn('unity frame is not mounted; dropping', method)
       return expectAck ? Promise.resolve(undefined) : undefined
     }
     const id = this.nextId
     this.nextId += 1
+    onId?.(id)
     const message = { signora: 'cmd', id, method, args }
     if (!expectAck) {
       this.frame.contentWindow.postMessage(message, this.origin)
       return undefined
     }
     return new Promise((resolve) => {
-      this.pending.set(id, { resolve })
+      this.pending.set(id, { resolve, raw })
       this.frame.contentWindow.postMessage(message, this.origin)
       setTimeout(() => {
         if (this.pending.delete(id)) resolve(undefined)
@@ -160,7 +169,20 @@ export class UnityIframeAvatarAdapter extends AvatarAdapter {
     this.playing = true
     this.paused = false
     this.activeGloss = null
-    this.#send('play', [motion])
+    this.lastError = null
+    let playId = null
+    const reply = this.#send('play', [motion], { expectAck: true, raw: true, onId: (id) => { playId = id } })
+    this.playId = playId
+    // The host page refused the motion (e.g. not calibrated yet): nothing is being performed, so
+    // say so now rather than leave a Sync and pause hold waiting for a `finished` that never comes.
+    Promise.resolve(reply).then((ack) => {
+      if (!ack?.error || this.playId !== playId) return
+      warn('unity avatar could not play the motion:', ack.error)
+      this.playing = false
+      this.activeGloss = null
+      this.lastError = ack.error
+      this.#emit('error')
+    })
     this.#emit('play')
   }
 
@@ -191,6 +213,7 @@ export class UnityIframeAvatarAdapter extends AvatarAdapter {
   }
 
   clear() {
+    this.playId = null
     this.playing = false
     this.paused = false
     this.activeGloss = null
@@ -199,6 +222,7 @@ export class UnityIframeAvatarAdapter extends AvatarAdapter {
   }
 
   resetToIdle() {
+    this.playId = null
     this.playing = false
     this.paused = false
     this.activeGloss = null
