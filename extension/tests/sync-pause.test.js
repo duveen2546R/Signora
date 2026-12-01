@@ -169,14 +169,14 @@ test('2. waits at the boundary for a unit that is still composing, showing buffe
   assert.equal(h.launched.length, 1)
 })
 
-test('3. plays the full sign at natural speed, not fitted to the caption', async () => {
+test('3. plays the full sign at 1.25x, not fitted to the caption', async () => {
   // 300 frames at 60 fps = 5 s of motion for a 1 s caption.
   const h = harness([READY(1, 1000, 2000, 300)])
   await h.until(() => h.avatar.isPlaying())
   assert.equal(h.avatar.snapshot().durationMs, 5000)
-  assert.equal(h.avatar.snapshot().rate, 1, 'not time-scaled to the 1 s cue')
+  assert.equal(h.avatar.snapshot().rate, 1.25, 'not time-scaled to the 1 s cue')
   const held = await h.until(() => !h.video.paused)
-  assert.ok(held >= 5000 && held <= 5200, `video held ${held} ms for a 5000 ms sign`)
+  assert.ok(held >= 4000 && held <= 4200, `video held ${held} ms for a 5000 ms sign at 1.25x`)
   assert.equal(h.avatar.isPlaying(), false)
   assert.equal(h.launched[0].policy, 'sync-pause')
 })
@@ -206,15 +206,15 @@ test('4. resumes only after the avatar reports that it finished', async () => {
   assert.equal(mediaMs(h), 2500, 'and the next unit is held at its own boundary')
 })
 
-test('5. at 2× the pause is decided on media time and the sign still plays at 1×', async () => {
+test('5. at 2× video speed the sign still plays at 1.25×', async () => {
   const h = harness([READY(1, 1050, 3000, 120), READY(2, 4000, 5000, 120)], { rate: 2 })
   await h.until(() => h.video.paused)
   assert.equal(mediaMs(h), 1050, 'reached sooner in wall time, paused on the same media time')
   assert.equal(h.launched[0].wallMs, 600, 'media reaches 1050 ms after ~525 ms of wall time')
-  assert.equal(h.avatar.snapshot().rate, 1, 'natural motion speed during the hold')
+  assert.equal(h.avatar.snapshot().rate, 1.25, 'fixed avatar speed during the hold')
 
   const held = await h.until(() => !h.video.paused)
-  assert.ok(held >= 2000 && held <= 2200, `a 2000 ms sign held the video ${held} ms`)
+  assert.ok(held >= 1600 && held <= 1800, `a 2000 ms sign held the video ${held} ms`)
   assert.equal(h.video.playbackRate, 2, 'resumed at the viewer’s speed')
 
   const before = mediaMs(h)
@@ -224,7 +224,7 @@ test('5. at 2× the pause is decided on media time and the sign still plays at 1
   // A speed change during a hold never speeds the avatar up.
   await h.until(() => h.video.paused)
   h.user.rate(1.5)
-  assert.equal(h.avatar.snapshot().rate, 1)
+  assert.equal(h.avatar.snapshot().rate, 1.25)
   assert.equal(mediaMs(h), 4000)
 })
 

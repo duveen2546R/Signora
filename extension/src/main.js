@@ -393,7 +393,7 @@ export class SignoraSession {
       prepareMotion: (motion, unit, policy) => {
         // Called as each sign starts, with the policy it plays under.
         this.adapter?.setPlaybackRate(avatarRateFor(policy, this.media.getPlaybackRate()))
-        // 'sync-pause' holds the video for the sign, so the motion keeps its own recorded pace.
+        // 'sync-pause' holds the video for the complete sign at the configured avatar speed.
         return policy === 'sync-pause' ? motion : {
           ...motion,
           // This is a video-caption performance, not a live microphone queue.  Fit the entire
@@ -403,7 +403,7 @@ export class SignoraSession {
       },
       onSync: (detail) => {
         if (detail === 'Video resumed') this.resumedAt = Date.now()
-        this.overlay.update({ detail })
+        this.overlay.update({ detail: detail === 'In sync' ? '' : detail })
       },
     })
 
@@ -459,7 +459,7 @@ export class SignoraSession {
         }
         if (name === 'ratechange') {
           const rate = this.media.getPlaybackRate()
-          // In 'sync-pause' the avatar keeps natural speed; the video resumes at the viewer's rate.
+          // Sync and pause uses a fixed avatar speed; video speed remains the viewer's choice.
           this.adapter?.setPlaybackRate(avatarRateFor(this.scheduler?.overrunPolicy, rate))
           this.overlay.update({ rate })
           return
@@ -526,7 +526,7 @@ export class SignoraSession {
       waiting: Boolean(this.scheduler.waitingUnit),
       active: this.scheduler.active,
       avatarPlaying: Boolean(snapshot.playing) && !snapshot.paused,
-      videoPaused: Boolean(this.video?.paused),
+      videoPaused: Boolean(this.video?.paused) && !this.scheduler.drainAtEnd,
       videoEnded: Boolean(this.video?.ended),
       mediaMs,
       resumedAgoMs: Date.now() - this.resumedAt,
@@ -548,6 +548,10 @@ export class SignoraSession {
         ? snapshot.activeGloss ?? null : null
       patch.unitStatus = shown.status
       patch.fingerspelledWords = shown.fingerspelledWords || []
+    } else {
+      // Do not leave an old caption on screen once no unit is being shown.
+      Object.assign(patch, { caption: '', glosses: [], activeGloss: null,
+        unitStatus: null, fingerspelledWords: [] })
     }
     this.overlay.update(patch)
 

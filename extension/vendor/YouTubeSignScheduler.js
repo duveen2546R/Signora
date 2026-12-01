@@ -57,6 +57,7 @@ export default class YouTubeSignScheduler {
     this.positioned = false
     this.adSettleUntil = null
     this.seekNoted = false
+    this.drainAtEnd = false
     this.playerState = YT_STATE.CUED
     this.cache = new Map()
     this.lastMediaMs = null
@@ -122,6 +123,7 @@ export default class YouTubeSignScheduler {
     // Those events do not represent a viewer seeking the lesson and must not clear its queue.
     this._syncAdvertisement()
     if (this.externalPaused || this.adSettleUntil !== null) return
+    this.drainAtEnd = false
     this.seekNoted = true
   }
 
@@ -176,7 +178,7 @@ export default class YouTubeSignScheduler {
 
   /** The avatar must not move: an advertisement, or a pause or stall Signora did not cause. */
   _avatarFrozen() {
-    return this.externalPaused || (!this.autoPaused
+    return this.externalPaused || (!this.autoPaused && !this.drainAtEnd
       && (this.playerState === YT_STATE.PAUSED || this.playerState === YT_STATE.BUFFERING))
   }
 
@@ -222,13 +224,21 @@ export default class YouTubeSignScheduler {
       this.lastWallMs = this.now()
       return
     }
+    const durationMs = Number(this.media.getDuration?.() ?? 0) * 1000
+    if (this.overrunPolicy === 'continue' && state === YT_STATE.PAUSED && durationMs > 0
+        && this._mediaMs() >= Math.max(0, durationMs - 3000)) {
+      this.drainAtEnd = true
+    } else if (state === YT_STATE.PLAYING) {
+      this.drainAtEnd = false
+    }
     if (state === YT_STATE.PLAYING) this.avatar.resume?.()
-    if ((state === YT_STATE.PAUSED && !this.autoPaused)
+    if ((state === YT_STATE.PAUSED && !this.autoPaused && !this.drainAtEnd)
         || (state === YT_STATE.BUFFERING && !this.autoPaused)) {
       this.avatar.pause?.()
     }
     if (state === YT_STATE.PAUSED && this.autoPaused) this.avatar.resume?.()
     if (state === YT_STATE.ENDED) this.avatar.resume?.()
+    if (this.drainAtEnd) this.avatar.resume?.()
     this.lastMediaMs = Number(this.media.getCurrentTime?.() ?? 0) * 1000
     this.lastWallMs = this.now()
   }
@@ -445,7 +455,7 @@ export default class YouTubeSignScheduler {
     if (!this.positioned && !this.active) this._position(mediaMs)
     // A snap-back above moved the video; schedule from where it now is.
     if (this.overrunPolicy === 'sync-pause') this._syncStep(this.lastMediaMs)
-    else this._playStep(mediaMs)
+    else this._playStep(this.drainAtEnd ? Math.max(mediaMs, Number(this.media.getDuration?.() ?? 0) * 1000) : mediaMs)
     this._prefetch()
   }
 }

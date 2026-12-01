@@ -65,8 +65,12 @@ def test_a_named_letter_is_signed_as_that_letter(library, name):
 
 @pytest.mark.parametrize("name", SEQUENCERS)
 def test_the_pronoun_i_is_never_signed_as_the_letter_i(library, name):
-    """Pronouns are preserved; with no pronoun sign recorded the word is reported, not spelled."""
+    """Video preview uses the requested letter recording; other modes keep their policy."""
     result = SEQUENCERS[name](library, "I am able.")
+    if name == "youtube":
+        assert "I" in glosses(result)
+        assert result.status == "literal-preview"
+        return
     assert "I" not in glosses(result)
     assert "i" in result.unmapped
 

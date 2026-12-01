@@ -4,6 +4,7 @@ import datetime as dt
 import gzip
 import hashlib
 import json
+import re
 import threading
 import uuid
 from pathlib import Path
@@ -31,7 +32,8 @@ from app.services.translate_service import Interpretation, PlaylistItem, interpr
 # 5: video captions use timestamp-faithful bounded composition rather than the authoring search.
 # 6: legacy clips with an automatically detected usable Sign interval remain playable, with an
 #    explicit notice, instead of rejecting every caption containing one.
-POLICY_VERSION = 11
+POLICY_VERSION = 14
+SIMILAR_PREVIEW_GLOSSES = {"woman": "WOMEN", "vowel": "VOWELS", "verb": "VERBS", "love": "LOVER"}
 NUMBER_GLOSSES = {
     "zero": "0", "one": "1", "two": "2", "three": "3", "four": "4",
     "five": "5", "six": "6", "seven": "7", "eight": "8", "nine": "9",
@@ -105,8 +107,11 @@ def policy_version() -> int:
 def resolve_caption(session: Session, text: str, *, preserve_articles: bool = False) -> Interpretation:
     """Registry first; conservative literal fallback suitable for subtitle units."""
     registry = load_registry()
+    article_plan = plan_function_words(text, educational_articles=True)
+    regular_plan = plan_function_words(text)
+    teaching_articles = article_plan.tokens != regular_plan.tokens
     exact = interpret(session, text, registry)
-    if not preserve_articles and exact.status in {"ready", "preview"} and exact.items:
+    if not preserve_articles and not teaching_articles and exact.status in {"ready", "preview"} and exact.items:
         exact.status = "ready" if exact.status == "ready" else "literal-preview"
         return exact
 
@@ -118,7 +123,9 @@ def resolve_caption(session: Session, text: str, *, preserve_articles: bool = Fa
     for clip in recordings:
         by_gloss.setdefault(clip.gloss.name, clip)
 
-    plan = plan_function_words(text, preserve_articles=preserve_articles)
+    # User-requested literal substitution for the contraction, not the past tense "were".
+    preview_text = re.sub(r"\bwe['’]re\b", "we", text, flags=re.IGNORECASE)
+    plan = plan_function_words(preview_text, preserve_articles=preserve_articles, educational_articles=True)
     omitted = [plan.issue()] if plan.issue() else []
     if not plan.tokens:
         return Interpretation("function-only", registry.version, pattern_id="caption-policy", issues=[{
@@ -130,6 +137,7 @@ def resolve_caption(session: Session, text: str, *, preserve_articles: bool = Fa
     resolved: list[tuple[str, str, bool]] = []
     missing_words: list[str] = []
     plural_words: list[str] = []
+    substitutions: list[tuple[str, str]] = []
     seen: list[str] = []
     for token, phrase, glosses in match_phrases(plan.tokens, aliases, accept=lambda g: len(g) == 1):
         plural = None
@@ -138,6 +146,9 @@ def resolve_caption(session: Session, text: str, *, preserve_articles: bool = Fa
         seen.extend(phrase or (token.text,))
         if glosses is not None:
             resolved.append((glosses[0], " ".join(phrase), False))
+        elif token.kind == "word" and (target := SIMILAR_PREVIEW_GLOSSES.get(token.text)) in by_gloss:
+            resolved.append((target, token.source, False))
+            substitutions.append((token.source, target))
         elif token.kind == "word" and NUMBER_GLOSSES.get(token.text) in by_gloss:
             # Use a recorded number when available, otherwise retain normal fallback behavior.
             resolved.append((NUMBER_GLOSSES[token.text], token.source, False))
@@ -169,6 +180,14 @@ def resolve_caption(session: Session, text: str, *, preserve_articles: bool = Fa
         }, *omitted])
     result = Interpretation("literal-preview", registry.version, pattern_id="caption-policy",
                             issues=omitted)
+    if teaching_articles:
+        result.issues.append({"code": "educational-article-preview", "message":
+            "Article words were retained as a teaching reference using a contextual heuristic; review the meaning."})
+    if substitutions:
+        result.issues.append({"code": "similar-sign-preview", "substitutions": [
+            {"word": word, "gloss": gloss} for word, gloss in substitutions
+        ], "message": "Similar recordings used for preview, requiring interpreter review: "
+        + ", ".join(f"{word} → {gloss}" for word, gloss in substitutions)})
     if plural_issue(plural_words):
         result.issues.append(plural_issue(plural_words))
     for gloss, source, spelled in resolved:
@@ -255,10 +274,7 @@ def prepare_plan(plan_id: str) -> None:
             for unit in plan.units:
                 if _stopping.is_set():
                     raise PreparationStopped(INTERRUPTED_ERROR)
-                # This lesson explicitly teaches English articles. Preserve the forms as a
-                # literal spelling preview, subject to interpreter review, rather than omit them.
-                interpretation = resolve_caption(session, unit.source_text,
-                    preserve_articles=plan.youtube_video_id == "iJt12OE3c7k")
+                interpretation = resolve_caption(session, unit.source_text)
                 unit.status = interpretation.status
                 unit.glosses = [item.gloss for item in interpretation.items]
                 unit.fingerspelled_words = list(dict.fromkeys(

@@ -128,7 +128,7 @@ def _expand(raw: str) -> list[tuple[str, str]]:
     return [(word, raw)]
 
 
-def plan_function_words(text: str, *, preserve_articles: bool = False) -> FunctionWordPlan:
+def plan_function_words(text: str, *, preserve_articles: bool = False, educational_articles: bool = False) -> FunctionWordPlan:
     """Decide which words of `text` are signed, in order. See the module docstring."""
     value = unicodedata.normalize("NFKC", text).replace("’", "'")
     question = "?" in value
@@ -137,6 +137,14 @@ def plan_function_words(text: str, *, preserve_articles: bool = False) -> Functi
         expanded.extend(_expand(raw))
 
     words = [word for word, _ in expanded]
+    # The playlist's concise signing lines often lose quotes. Preserve explicit teaching
+    # references and spoken examples; this is a heuristic, not linguistic review.
+    article_teaching = educational_articles and (
+        bool({"article", "articles"}.intersection(words))
+        or bool(re.search(r"\ba\s+(?:or\s+)?an\b", value, re.IGNORECASE))
+        or bool(re.search(r"\b(?:say|write|read|use)\s+(?:the\s+)?(?:word\s+)?(?:a|an)\b", value, re.IGNORECASE))
+        or bool(re.search(r"[‘'\"](?:a|an)[’'\"]", value, re.IGNORECASE))
+    )
     # Speech recognition never emits "?", so a yes/no question is also recognised by its shape:
     # an auxiliary followed by a pronoun ("do you want", "is it", "can we").
     auxiliary_question = len(words) > 1 and words[1] in PRONOUNS and words[0] in (
@@ -163,7 +171,7 @@ def plan_function_words(text: str, *, preserve_articles: bool = False) -> Functi
         # "b consonant". Do not reinterpret a standalone pronoun I as a letter generally.
         letter_context = (previous(i) in _LETTER_CONTEXT or previous(i) in ARTICLES
                           or (len(word) == 1 and nxt in {"vowel", "consonant"}))
-        if preserve_articles and word in ARTICLES:
+        if (preserve_articles or article_teaching) and word in ARTICLES:
             # Literal educational preview: explicitly spell the English forms being taught.
             candidates.append(Token(word, "letter" if word == "a" else "word", raw))
         elif len(word) == 1 and letter_context:

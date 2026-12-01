@@ -254,3 +254,21 @@ test('play together drains reached actions after the video ends', async () => {
   assert.equal(h.avatar.isPlaying(), false)
   assert.equal(h.scheduler.index, 2)
 })
+
+test('pausing in final seconds drains queued actions without resuming video', async () => {
+  const h = harness([
+    UNIT(1, 100, 500, { frames: 180, glosses: ['FIRST'] }),
+    UNIT(2, 8000, 9000, { frames: 120, glosses: ['LAST'] }),
+  ])
+  h.video.duration = 10
+  h.scheduler.setOverrunPolicy('continue')
+  h.video.paused = false
+  h.emit('playing')
+  await h.run(7500)
+  h.video.pause()
+  h.emit('pause')
+  await h.run(4000, { playing: false })
+  assert.equal(h.scheduler.index, 2)
+  assert.equal(h.video.paused, true)
+  assert.equal(h.video.events.includes('play'), false)
+})

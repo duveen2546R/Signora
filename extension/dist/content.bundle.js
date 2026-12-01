@@ -77,7 +77,7 @@ const DEFAULTS = {
    * Viewer-selectable playback mode (overlay toggle, saved in chrome.storage.sync):
    *   'play-together' - video and avatar run together; caption motion is time-scaled to its cue
    *                     window and the video is never paused for the avatar (`overrunPolicy`).
-   *   'sync-pause'    - the video is paused while the avatar signs, at the motion's own pace, and
+   *   'sync-pause'    - the video is paused while the avatar signs at 1.25× recorded speed, and
    *                     resumed when the sign finishes.
    */
   playbackMode: 'play-together',
@@ -123,11 +123,10 @@ const PLAYBACK_MODES = {
 }
 
 /**
- * Rate the avatar plays at. 'sync-pause' holds the video for the sign, so the avatar always signs
- * at its natural recorded speed whatever the video speed; otherwise it follows the video.
+ * Sync and pause uses a consistent 1.25× avatar speed independently of the video speed.
  */
 function avatarRateFor(policy, videoRate) {
-  return policy === 'sync-pause' ? 1 : videoRate
+  return policy === 'sync-pause' ? 1.25 : videoRate
 }
 
 /** The scheduler overrun policy a playback mode runs with. */
@@ -880,6 +879,7 @@ class YouTubeSignScheduler {
     this.positioned = false
     this.adSettleUntil = null
     this.seekNoted = false
+    this.drainAtEnd = false
     this.playerState = YT_STATE.CUED
     this.cache = new Map()
     this.lastMediaMs = null
@@ -945,6 +945,7 @@ class YouTubeSignScheduler {
     // Those events do not represent a viewer seeking the lesson and must not clear its queue.
     this._syncAdvertisement()
     if (this.externalPaused || this.adSettleUntil !== null) return
+    this.drainAtEnd = false
     this.seekNoted = true
   }
 
@@ -999,7 +1000,7 @@ class YouTubeSignScheduler {
 
   /** The avatar must not move: an advertisement, or a pause or stall Signora did not cause. */
   _avatarFrozen() {
-    return this.externalPaused || (!this.autoPaused
+    return this.externalPaused || (!this.autoPaused && !this.drainAtEnd
       && (this.playerState === YT_STATE.PAUSED || this.playerState === YT_STATE.BUFFERING))
   }
 
@@ -1045,13 +1046,21 @@ class YouTubeSignScheduler {
       this.lastWallMs = this.now()
       return
     }
+    const durationMs = Number(this.media.getDuration?.() ?? 0) * 1000
+    if (this.overrunPolicy === 'continue' && state === YT_STATE.PAUSED && durationMs > 0
+        && this._mediaMs() >= Math.max(0, durationMs - 3000)) {
+      this.drainAtEnd = true
+    } else if (state === YT_STATE.PLAYING) {
+      this.drainAtEnd = false
+    }
     if (state === YT_STATE.PLAYING) this.avatar.resume?.()
-    if ((state === YT_STATE.PAUSED && !this.autoPaused)
+    if ((state === YT_STATE.PAUSED && !this.autoPaused && !this.drainAtEnd)
         || (state === YT_STATE.BUFFERING && !this.autoPaused)) {
       this.avatar.pause?.()
     }
     if (state === YT_STATE.PAUSED && this.autoPaused) this.avatar.resume?.()
     if (state === YT_STATE.ENDED) this.avatar.resume?.()
+    if (this.drainAtEnd) this.avatar.resume?.()
     this.lastMediaMs = Number(this.media.getCurrentTime?.() ?? 0) * 1000
     this.lastWallMs = this.now()
   }
@@ -1268,7 +1277,7 @@ class YouTubeSignScheduler {
     if (!this.positioned && !this.active) this._position(mediaMs)
     // A snap-back above moved the video; schedule from where it now is.
     if (this.overrunPolicy === 'sync-pause') this._syncStep(this.lastMediaMs)
-    else this._playStep(mediaMs)
+    else this._playStep(this.drainAtEnd ? Math.max(mediaMs, Number(this.media.getDuration?.() ?? 0) * 1000) : mediaMs)
     this._prefetch()
   }
 }
@@ -1973,7 +1982,7 @@ function playbackStatus({
   const behind = Boolean(active) && mediaMs >= active.endMs + BEHIND_MS
   if (autoPaused && buffering) return 'sync-buffering'
   if (autoPaused) return policy === 'sync-pause' ? 'sync-hold' : 'catch-up'
-  if (videoEnded) return avatarPlaying ? 'signing-behind' : 'ended'
+  if (videoEnded) return avatarPlaying ? 'signing-behind' : waiting ? 'buffering-signs' : 'ended'
   if (videoPaused) return 'paused'
   if (avatarPlaying) return behind ? 'signing-behind' : 'signing'
   if (waiting) return 'buffering-signs'
@@ -2805,7 +2814,7 @@ class SignoraSession {
       prepareMotion: (motion, unit, policy) => {
         // Called as each sign starts, with the policy it plays under.
         this.adapter?.setPlaybackRate(avatarRateFor(policy, this.media.getPlaybackRate()))
-        // 'sync-pause' holds the video for the sign, so the motion keeps its own recorded pace.
+        // 'sync-pause' holds the video for the complete sign at the configured avatar speed.
         return policy === 'sync-pause' ? motion : {
           ...motion,
           // This is a video-caption performance, not a live microphone queue.  Fit the entire
@@ -2815,7 +2824,7 @@ class SignoraSession {
       },
       onSync: (detail) => {
         if (detail === 'Video resumed') this.resumedAt = Date.now()
-        this.overlay.update({ detail })
+        this.overlay.update({ detail: detail === 'In sync' ? '' : detail })
       },
     })
 
@@ -2871,7 +2880,7 @@ class SignoraSession {
         }
         if (name === 'ratechange') {
           const rate = this.media.getPlaybackRate()
-          // In 'sync-pause' the avatar keeps natural speed; the video resumes at the viewer's rate.
+          // Sync and pause uses a fixed avatar speed; video speed remains the viewer's choice.
           this.adapter?.setPlaybackRate(avatarRateFor(this.scheduler?.overrunPolicy, rate))
           this.overlay.update({ rate })
           return
@@ -2938,7 +2947,7 @@ class SignoraSession {
       waiting: Boolean(this.scheduler.waitingUnit),
       active: this.scheduler.active,
       avatarPlaying: Boolean(snapshot.playing) && !snapshot.paused,
-      videoPaused: Boolean(this.video?.paused),
+      videoPaused: Boolean(this.video?.paused) && !this.scheduler.drainAtEnd,
       videoEnded: Boolean(this.video?.ended),
       mediaMs,
       resumedAgoMs: Date.now() - this.resumedAt,
@@ -2960,6 +2969,10 @@ class SignoraSession {
         ? snapshot.activeGloss ?? null : null
       patch.unitStatus = shown.status
       patch.fingerspelledWords = shown.fingerspelledWords || []
+    } else {
+      // Do not leave an old caption on screen once no unit is being shown.
+      Object.assign(patch, { caption: '', glosses: [], activeGloss: null,
+        unitStatus: null, fingerspelledWords: [] })
     }
     this.overlay.update(patch)
 

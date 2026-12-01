@@ -43,7 +43,7 @@ export const DEFAULTS = {
    * Viewer-selectable playback mode (overlay toggle, saved in chrome.storage.sync):
    *   'play-together' - video and avatar run together; caption motion is time-scaled to its cue
    *                     window and the video is never paused for the avatar (`overrunPolicy`).
-   *   'sync-pause'    - the video is paused while the avatar signs, at the motion's own pace, and
+   *   'sync-pause'    - the video is paused while the avatar signs at 1.25× recorded speed, and
    *                     resumed when the sign finishes.
    */
   playbackMode: 'play-together',
@@ -89,11 +89,10 @@ export const PLAYBACK_MODES = {
 }
 
 /**
- * Rate the avatar plays at. 'sync-pause' holds the video for the sign, so the avatar always signs
- * at its natural recorded speed whatever the video speed; otherwise it follows the video.
+ * Sync and pause uses a consistent 1.25× avatar speed independently of the video speed.
  */
 export function avatarRateFor(policy, videoRate) {
-  return policy === 'sync-pause' ? 1 : videoRate
+  return policy === 'sync-pause' ? 1.25 : videoRate
 }
 
 /** The scheduler overrun policy a playback mode runs with. */

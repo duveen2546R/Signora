@@ -220,7 +220,7 @@ test('sync and pause holds through the whole of a 90 s action, even after a 70 s
   await h.run(70000) // longer than the 60 s no-finish watchdog
   h.compose(1)
   const held = await h.until(() => !h.video.paused)
-  assert.ok(held >= 90000 && held <= 90300, `held ${held} ms for a 90 000 ms sign`)
+  assert.ok(held >= 72000 && held <= 72300, `held ${held} ms for a 90 000 ms sign at 1.25x`)
   const done = h.avatar.snapshot()
   assert.equal(done.durationMs, 90000, 'not cut short by the watchdog')
   assert.equal(done.elapsedMs, 90000, 'performed to its last frame')
@@ -232,7 +232,7 @@ test('sync and pause: a long blended action cannot make its word, or the next, b
   const h = harness([READY(1, 1000, 1100, 15 * FPS), READY(2, 1150, 1300, 60)], { mode: 'sync-pause' })
   await h.until(() => h.launched.length === 2)
   assert.deepEqual(h.launched.map((l) => [l.id, l.atMediaMs]), [[1, 1000], [2, 1150]])
-  assert.ok(h.state.t >= 15000, 'the second sign waited for the whole first one')
+  assert.ok(h.state.t >= 12000, 'the second sign waited for the whole first one at 1.25x')
   await h.until(() => !h.video.paused)
   assert.equal(h.status(), 'ready')
 })

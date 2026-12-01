@@ -89,7 +89,7 @@ export function playbackStatus({
   const behind = Boolean(active) && mediaMs >= active.endMs + BEHIND_MS
   if (autoPaused && buffering) return 'sync-buffering'
   if (autoPaused) return policy === 'sync-pause' ? 'sync-hold' : 'catch-up'
-  if (videoEnded) return avatarPlaying ? 'signing-behind' : 'ended'
+  if (videoEnded) return avatarPlaying ? 'signing-behind' : waiting ? 'buffering-signs' : 'ended'
   if (videoPaused) return 'paused'
   if (avatarPlaying) return behind ? 'signing-behind' : 'signing'
   if (waiting) return 'buffering-signs'

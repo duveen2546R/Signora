@@ -61,6 +61,40 @@ def test_video_caption_uses_available_single_letters_without_article_mode(sessio
     assert [item.gloss for item in result.items] == ["I", "S"]
 
 
+@pytest.mark.parametrize("word, gloss", [("woman", "WOMEN"), ("we're", "WE"), ("we’re", "WE")])
+def test_requested_literal_word_substitutions(session, word, gloss):
+    add(session, gloss)
+    result = resolve_caption(session, word)
+    assert result.status == "literal-preview"
+    assert [item.gloss for item in result.items] == [gloss]
+
+
+def test_past_tense_were_is_not_replaced_by_we(session):
+    add(session, "WE")
+    result = resolve_caption(session, "were")
+    assert not any(item.gloss == "WE" for item in result.items)
+
+
+@pytest.mark.parametrize("word,gloss", [("woman", "WOMEN"), ("vowel", "VOWELS"), ("verb", "VERBS"), ("love", "LOVER")])
+def test_similar_recording_is_labelled_for_review(session, word, gloss):
+    add(session, gloss)
+    result = resolve_caption(session, word, preserve_articles=True)
+    assert [item.gloss for item in result.items] == [gloss]
+    assert any(i['code'] == 'similar-sign-preview' for i in result.issues)
+
+
+def test_video_article_teaching_keeps_forms_but_ordinary_article_is_omitted(session):
+    for letter in "ABCDEFGHIJKLMNOPQRSTUVWXYZ":
+        add(session, letter)
+    add(session, "USE", "use")
+    add(session, "BOOK", "book")
+    teaching = resolve_caption(session, "we use a or an")
+    assert any(i.gloss == 'A' for i in teaching.items)
+    assert any(i.get('code') == 'educational-article-preview' for i in teaching.issues)
+    ordinary = resolve_caption(session, "a book")
+    assert [i.gloss for i in ordinary.items] == ['BOOK']
+
+
 def test_educational_caption_uses_number_one_recording(session):
     add(session, "1")
     for letter in "ONE":

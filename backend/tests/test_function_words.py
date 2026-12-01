@@ -29,6 +29,16 @@ def test_educational_preview_preserves_article_forms():
     assert plan.omitted == []
 
 
+@pytest.mark.parametrize("text", ["we use a or an front noun", "article a an the", "say a banana"])
+def test_educational_article_context_is_retained(text):
+    plan = plan_function_words(text, educational_articles=True)
+    assert any(t.text == 'a' for t in plan.tokens)
+
+
+def test_ordinary_article_still_omitted_in_educational_captions():
+    assert plan_function_words('the boy has a book', educational_articles=True).words == ['boy', 'has', 'book']
+
+
 # --- Omission --------------------------------------------------------------------------------
 
 @pytest.mark.parametrize("text, expected", [
