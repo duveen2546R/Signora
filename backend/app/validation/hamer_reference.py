@@ -1,0 +1,94 @@
+"""HaMeR as the automatic finger reference of the single-take pipeline.
+
+The RTMPose hand detector misreads folded fingers in a black glove; HaMeR (a 3D hand model fitted to
+the image, MANO prior) read sign 2's "V" handshape correctly. This module runs it, in its own
+environment (.venv-hamer, tools/hamer_worker.py), on frames spread over the held handshape of the
+front view, about a third of them twice with a different box so its repeatability enters the bound
+like an annotator's, and scores the suit's hand against it with finger_annotation.score.
+"""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import tempfile
+from pathlib import Path
+
+import numpy as np
+
+from .finger_annotation import MIN_SPACING_S, _held_times, score
+from .mixed_effects import ValidationError
+from .multiview import Camera
+
+REPO = Path(__file__).resolve().parents[3]
+HAMER_DIR = REPO / "third_party" / "hamer"
+HAMER_PYTHON = REPO / ".venv-hamer" / "bin" / "python"
+CHECKPOINT = HAMER_DIR / "_DATA" / "hamer_ckpts" / "checkpoints" / "hamer.ckpt"
+WORKER = REPO / "backend" / "tools" / "hamer_worker.py"
+JITTER = ((1.0, 0.0), (0.92, 0.0), (1.08, 0.0), (1.0, -0.04), (1.0, 0.04))
+
+
+def unavailable() -> str | None:
+    """Why HaMeR cannot run on this machine, or None."""
+    if not (CHECKPOINT.is_file() and HAMER_PYTHON.is_file() and WORKER.is_file()):
+        return "HaMeR is not installed here (third_party/hamer/_DATA and .venv-hamer)."
+    return None
+
+
+def run_hamer(video: str | Path, items: list[dict]) -> dict[str, np.ndarray | None]:
+    """HaMeR's 21 full-frame hand points per request item id (None where it failed)."""
+    reason = unavailable()
+    if reason:
+        raise ValidationError(reason)
+    with tempfile.TemporaryDirectory(prefix="signsure-hamer-") as folder:
+        request, response = Path(folder) / "request.json", Path(folder) / "response.json"
+        request.write_text(json.dumps({"video": str(Path(video).resolve()), "checkpoint": str(CHECKPOINT), "items": items}))
+        run = subprocess.run([str(HAMER_PYTHON), str(WORKER), str(request), str(response)],
+                             cwd=HAMER_DIR, capture_output=True, text=True)
+        if run.returncode:
+            raise ValidationError(f"HaMeR failed: {run.stderr.strip()[-1500:]}")
+        found = json.loads(response.read_text())["items"]
+    return {entry["id"]: None if entry["uv"] is None else np.array(entry["uv"]) for entry in found}
+
+
+def hamer_finger_section(report: dict, video: str | Path, front_times: np.ndarray, hand_uv: np.ndarray,
+                         suit_hand_at, *, count: int = 15, repeat_fraction: float = 0.3, margin: float = 20.0,
+                         exclude: tuple[str, ...] = (), exclude_reason: str | None = None, seed: int = 0) -> dict:
+    """Suit's handshape against HaMeR on the held handshape; `hand_uv` is the detector's (frames, 21, 2).
+
+    `suit_hand_at(time_s)` returns the suit's 21 hand points placed by `fingers_front.suit_placement`.
+    """
+    placement = (report.get("fingers_front") or {}).get("suit_placement")
+    if placement is None:
+        raise ValidationError("No suit placement in the report (the front-view finger section did not run).")
+    held = _held_times(report)
+    spaced = [held[0]]
+    for t in held[1:]:
+        if t - spaced[-1] >= MIN_SPACING_S:
+            spaced.append(t)
+    picks = np.array(spaced)[np.unique(np.linspace(0, len(spaced) - 1, min(count, len(spaced))).round().astype(int))]
+    rng = np.random.default_rng(seed)
+    frames = [int(np.argmin(np.abs(front_times - t))) for t in picks]
+    repeats = rng.choice(len(frames), size=max(1, int(round(repeat_fraction * len(frames)))), replace=False)
+    order = frames + [frames[int(k)] for k in repeats]
+    hand = report["fingers_front"]["hand"]
+    items, manifest = [], {"hand": hand, "items": []}
+    for k, frame in enumerate(order):
+        points = hand_uv[frame][np.isfinite(hand_uv[frame]).all(1)]
+        if len(points) < 5:
+            continue
+        (x0, y0), (x1, y1) = points.min(0), points.max(0)
+        name = f"{k}_{frame}"
+        items.append({"id": name, "frame": frame, "box": [float(x0), float(y0), float(x1), float(y1)],
+                      "right": int(hand == "right"), "jitter": list(JITTER[k % len(JITTER)])})
+        manifest["items"].append({"image": name, "frame": frame, "time_s": float(front_times[frame]),
+                                  "offset_px": [0, 0], "scale": 1.0})
+    found = run_hamer(video, items)
+    annotations = {
+        "reference": "HaMeR (automatic 3D hand model; box jittered per crop)",
+        "annotations": [{"image": n, "points": [] if found.get(n) is None else found[n].tolist()} for n in found],
+    }
+    camera = Camera(np.array(placement["front_K"]), np.eye(3), np.zeros(3))
+    result = score(manifest, annotations, camera, suit_hand_at, lambda t: hand_uv[int(np.argmin(np.abs(front_times - t)))],
+                   margin=margin, seed=seed, exclude=exclude, exclude_reason=exclude_reason)
+    return {"status": "ok", "view": "hamer", **result}

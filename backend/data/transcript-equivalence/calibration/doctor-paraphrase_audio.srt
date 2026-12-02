@@ -1,0 +1,27 @@
+1
+00:00:00,000 --> 00:00:02,900
+The clinic is open from Monday to Friday.
+
+2
+00:00:03,000 --> 00:00:05,900
+Patients should arrive fifteen minutes before their appointment.
+
+3
+00:00:06,000 --> 00:00:08,900
+The doctor can see about twenty patients each
+
+4
+00:00:09,000 --> 00:00:11,900
+day. Children under five are vaccinated free of
+
+5
+00:00:12,000 --> 00:00:14,900
+charge. Please bring your health card to every
+
+6
+00:00:15,000 --> 00:00:17,900
+visit. Emergency cases are treated at the district
+
+7
+00:00:18,000 --> 00:00:20,900
+hospital.

@@ -1,0 +1,39 @@
+{
+  "thresholds": {
+    "gap": 0.3,
+    "entail": 0.5,
+    "cosine": 0.6,
+    "cosine_same": 0.92,
+    "contradiction": 0.7,
+    "coverage_equivalent": 0.85,
+    "coverage_partial": 0.3,
+    "similarity_equivalent": 0.7
+  },
+  "calibration": {
+    "date": "2026-12-03",
+    "passages": 10,
+    "passagesSha256": "ff50875bafcc92d1",
+    "dev_passages": [
+      "bakery",
+      "cricket",
+      "doctor",
+      "garden",
+      "library",
+      "museum"
+    ],
+    "test_passages": [
+      "office",
+      "recipe",
+      "river",
+      "train"
+    ],
+    "variants": 99,
+    "dev_macro_f1": 0.9693,
+    "test_macro_f1": 0.9538,
+    "models": {
+      "asr": "small.en",
+      "embedding": "sentence-transformers/all-mpnet-base-v2",
+      "nli": "cross-encoder/nli-deberta-v3-base"
+    }
+  }
+}

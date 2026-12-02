@@ -54,9 +54,12 @@
     ],
     [
       "right_wrist_deviation"
+    ],
+    [
+      "handshape_hamer"
     ]
   ],
-  "testing_order_rationale": "Fixed-sequence (hierarchical) testing, Maurer, Hothorn & Lehmacher (1995): groups are tested in this order, each at the full alpha; testing stops at the first group that is not EQUIVALENT, and every angle confirmed before the stop is claimed with familywise error <= alpha (no alpha splitting). Within a group, left and right must both pass (intersection-union, no alpha splitting either). The order runs from the largest, most reliably detected segments to the smallest (trunk, upper arm, forearm, hand), so a hand keypoint cannot void the trunk, shoulder and elbow claims. Overall: EQUIVALENT if every group passes, PARTIALLY EQUIVALENT if some do (confirmed angles listed), otherwise the first group's own decision. Chosen 2026-10-30 after the After and Action takes were seen (both fail only at the right wrist), so applying it to those two takes is exploratory; it is confirmatory for every later take.",
+  "testing_order_rationale": "Fixed-sequence (hierarchical) testing, Maurer, Hothorn & Lehmacher (1995): groups are tested in this order, each at the full alpha; testing stops at the first group that is not EQUIVALENT, and every angle confirmed before the stop is claimed with familywise error <= alpha (no alpha splitting). Within a group, left and right must both pass (intersection-union, no alpha splitting either). The order runs from the largest, most reliably detected segments to the smallest (trunk, upper arm, forearm, hand), so a hand keypoint cannot void the trunk, shoulder and elbow claims. Overall: EQUIVALENT if every group passes, PARTIALLY EQUIVALENT if some do (confirmed angles listed), otherwise the first group's own decision. Chosen 2026-10-30 after the After and Action takes were seen (both fail only at the right wrist), so applying it to those two takes is exploratory; it is confirmatory for every later take. The signing hand's handshape (handshape_hamer) was added as the last group on 2026-12-03, after the wrists, following the same largest-to-smallest rule; it is confirmatory only for takes analysed after the commit that adds it (sign 2 and all earlier takes were seen first, so for them it is exploratory).",
   "hand_point": "knuckle_centre",
   "hand_point_rationale": "Wrist deviation uses the direction from the wrist to the centre of the index, middle, ring and pinky knuckles (MCPs): four RTMW hand keypoints on video, the Hand*1 bones on the FBX. A single index knuckle 3-4 cm from the wrist turned a few pixels of keypoint error into large angle errors (side-view TTA spread ~11 px in the After take). Chosen 2026-10-30 after the After and Action takes were seen, for measurement precision only; confirmatory for later takes.",
   "offset_rule": "pre_sign_hold",
@@ -65,5 +68,29 @@
     "onset_fraction_of_peak_wrist_speed": 0.1,
     "min_sustained_s": 0.2
   },
-  "sign_window_rule_rationale": "The sign window runs from the first to the last sustained (>= 0.2 s) movement above 10% of the FBX's peak wrist speed, computed from the FBX alone. Raised from 5% on 2026-10-31 because postural sway during real pre-sign holds reached 2-8% of peak (Action, Good Morning), so the window started inside the hold and the offset rule had no stillness to use. Chosen from FBX motion only, before any suit-video comparison of Good Morning; After's window moves by 0.02 s at the start. After and Action remain exploratory."
+  "sign_window_rule_rationale": "The sign window runs from the first to the last sustained (>= 0.2 s) movement above 10% of the FBX's peak wrist speed, computed from the FBX alone. Raised from 5% on 2026-10-31 because postural sway during real pre-sign holds reached 2-8% of peak (Action, Good Morning), so the window started inside the hold and the offset rule had no stillness to use. Chosen from FBX motion only, before any suit-video comparison of Good Morning; After's window moves by 0.02 s at the start. After and Action remain exploratory.",
+  "claim_margins": {
+    "finger_deg": 20.0
+  },
+  "finger_protocol": {
+    "reference": "HaMeR 3D hand model on the front view (app/validation/hamer_reference.py)",
+    "measures": [
+      "thumb_flexion",
+      "thumb_opposition",
+      "index_flexion",
+      "middle_flexion",
+      "ring_flexion",
+      "pinky_flexion"
+    ],
+    "exclude": [
+      "finger_spread"
+    ],
+    "exclude_reason": "Not judged relevant to the handshape claim by the investigator; decided after sign 2 was seen, so it applies to later takes only.",
+    "frames": 15,
+    "repeat_fraction": 0.3,
+    "window": "held handshape: every FBX finger angle below 20% of its peak speed for at least 0.2 s (fingers.held_frames)",
+    "offset": "none (the rest-pose hand is too poorly seen to measure a finger offset)",
+    "claim": "RMS of suit minus HaMeR per measure, bootstrap upper bound over frames widened by HaMeR's repeatability, below finger_deg; the handshape needs every listed measure (intersection-union)"
+  },
+  "finger_protocol_rationale": "Added 2026-12-03 after sign 2 was analysed. On sign 2 the RTMPose hand detector lost a finger of a 'V' handshape in a black glove while HaMeR (MANO-based 3D hand reconstruction) read it correctly, so HaMeR is the finger reference. The 20 deg RMS margin is wider than the arms' 15 deg because finger keypoints are less precise and fingers shorter; in simulation it passes true agreement at ~2 mm finger-point precision and rejects a 60 deg finger error from 12 frames. All of this was chosen after sign 2 was seen: confirmatory only for takes analysed after this commit."
 }

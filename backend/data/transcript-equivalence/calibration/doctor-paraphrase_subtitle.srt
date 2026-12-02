@@ -1,0 +1,27 @@
+1
+00:00:00,000 --> 00:00:02,900
+From Monday through Friday the clinic is open.
+
+2
+00:00:03,000 --> 00:00:05,900
+You should come fifteen minutes ahead of your
+
+3
+00:00:06,000 --> 00:00:08,900
+appointment time. Roughly twenty patients a day can
+
+4
+00:00:09,000 --> 00:00:11,900
+be seen by the doctor. Vaccinations are free
+
+5
+00:00:12,000 --> 00:00:14,900
+for children younger than five. Bring your health
+
+6
+00:00:15,000 --> 00:00:17,900
+card with you each time you visit. The
+
+7
+00:00:18,000 --> 00:00:20,900
+district hospital handles emergency cases.

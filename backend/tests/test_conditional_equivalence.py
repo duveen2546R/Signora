@@ -175,6 +175,18 @@ def test_worker_summary_never_claims_more_than_the_report():
     assert "PROVEN" not in summary["message"] and "Conditional on this performance" in summary["message_detail"]
     assert "curve_phase" not in summary["single_take"]["angles"]["left_elbow_flexion"]
     assert summary["artifacts"]["figures"] == ["single_take_equivalence.png"]
+    assert summary["secondary"] is None  # a report from before the secondary methods
+
+    # An exploratory secondary EQUIVALENT never lifts the confirmatory verdict or its message.
+    report["secondary_decision"] = {"decision": EQUIVALENT, "confirmed": ["left_elbow_flexion"], "label": "Exploratory: ..."}
+    report["elastic"] = {"status": "ok", "timing": {"decision": EQUIVALENT, "value": 20.0, "ci": [0, 30], "margin": 100.0}}
+    report["orientation"] = {"status": "unavailable", "reason": "no MCPs"}
+    angle["elastic_shape"] = {"decision": EQUIVALENT, "rms_deg": 2.0}
+    angle["functional_limits"] = {"max_abs_loa_deg": 9.0, "bias_deg": [0.0]}
+    summary = single_take_summary(report, "Father")
+    assert summary["equivalence_verdict"] == INCONCLUSIVE and "ESTABLISHED" not in summary["message"]
+    assert summary["secondary"]["exploratory"] and summary["secondary"]["decision"] == EQUIVALENT
+    assert "bias_deg" not in summary["secondary"]["angles"]["left_elbow_flexion"]["functional_limits"]
 
 
 @pytest.fixture
@@ -323,8 +335,10 @@ def test_fixed_sequence_ignores_order_entries_without_a_result():
 
 def test_testing_order_is_prespecified_for_every_angle():
     order = prespecified_order()
-    assert sorted(name for group in order for name in group) == sorted(ANGLES)
-    assert order[0] == ["trunk_twist"] and order[-1] == ["right_wrist_deviation"]
+    angles = [name for group in order for name in group if name in ANGLES]
+    assert sorted(angles) == sorted(ANGLES)
+    # The signing hand's handshape (HaMeR) is pre-registered last, after the wrists (2026-12-03).
+    assert order[0] == ["trunk_twist"] and order[-2] == ["right_wrist_deviation"] and order[-1] == ["handshape_hamer"]
     from app.validation.equivalence_single_take import MARGINS_FILE
 
     assert json.loads(MARGINS_FILE.read_text())["hand_point"] == "knuckle_centre"  # what the code computes
@@ -407,3 +421,152 @@ def test_report_figure_draws_angles_with_missing_values(tmp_path):
               "angles": {"left_wrist_deviation": angle}, "diagnostics": {"offset_rule": "pre_sign_hold"}}
     plot_report(report, tmp_path / "figure.png")
     assert (tmp_path / "figure.png").stat().st_size > 0
+
+
+def test_functional_limits_intervals_cover_the_true_limits():
+    """The (1 - 2 alpha) interval of each limit covers the true bias +- 1.96 sd about 90% of the time."""
+    from app.validation.conditional_equivalence import functional_limits
+
+    rng = np.random.default_rng(4)
+    n, sigma = 80, 2.0
+    truth = 3.0 * np.sin(np.linspace(0, 2 * np.pi, n))
+    true_upper = np.interp(np.linspace(0, 1, 101), np.linspace(0, 1, n), truth + 1.959964 * sigma)
+    covered = []
+    for _ in range(60):
+        observed = truth + rng.normal(0, sigma, n)
+        draws = observed + rng.normal(0, sigma, (300, n))
+        result = functional_limits(observed, draws, np.empty((0, n)), 15.0)
+        low, high = map(np.array, result["upper_loa_ci_deg"])
+        covered.append(np.mean((low <= true_upper) & (true_upper <= high)))
+    assert 0.85 < np.mean(covered) < 0.95
+    assert result["simultaneous_multiplier"] > 1.96  # simultaneous limits are wider than pointwise
+
+
+def test_functional_limits_widen_with_replicate_spread():
+    from app.validation.conditional_equivalence import functional_limits
+
+    rng = np.random.default_rng(5)
+    observed = np.zeros(50)
+    draws = rng.normal(0, 1.0, (200, 50))
+    narrow = functional_limits(observed, draws, np.empty((0, 50)), 15.0)
+    wide = functional_limits(observed, draws, rng.normal(0, 4.0, (5, 50)), 15.0)
+    assert wide["max_abs_loa_deg"] > 2 * narrow["max_abs_loa_deg"]
+
+
+def test_intersection_union_needs_every_claim():
+    from app.validation.conditional_equivalence import iut_decision
+
+    assert iut_decision({"rms": EQUIVALENT, "elastic_shape": EQUIVALENT}) == EQUIVALENT
+    assert iut_decision({"rms": EQUIVALENT, "elastic_shape": INCONCLUSIVE}) == INCONCLUSIVE
+    assert iut_decision({"rms": INCONCLUSIVE, "elastic_shape": NOT_EQUIVALENT}) == NOT_EQUIVALENT
+    with pytest.raises(ValidationError):
+        iut_decision({})
+
+
+def test_confirmatory_claims_default_to_the_primary_claim_alone(tmp_path):
+    from app.validation.conditional_equivalence import confirmatory_claims
+
+    path = tmp_path / "margins.json"
+    source = json.loads((ROOT / "backend/app/validation/equivalence_margins.json").read_text())
+    path.write_text(json.dumps(source))
+    assert confirmatory_claims(path) == [source.get("primary_claim", "rms")]
+    path.write_text(json.dumps({**source, "confirmatory_claims": ["rms", "elastic_shape"]}))
+    assert confirmatory_claims(path) == ["rms", "elastic_shape"]
+    path.write_text(json.dumps({**source, "confirmatory_claims": ["timing"]}))
+    with pytest.raises(ValidationError):
+        confirmatory_claims(path)
+
+
+def test_testing_order_accepts_timing_and_orientation_items_only(tmp_path):
+    path = tmp_path / "margins.json"
+    source = json.loads((ROOT / "backend/app/validation/equivalence_margins.json").read_text())
+    path.write_text(json.dumps({**source, "testing_order": [["timing"], *source["testing_order"], ["left_hand_in_trunk"]]}))
+    assert prespecified_order(path)[0] == ["timing"]
+    path.write_text(json.dumps({**source, "testing_order": [["head_tilt"], *source["testing_order"]]}))
+    with pytest.raises(ValidationError):
+        prespecified_order(path)
+
+
+def test_vector_rms_tost_recovers_a_known_geodesic_error():
+    from app.validation.conditional_equivalence import vector_rms_tost
+
+    rng = np.random.default_rng(6)
+    observed = np.tile([6.0, 0.0, 8.0], (90, 1)) + rng.normal(0, 0.5, (90, 3))  # 10 deg geodesic
+    draws = observed + rng.normal(0, 0.5, (300, 90, 3))
+    result = vector_rms_tost(observed, draws, 15.0)
+    assert result["rms_deg"] == pytest.approx(10.0, abs=0.3) and result["rms_decision"] == EQUIVALENT
+    assert vector_rms_tost(observed, draws, 8.0)["rms_decision"] == NOT_EQUIVALENT
+
+
+def test_scalar_bound_keeps_noise_inflation_on_the_equivalence_side():
+    from app.validation.conditional_equivalence import scalar_bound_tost
+
+    rng = np.random.default_rng(7)
+    draws = 40.0 + 10.0 + rng.normal(0, 3.0, 400)  # noise inflates the statistic by 10
+    result = scalar_bound_tost(40.0, draws, 100.0)
+    assert result["decision"] == EQUIVALENT and result["ci"][1] > 40.0 > result["ci"][0]
+    assert scalar_bound_tost(40.0, draws, 20.0)["decision"] == NOT_EQUIVALENT
+
+
+def test_hand_keypoints_never_change_the_confirmatory_result(motion):
+    """The MCP columns feed only the SO(3) measures; the RMS protocol must not see them."""
+    from app.validation.conditional_equivalence import _core
+
+    sim = simulate(motion, QUIET, replicates=5, seed=21, hand_keypoints=True)
+    options = dict(draws=40, calibration_refits=8)
+    full = evaluate_conditional((sim.first, sim.second), None, sim.replicates, sim.K1, sim.K2, sim.motion, **options)
+    core = evaluate_conditional(
+        tuple(_core(view) for view in (sim.first, sim.second)), None,
+        tuple(tuple(_core(view) for view in pair) for pair in sim.replicates), sim.K1, sim.K2, sim.motion, **options,
+    )
+    assert json.dumps(full["angles"], default=str, sort_keys=True) == json.dumps(core["angles"], default=str, sort_keys=True)
+    assert full["orientation"]["status"] == "ok" and core["orientation"]["status"] == "unavailable"
+    assert full["secondary_decision"]["label"].startswith("Exploratory")
+    assert full["elastic"]["timing"]["value"] < full["elastic"]["timing"]["margin"]
+    # Depth is descriptive: present with and without the MCPs, and small on a take with no error.
+    assert set(core["depth"]["points"]) == {"left_wrist", "right_wrist", "left_elbow", "right_elbow", "left_index", "right_index"}
+    assert "right_pinky_mcp" in full["depth"]["points"]
+    wrist = full["depth"]["points"]["right_wrist"]
+    assert wrist["status"] == "ok" and wrist["rms_offset_corrected_cm"] < 5.0 and "band_lower" in wrist
+
+
+def test_secondary_figure_draws_an_rms_outside_its_bounds(tmp_path):
+    """Regression: the Action take's shape RMS sat below its lower bound and the figure crashed."""
+    from app.validation.single_take_job import plot_secondary
+
+    shape = {"decision": EQUIVALENT, "rms_deg": 7.56, "rms_ci_deg": [8.24, 8.37], "margin_deg": 15.0}
+    report = {
+        "decision": PARTIALLY_EQUIVALENT,
+        "angles": {"right_shoulder_elevation": {"elastic_shape": shape}, "trunk_twist": {"elastic_shape": {"decision": INCONCLUSIVE, "margin_deg": 15.0}}},
+        "elastic": {"status": "ok", "timing": {"decision": EQUIVALENT, "value": 30.0, "ci": [5.0, 40.0], "margin": 100.0},
+                    "max_shift_ms": 80.0, "shift_ms": [0.0] * 101, "curve_phase": [i / 100 for i in range(101)]},
+        "orientation": {"status": "unavailable", "reason": "no MCPs"},
+        "secondary_decision": {"decision": INCONCLUSIVE, "confirmed": [], "items": {}, "stopped_at": ["timing"], "label": "Exploratory"},
+    }
+    plot_secondary(report, tmp_path / "secondary.png")
+    assert (tmp_path / "secondary.png").stat().st_size > 0
+
+
+def test_a_pre_registered_handshape_joins_the_verdict_last():
+    """HaMeR runs after evaluate_conditional; finalize_sequence folds its decision into the fixed order."""
+    from app.validation.conditional_equivalence import HANDSHAPE_HAMER_ITEM, finalize_sequence
+
+    order = [["trunk_twist"], ["left_elbow_flexion"], [HANDSHAPE_HAMER_ITEM]]
+    items = {"trunk_twist": EQUIVALENT, "left_elbow_flexion": EQUIVALENT}
+    report = {"sequence_items": dict(items), "angles": {"trunk_twist": {}, "left_elbow_flexion": {}},
+              "decision": EQUIVALENT, "sequence": {}}
+    assert finalize_sequence(dict(report, sequence_items=dict(items)), HANDSHAPE_HAMER_ITEM, EQUIVALENT, order)["decision"] == EQUIVALENT
+    failed = finalize_sequence(dict(report, sequence_items=dict(items)), HANDSHAPE_HAMER_ITEM, NOT_EQUIVALENT, order)
+    assert failed["decision"] == PARTIALLY_EQUIVALENT and failed["sequence"]["stopped_at"] == [HANDSHAPE_HAMER_ITEM]
+    # Not pre-registered: the handshape never touches the verdict.
+    untouched = finalize_sequence(dict(report, sequence_items=dict(items)), HANDSHAPE_HAMER_ITEM, NOT_EQUIVALENT, order[:2])
+    assert untouched["decision"] == EQUIVALENT
+
+
+def test_without_hamer_the_handshape_section_says_why(monkeypatch):
+    from app.validation import hamer_reference
+
+    monkeypatch.setattr(hamer_reference, "CHECKPOINT", Path("/nonexistent/hamer.ckpt"))
+    assert "not installed" in hamer_reference.unavailable()
+    with pytest.raises(ValidationError):
+        hamer_reference.run_hamer("video.mp4", [])

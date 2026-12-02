@@ -1,0 +1,27 @@
+1
+00:00:00,000 --> 00:00:02,900
+The bakery on Station Road opens at six
+
+2
+00:00:03,000 --> 00:00:05,900
+every morning. Maria has run it for twelve
+
+3
+00:00:06,000 --> 00:00:08,900
+years. She bakes the bread herself before sunrise.
+
+4
+00:00:09,000 --> 00:00:11,900
+School children are her first customers of the
+
+5
+00:00:12,000 --> 00:00:14,900
+day. On Sundays the shop is closed and
+
+6
+00:00:15,000 --> 00:00:17,900
+Maria visits her sister. Her sister lives in
+
+7
+00:00:18,000 --> 00:00:20,900
+a small flat in the city.

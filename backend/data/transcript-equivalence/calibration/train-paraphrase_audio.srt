@@ -1,0 +1,27 @@
+1
+00:00:00,000 --> 00:00:02,900
+The night train to Chennai leaves at nine
+
+2
+00:00:03,000 --> 00:00:05,900
+fifteen. It was delayed by forty minutes yesterday
+
+3
+00:00:06,000 --> 00:00:08,900
+because of heavy rain. Passengers can buy tea
+
+4
+00:00:09,000 --> 00:00:11,900
+and snacks on the platform. The journey takes
+
+5
+00:00:12,000 --> 00:00:14,900
+about eleven hours. Most travellers sleep through the
+
+6
+00:00:15,000 --> 00:00:17,900
+night in the berths. The train will reach
+
+7
+00:00:18,000 --> 00:00:20,900
+Chennai Central early in the morning.

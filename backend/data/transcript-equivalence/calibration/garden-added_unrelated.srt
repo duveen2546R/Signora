@@ -1,0 +1,35 @@
+1
+00:00:00,000 --> 00:00:02,900
+Our community garden has thirty small plots. Each
+
+2
+00:00:03,000 --> 00:00:05,900
+family is given one plot for the whole
+
+3
+00:00:06,000 --> 00:00:08,900
+season. Tomatoes and beans grow best in the
+
+4
+00:00:09,000 --> 00:00:11,900
+sunny corner. The water tank is refilled every
+
+5
+00:00:12,000 --> 00:00:14,900
+Tuesday. Volunteers are needed to fix the broken
+
+6
+00:00:15,000 --> 00:00:17,900
+fence. The harvest festival will be held in
+
+7
+00:00:18,000 --> 00:00:20,900
+October. The clinic is open from Monday to
+
+8
+00:00:21,000 --> 00:00:23,900
+Friday. Patients should arrive fifteen minutes before their
+
+9
+00:00:24,000 --> 00:00:26,900
+appointment.

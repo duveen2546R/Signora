@@ -84,6 +84,12 @@ Vite proxies `/api` to the backend on port 8000. Override the API location with
 
 ## YouTube subtitle signing
 
+For the **Groq subtitle-to-sign text planner**, see
+[Subtitle translation](backend/SUBTITLE_TRANSLATION.md). It accepts your SRT
+without a YouTube URL or FBX folder, uses the 434-entry declared inventory, and
+exports timed ISL text proposals for signer review. It is separate from the
+existing Watch playback path described below.
+
 Open **Watch** and provide a YouTube URL plus the video's matching UTF-8 SRT or WebVTT subtitle
 file. SignSure groups captions into complete units, resolves reviewed ISL patterns first, and then
 uses a clearly labelled literal preview when the available vocabulary permits it. Articles are

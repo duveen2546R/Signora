@@ -1,0 +1,27 @@
+1
+00:00:00,000 --> 00:00:02,900
+The new library was built with money from
+
+2
+00:00:03,000 --> 00:00:05,900
+the town council. It has more than eight
+
+3
+00:00:06,000 --> 00:00:08,900
+thousand books. Members can borrow three books at
+
+4
+00:00:09,000 --> 00:00:11,900
+a time. Books must be returned within two
+
+5
+00:00:12,000 --> 00:00:14,900
+weeks. The reading room is quiet and has
+
+6
+00:00:15,000 --> 00:00:17,900
+large windows. A storytelling hour for children is
+
+7
+00:00:18,000 --> 00:00:20,900
+held every Saturday.

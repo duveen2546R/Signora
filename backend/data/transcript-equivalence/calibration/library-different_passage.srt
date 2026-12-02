@@ -1,0 +1,27 @@
+1
+00:00:00,000 --> 00:00:02,900
+The final match was played in front of
+
+2
+00:00:03,000 --> 00:00:05,900
+a full stadium. The home team batted first
+
+3
+00:00:06,000 --> 00:00:08,900
+and scored two hundred runs. Their captain was
+
+4
+00:00:09,000 --> 00:00:11,900
+out after only five balls. The visitors chased
+
+5
+00:00:12,000 --> 00:00:14,900
+the target with steady batting. They won the
+
+6
+00:00:15,000 --> 00:00:17,900
+match with four wickets in hand. The trophy
+
+7
+00:00:18,000 --> 00:00:20,900
+was presented by a former player.

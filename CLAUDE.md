@@ -22,7 +22,7 @@ When this repository is freshly cloned or pulled on a machine without `.venv/` o
      works. Copy it from another machine or rebuild with Unity 6000.5.9f1 + WebGL Build Support.
    - `videos/*.mp4`, `backend/data/` (SQLite library, uploads, analyses), `backend/study/` are local
      only. The sign library must be re-imported through the Capture page on each fresh setup.
-4. Confirm it works: backend `pytest` and frontend `npm test` pass (about 300 and 58 tests; 11
+4. Confirm it works: backend `pytest` and frontend `npm test` pass (about 330 and 61 tests; 11
    backend tests skip by design, the slow simulation test needs `SIGNSURE_SLOW=1`), then start the
    app (below) and check `GET http://localhost:8000/api/v1/analyses/readiness` returns `ready: true`.
 
@@ -96,7 +96,59 @@ Pipeline (`app/validation/`):
 - `single_take_simulation.py` + `tools/simulate_conditional_equivalence.py` — synthetic two-view
   takes with known truth for type I error / power checks. Run long simulations as background jobs
   with at most ~5 parallel processes and `OMP_NUM_THREADS=1` (8 cores; oversubscription made runs
-  3–4× slower).
+  3–4× slower). `simulate(..., hand_keypoints=True, delay_s=..., hand_rotation=...)` adds the hand
+  MCPs, a local timing slip and a hand rotation for the secondary claims.
+
+Secondary claims (**exploratory, provisional margins, not pre-registered**; reported under
+`elastic`, `orientation`, `angles.*.functional_limits/elastic_shape` and `secondary_decision`, never
+feeding `decision`):
+- `elastic.py` — Fisher–Rao/SRVF elastic alignment, one shared warp for all nine angles (±0.25 s,
+  slopes 1/3–3). Timing claim = FBX-speed-weighted RMS shift (a constant delay is absorbed by the
+  global sync, so only *local* timing is testable; the largest shift is noise-dominated, 55–170 ms at
+  1.5–3 px with no true error). Shape claim = RMS after alignment.
+- `orientation.py` — SO(3) geodesic error of hand-in-trunk and upper-arm-in-trunk frames built from
+  keypoints (index/pinky MCPs: pose cache v3, `fbx_motion.mcp_points`), made right-handed by the
+  hands-in-front test, offset from the pre-sign hold in the segment's own frame. The upper-arm frame
+  is undefined with a straight elbow (masked <20° flexion), so its hold offset is usually not
+  estimable (identity, `offset_estimated: false`). Hand frames read ~10° RMS on noise alone at 1.5 px.
+- `fingers.py` — handshape of the signing hand (the wrist that travels further): five whole-finger
+  flexions (MCP→tip against the metacarpal), thumb opposition and finger spread (whole fingers),
+  from 21 hand points, tested over the **held handshape** (`held_frames`, from the FBX alone).
+  Video: RTMPose hand model on hand crops (`video_replicates`, pose cache v4, `FINGER_JOINTS` after
+  the MCPs), **noise-weighted triangulation** (`_hand_on_fbx_clock`: each view weighted by
+  confidence / its own noise, 3-sigma gate per view); FBX: `fbx_motion.finger_points`. Own
+  noise/random stream; **no finger offset** (the rest-pose hand is too poorly seen; chosen after
+  sign 2, exploratory); a measure whose Monte Carlo noise bias exceeds half the margin (or whose
+  interval inverts) is INCONCLUSIVE, never NOT EQUIVALENT; `handshape` = intersection–union of the
+  seven (provisional 20°). Passes at ~2 mm in simulation; on sign 2 raw finger agreement was 8–20°
+  but the 90° side view's 55–71 px finger noise left all seven INCONCLUSIVE
+  (`reports/Finger validation.md`).
+- `fingers_front.py` — the same seven measures from the **front view alone** (`fingers_front`
+  section, `handshape_front` item): the suit hand placed by one similarity fit over the arms, posed on
+  the palm the front camera sees, compared in the image plane. On sign 2, index/middle agree to ~5°
+  and thumb opposition passes; thumb flexion (−60°) and ring/pinky (+45° curl) disagree systematically
+  where fingers are folded or hidden. Exploratory (chosen after sign 2).
+- `finger_annotation.py` + `tools/finger_annotation.py` — blind manual annotation of the front-view
+  hand (export crops + self-contained `annotate.html`, ~30% repeats for annotator repeatability;
+  score = suit hand placed by `fingers_front.suit_placement`, refined on the annotated palm, vs the
+  marks; RMS with bootstrap bound widened by annotator noise). The reference where the detector fails
+  on folded gloved fingers. Sign 2 crops: `validationDataset/Two/finger-annotation/`.
+- `hamer_reference.py` — HaMeR (MANO 3D hand model; `third_party/hamer`, `.venv-hamer`, worker
+  `tools/hamer_worker.py`) runs **automatically in every analysis** (`single_take_job`) on 15 held-
+  handshape front-view frames (+30% repeats with a jittered box) → report `fingers_hamer`. The
+  handshape (`handshape_hamer`, `finger_protocol` and `claim_margins.finger_deg` = 20° in
+  `equivalence_margins.json`; spread excluded) is **pre-registered as the last group of the testing
+  order** from 2026-12-03: `evaluate_conditional` marks it pending, `finalize_sequence` folds it in;
+  without HaMeR it counts as INCONCLUSIVE. Confirmatory only for takes analysed after that commit.
+- `skeleton.py` — optional (`bone_lengths=True`, CLI `--bone-lengths`) constant upper-arm and forearm
+  lengths from the video's own still frames (never the suit's); fixes shrinking bones but not which
+  view mislocated a joint (sign 2: right shoulder abduction passes, right elbow turns INCONCLUSIVE).
+  The nine angles are segment directions, so suit body measurements never affect them (tested).
+- `conditional_equivalence.py` — `functional_limits` (single-take FLoA from Monte Carlo/replicate
+  spread; this take only), `vector_rms_tost`, `scalar_bound_tost`, `iut_decision`;
+  `confirmatory_claims` (default: the primary claim alone) and `claim_margins` (default
+  `PROVISIONAL_MARGINS`) are read from `equivalence_margins.json` once pre-registered. The MCP
+  columns never reach the confirmatory path (separate random stream; tested).
 
 Real data: `validationDataset/After/` (front 480p 30 fps, side 1080p 60 fps, FBX 60 fps; not
 synchronised — the pipeline syncs them). Results go to `validationDataset/After/results*/`.

@@ -1,0 +1,27 @@
+1
+00:00:00,000 --> 00:00:02,900
+At nine fifteen, the overnight train for Chennai
+
+2
+00:00:03,000 --> 00:00:05,900
+departs. Yesterday heavy rain held it up by
+
+3
+00:00:06,000 --> 00:00:08,900
+forty minutes. On the platform, travellers are not
+
+4
+00:00:09,000 --> 00:00:11,900
+able to purchase tea and snacks. It is
+
+5
+00:00:12,000 --> 00:00:14,900
+roughly an eleven hour trip. Most passengers spend
+
+6
+00:00:15,000 --> 00:00:17,900
+the night asleep in their berths. Early in
+
+7
+00:00:18,000 --> 00:00:20,900
+the morning it arrives at Chennai Central.

@@ -1,0 +1,6406 @@
+[
+ {
+  "passage": "bakery",
+  "variant": "original",
+  "subtitle": "The bakery on Station Road opens at six every morning. Maria has run it for twelve years. She bakes the bread herself before sunrise. School children are her first customers of the day. On Sundays the shop is closed and Maria visits her sister. Her sister lives in a small flat in the city.",
+  "audio": "original",
+  "label": "EQUIVALENT",
+  "pairs": [
+   {
+    "srt": [
+     0
+    ],
+    "audio": [
+     0
+    ],
+    "srtText": "The bakery on Station Road opens at six every morning.",
+    "audioText": "The bakery on Station Road opens at 6 every morning.",
+    "cosine": 0.9875,
+    "entailSrtToAudio": 0.9974,
+    "entailAudioToSrt": 0.9975,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     1
+    ],
+    "audio": [
+     1
+    ],
+    "srtText": "Maria has run it for twelve years.",
+    "audioText": "Maria has run it for 12 years.",
+    "cosine": 0.9908,
+    "entailSrtToAudio": 0.9975,
+    "entailAudioToSrt": 0.9974,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     2
+    ],
+    "audio": [
+     2
+    ],
+    "srtText": "She bakes the bread herself before sunrise.",
+    "audioText": "She bakes the bread herself before sunrise.",
+    "cosine": 1.0,
+    "entailSrtToAudio": 0.9944,
+    "entailAudioToSrt": 0.9944,
+    "contradiction": 0.0002,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     3
+    ],
+    "audio": [
+     3
+    ],
+    "srtText": "School children are her first customers of the day.",
+    "audioText": "School children are her first customers of the day.",
+    "cosine": 1.0,
+    "entailSrtToAudio": 0.9914,
+    "entailAudioToSrt": 0.9914,
+    "contradiction": 0.0006,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     4
+    ],
+    "audio": [
+     4
+    ],
+    "srtText": "On Sundays the shop is closed and Maria visits her sister.",
+    "audioText": "On Sundays the shop is closed and Maria visits her sister.",
+    "cosine": 1.0,
+    "entailSrtToAudio": 0.9958,
+    "entailAudioToSrt": 0.9958,
+    "contradiction": 0.0002,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     5
+    ],
+    "audio": [
+     5
+    ],
+    "srtText": "Her sister lives in a small flat in the city.",
+    "audioText": "Her sister lives in a small flat in the city.",
+    "cosine": 1.0,
+    "entailSrtToAudio": 0.9769,
+    "entailAudioToSrt": 0.9769,
+    "contradiction": 0.0021,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "bakery",
+  "variant": "paraphrase_subtitle",
+  "subtitle": "Every morning at six, the bakery on Station Road opens its doors. Maria has been running it for twelve years. Before the sun comes up, she bakes all the bread on her own. The first people to come in each day are school children. The shop does not open on Sundays, when Maria goes to see her sister. That sister has a small flat in the city.",
+  "audio": "original",
+  "label": "EQUIVALENT",
+  "pairs": [
+   {
+    "srt": [
+     0
+    ],
+    "audio": [
+     0
+    ],
+    "srtText": "Every morning at six, the bakery on Station Road opens its doors.",
+    "audioText": "The bakery on Station Road opens at 6 every morning.",
+    "cosine": 0.9058,
+    "entailSrtToAudio": 0.9981,
+    "entailAudioToSrt": 0.9984,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     1
+    ],
+    "audio": [
+     1
+    ],
+    "srtText": "Maria has been running it for twelve years.",
+    "audioText": "Maria has run it for 12 years.",
+    "cosine": 0.9799,
+    "entailSrtToAudio": 0.9979,
+    "entailAudioToSrt": 0.9978,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     2,
+     3
+    ],
+    "audio": [
+     2,
+     3
+    ],
+    "srtText": "Before the sun comes up, she bakes all the bread on her own. The first people to come in each day are school children.",
+    "audioText": "She bakes the bread herself before sunrise. School children are her first customers of the day.",
+    "cosine": 0.8626,
+    "entailSrtToAudio": 0.998,
+    "entailAudioToSrt": 0.9977,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     4,
+     5
+    ],
+    "audio": [
+     4,
+     5
+    ],
+    "srtText": "The shop does not open on Sundays, when Maria goes to see her sister. That sister has a small flat in the city.",
+    "audioText": "On Sundays the shop is closed and Maria visits her sister. Her sister lives in a small flat in the city.",
+    "cosine": 0.926,
+    "entailSrtToAudio": 0.9981,
+    "entailAudioToSrt": 0.9977,
+    "contradiction": 0.0001,
+    "factFlags": [
+     "negation on one side only"
+    ],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "bakery",
+  "variant": "paraphrase_audio",
+  "subtitle": "The bakery on Station Road opens at six every morning. Maria has run it for twelve years. She bakes the bread herself before sunrise. School children are her first customers of the day. On Sundays the shop is closed and Maria visits her sister. Her sister lives in a small flat in the city.",
+  "audio": "paraphrase",
+  "label": "EQUIVALENT",
+  "pairs": [
+   {
+    "srt": [
+     0
+    ],
+    "audio": [
+     0
+    ],
+    "srtText": "The bakery on Station Road opens at six every morning.",
+    "audioText": "Every morning at 6, the bakery on Station Road opens its doors.",
+    "cosine": 0.9332,
+    "entailSrtToAudio": 0.9984,
+    "entailAudioToSrt": 0.9981,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     1
+    ],
+    "audio": [
+     1
+    ],
+    "srtText": "Maria has run it for twelve years.",
+    "audioText": "Maria has been running it for 12 years.",
+    "cosine": 0.9767,
+    "entailSrtToAudio": 0.9979,
+    "entailAudioToSrt": 0.9978,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     2,
+     3
+    ],
+    "audio": [
+     2,
+     3
+    ],
+    "srtText": "She bakes the bread herself before sunrise. School children are her first customers of the day.",
+    "audioText": "Before the sun comes up, she bakes all the bread on her own. The first people to come in each day are school children.",
+    "cosine": 0.8626,
+    "entailSrtToAudio": 0.9977,
+    "entailAudioToSrt": 0.998,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     4,
+     5
+    ],
+    "audio": [
+     4,
+     5
+    ],
+    "srtText": "On Sundays the shop is closed and Maria visits her sister. Her sister lives in a small flat in the city.",
+    "audioText": "The shop does not open on Sundays. When Maria goes to see her sister, that sister has a small flat in the city.",
+    "cosine": 0.9224,
+    "entailSrtToAudio": 0.9977,
+    "entailAudioToSrt": 0.9978,
+    "contradiction": 0.0001,
+    "factFlags": [
+     "negation on one side only"
+    ],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "bakery",
+  "variant": "drop_third",
+  "subtitle": "She bakes the bread herself before sunrise. School children are her first customers of the day. On Sundays the shop is closed and Maria visits her sister. Her sister lives in a small flat in the city.",
+  "audio": "paraphrase",
+  "label": "PARTIAL",
+  "pairs": [
+   {
+    "srt": [
+     0,
+     1
+    ],
+    "audio": [
+     2,
+     3
+    ],
+    "srtText": "She bakes the bread herself before sunrise. School children are her first customers of the day.",
+    "audioText": "Before the sun comes up, she bakes all the bread on her own. The first people to come in each day are school children.",
+    "cosine": 0.8626,
+    "entailSrtToAudio": 0.9977,
+    "entailAudioToSrt": 0.998,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     2,
+     3
+    ],
+    "audio": [
+     4,
+     5
+    ],
+    "srtText": "On Sundays the shop is closed and Maria visits her sister. Her sister lives in a small flat in the city.",
+    "audioText": "The shop does not open on Sundays. When Maria goes to see her sister, that sister has a small flat in the city.",
+    "cosine": 0.9224,
+    "entailSrtToAudio": 0.9977,
+    "entailAudioToSrt": 0.9978,
+    "contradiction": 0.0001,
+    "factFlags": [
+     "negation on one side only"
+    ],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "bakery",
+  "variant": "added_unrelated",
+  "subtitle": "The bakery on Station Road opens at six every morning. Maria has run it for twelve years. She bakes the bread herself before sunrise. School children are her first customers of the day. On Sundays the shop is closed and Maria visits her sister. Her sister lives in a small flat in the city. The night train to Chennai leaves at nine fifteen. It was delayed by forty minutes yesterday because of heavy rain.",
+  "audio": "original",
+  "label": "PARTIAL",
+  "pairs": [
+   {
+    "srt": [
+     0
+    ],
+    "audio": [
+     0
+    ],
+    "srtText": "The bakery on Station Road opens at six every morning.",
+    "audioText": "The bakery on Station Road opens at 6 every morning.",
+    "cosine": 0.9875,
+    "entailSrtToAudio": 0.9974,
+    "entailAudioToSrt": 0.9975,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     1
+    ],
+    "audio": [
+     1
+    ],
+    "srtText": "Maria has run it for twelve years.",
+    "audioText": "Maria has run it for 12 years.",
+    "cosine": 0.9908,
+    "entailSrtToAudio": 0.9975,
+    "entailAudioToSrt": 0.9974,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     2
+    ],
+    "audio": [
+     2
+    ],
+    "srtText": "She bakes the bread herself before sunrise.",
+    "audioText": "She bakes the bread herself before sunrise.",
+    "cosine": 1.0,
+    "entailSrtToAudio": 0.9944,
+    "entailAudioToSrt": 0.9944,
+    "contradiction": 0.0002,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     3
+    ],
+    "audio": [
+     3
+    ],
+    "srtText": "School children are her first customers of the day.",
+    "audioText": "School children are her first customers of the day.",
+    "cosine": 1.0,
+    "entailSrtToAudio": 0.9914,
+    "entailAudioToSrt": 0.9914,
+    "contradiction": 0.0006,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     4
+    ],
+    "audio": [
+     4
+    ],
+    "srtText": "On Sundays the shop is closed and Maria visits her sister.",
+    "audioText": "On Sundays the shop is closed and Maria visits her sister.",
+    "cosine": 1.0,
+    "entailSrtToAudio": 0.9958,
+    "entailAudioToSrt": 0.9958,
+    "contradiction": 0.0002,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     5
+    ],
+    "audio": [
+     5
+    ],
+    "srtText": "Her sister lives in a small flat in the city.",
+    "audioText": "Her sister lives in a small flat in the city.",
+    "cosine": 1.0,
+    "entailSrtToAudio": 0.9769,
+    "entailAudioToSrt": 0.9769,
+    "contradiction": 0.0021,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "bakery",
+  "variant": "negation_flip",
+  "subtitle": "Every morning at six, the bakery on Station Road opens its doors. Maria has been running it for twelve years. Before the sun comes up, she bakes all the bread on her own. The first people to come in each day are not school children. The shop does not open on Sundays, when Maria goes to see her sister. That sister has a small flat in the city.",
+  "audio": "original",
+  "label": "PARTIAL",
+  "pairs": [
+   {
+    "srt": [
+     0
+    ],
+    "audio": [
+     0
+    ],
+    "srtText": "Every morning at six, the bakery on Station Road opens its doors.",
+    "audioText": "The bakery on Station Road opens at 6 every morning.",
+    "cosine": 0.9058,
+    "entailSrtToAudio": 0.9981,
+    "entailAudioToSrt": 0.9984,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     1
+    ],
+    "audio": [
+     1
+    ],
+    "srtText": "Maria has been running it for twelve years.",
+    "audioText": "Maria has run it for 12 years.",
+    "cosine": 0.9799,
+    "entailSrtToAudio": 0.9979,
+    "entailAudioToSrt": 0.9978,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     2,
+     3
+    ],
+    "audio": [
+     2,
+     3
+    ],
+    "srtText": "Before the sun comes up, she bakes all the bread on her own. The first people to come in each day are not school children.",
+    "audioText": "She bakes the bread herself before sunrise. School children are her first customers of the day.",
+    "cosine": 0.8611,
+    "entailSrtToAudio": 0.0037,
+    "entailAudioToSrt": 0.0005,
+    "contradiction": 0.9992,
+    "factFlags": [
+     "negation on one side only"
+    ],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     4,
+     5
+    ],
+    "audio": [
+     4,
+     5
+    ],
+    "srtText": "The shop does not open on Sundays, when Maria goes to see her sister. That sister has a small flat in the city.",
+    "audioText": "On Sundays the shop is closed and Maria visits her sister. Her sister lives in a small flat in the city.",
+    "cosine": 0.926,
+    "entailSrtToAudio": 0.9981,
+    "entailAudioToSrt": 0.9977,
+    "contradiction": 0.0001,
+    "factFlags": [
+     "negation on one side only"
+    ],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "bakery",
+  "variant": "number_swap",
+  "subtitle": "Every morning at ten, the bakery on Station Road opens its doors. Maria has been running it for twelve years. Before the sun comes up, she bakes all the bread on her own. The first people to come in each day are school children. The shop does not open on Sundays, when Maria goes to see her sister. That sister has a small flat in the city.",
+  "audio": "original",
+  "label": "PARTIAL",
+  "pairs": [
+   {
+    "srt": [
+     0,
+     1
+    ],
+    "audio": [
+     0,
+     1
+    ],
+    "srtText": "Every morning at ten, the bakery on Station Road opens its doors. Maria has been running it for twelve years.",
+    "audioText": "The bakery on Station Road opens at 6 every morning. Maria has run it for 12 years.",
+    "cosine": 0.89,
+    "entailSrtToAudio": 0.0003,
+    "entailAudioToSrt": 0.0006,
+    "contradiction": 0.9992,
+    "factFlags": [
+     "number mismatch: ['10', '12'] vs ['12', '6']"
+    ],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     2,
+     3
+    ],
+    "audio": [
+     2,
+     3
+    ],
+    "srtText": "Before the sun comes up, she bakes all the bread on her own. The first people to come in each day are school children.",
+    "audioText": "She bakes the bread herself before sunrise. School children are her first customers of the day.",
+    "cosine": 0.8626,
+    "entailSrtToAudio": 0.998,
+    "entailAudioToSrt": 0.9977,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     4,
+     5
+    ],
+    "audio": [
+     4,
+     5
+    ],
+    "srtText": "The shop does not open on Sundays, when Maria goes to see her sister. That sister has a small flat in the city.",
+    "audioText": "On Sundays the shop is closed and Maria visits her sister. Her sister lives in a small flat in the city.",
+    "cosine": 0.926,
+    "entailSrtToAudio": 0.9981,
+    "entailAudioToSrt": 0.9977,
+    "contradiction": 0.0001,
+    "factFlags": [
+     "negation on one side only"
+    ],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "bakery",
+  "variant": "audio_missing_third",
+  "subtitle": "The bakery on Station Road opens at six every morning. Maria has run it for twelve years. She bakes the bread herself before sunrise. School children are her first customers of the day. On Sundays the shop is closed and Maria visits her sister. Her sister lives in a small flat in the city.",
+  "audio": "short",
+  "label": "PARTIAL",
+  "pairs": [
+   {
+    "srt": [
+     0
+    ],
+    "audio": [
+     0
+    ],
+    "srtText": "The bakery on Station Road opens at six every morning.",
+    "audioText": "Every morning at 6, the bakery on Station Road opens its doors.",
+    "cosine": 0.9332,
+    "entailSrtToAudio": 0.9984,
+    "entailAudioToSrt": 0.9981,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     1
+    ],
+    "audio": [
+     1
+    ],
+    "srtText": "Maria has run it for twelve years.",
+    "audioText": "Maria has been running it for 12 years.",
+    "cosine": 0.9767,
+    "entailSrtToAudio": 0.9979,
+    "entailAudioToSrt": 0.9978,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     2,
+     3
+    ],
+    "audio": [
+     2,
+     3
+    ],
+    "srtText": "She bakes the bread herself before sunrise. School children are her first customers of the day.",
+    "audioText": "Before the sun comes up, she bakes all the bread on her own. The first people to come in each day are school children.",
+    "cosine": 0.8626,
+    "entailSrtToAudio": 0.9977,
+    "entailAudioToSrt": 0.998,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "bakery",
+  "variant": "one_sentence",
+  "subtitle": "School children are her first customers of the day.",
+  "audio": "paraphrase",
+  "label": "NOT EQUIVALENT",
+  "pairs": [
+   {
+    "srt": [
+     0
+    ],
+    "audio": [
+     3,
+     4
+    ],
+    "srtText": "School children are her first customers of the day.",
+    "audioText": "The first people to come in each day are school children. The shop does not open on Sundays.",
+    "cosine": 0.6827,
+    "entailSrtToAudio": 0.0004,
+    "entailAudioToSrt": 0.9908,
+    "contradiction": 0.0002,
+    "factFlags": [
+     "negation on one side only"
+    ],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "bakery",
+  "variant": "different_passage",
+  "subtitle": "The night train to Chennai leaves at nine fifteen. It was delayed by forty minutes yesterday because of heavy rain. Passengers can buy tea and snacks on the platform. The journey takes about eleven hours. Most travellers sleep through the night in the berths. The train will reach Chennai Central early in the morning.",
+  "audio": "original",
+  "label": "NOT EQUIVALENT",
+  "pairs": [
+   {
+    "srt": [
+     5
+    ],
+    "audio": [
+     0
+    ],
+    "srtText": "The train will reach Chennai Central early in the morning.",
+    "audioText": "The bakery on Station Road opens at 6 every morning.",
+    "cosine": 0.3534,
+    "entailSrtToAudio": 0.0001,
+    "entailAudioToSrt": 0.0037,
+    "contradiction": 0.1946,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "train",
+  "variant": "original",
+  "subtitle": "The night train to Chennai leaves at nine fifteen. It was delayed by forty minutes yesterday because of heavy rain. Passengers can buy tea and snacks on the platform. The journey takes about eleven hours. Most travellers sleep through the night in the berths. The train will reach Chennai Central early in the morning.",
+  "audio": "original",
+  "label": "EQUIVALENT",
+  "pairs": [
+   {
+    "srt": [
+     0
+    ],
+    "audio": [
+     0
+    ],
+    "srtText": "The night train to Chennai leaves at nine fifteen.",
+    "audioText": "The night train to Chennai leaves at 9.15.",
+    "cosine": 0.9546,
+    "entailSrtToAudio": 0.995,
+    "entailAudioToSrt": 0.9964,
+    "contradiction": 0.0002,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     1
+    ],
+    "audio": [
+     1
+    ],
+    "srtText": "It was delayed by forty minutes yesterday because of heavy rain.",
+    "audioText": "It was delayed by 40 minutes yesterday because of heavy rain.",
+    "cosine": 0.987,
+    "entailSrtToAudio": 0.9966,
+    "entailAudioToSrt": 0.9969,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     2
+    ],
+    "audio": [
+     2
+    ],
+    "srtText": "Passengers can buy tea and snacks on the platform.",
+    "audioText": "Passengers can buy tea and snacks on the platform.",
+    "cosine": 1.0,
+    "entailSrtToAudio": 0.9959,
+    "entailAudioToSrt": 0.9959,
+    "contradiction": 0.0002,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     3
+    ],
+    "audio": [
+     3
+    ],
+    "srtText": "The journey takes about eleven hours.",
+    "audioText": "The journey takes about 11 hours.",
+    "cosine": 0.9764,
+    "entailSrtToAudio": 0.9969,
+    "entailAudioToSrt": 0.997,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     4
+    ],
+    "audio": [
+     4
+    ],
+    "srtText": "Most travellers sleep through the night in the berths.",
+    "audioText": "Most travelers sleep through the night in the berths.",
+    "cosine": 0.9867,
+    "entailSrtToAudio": 0.9975,
+    "entailAudioToSrt": 0.9972,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     5
+    ],
+    "audio": [
+     5
+    ],
+    "srtText": "The train will reach Chennai Central early in the morning.",
+    "audioText": "The train will reach Chennai central early in the morning.",
+    "cosine": 1.0,
+    "entailSrtToAudio": 0.9969,
+    "entailAudioToSrt": 0.9971,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "train",
+  "variant": "paraphrase_subtitle",
+  "subtitle": "At nine fifteen, the overnight train for Chennai departs. Yesterday heavy rain held it up by forty minutes. On the platform, travellers are able to purchase tea and snacks. It is roughly an eleven hour trip. Most passengers spend the night asleep in their berths. Early in the morning it arrives at Chennai Central.",
+  "audio": "original",
+  "label": "EQUIVALENT",
+  "pairs": [
+   {
+    "srt": [
+     0
+    ],
+    "audio": [
+     0
+    ],
+    "srtText": "At nine fifteen, the overnight train for Chennai departs.",
+    "audioText": "The night train to Chennai leaves at 9.15.",
+    "cosine": 0.8553,
+    "entailSrtToAudio": 0.9984,
+    "entailAudioToSrt": 0.9981,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     1
+    ],
+    "audio": [
+     1
+    ],
+    "srtText": "Yesterday heavy rain held it up by forty minutes.",
+    "audioText": "It was delayed by 40 minutes yesterday because of heavy rain.",
+    "cosine": 0.7844,
+    "entailSrtToAudio": 0.9984,
+    "entailAudioToSrt": 0.9985,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     2,
+     3
+    ],
+    "audio": [
+     2,
+     3
+    ],
+    "srtText": "On the platform, travellers are able to purchase tea and snacks. It is roughly an eleven hour trip.",
+    "audioText": "Passengers can buy tea and snacks on the platform. The journey takes about 11 hours.",
+    "cosine": 0.9285,
+    "entailSrtToAudio": 0.9985,
+    "entailAudioToSrt": 0.9985,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     4,
+     5
+    ],
+    "audio": [
+     4,
+     5
+    ],
+    "srtText": "Most passengers spend the night asleep in their berths. Early in the morning it arrives at Chennai Central.",
+    "audioText": "Most travelers sleep through the night in the berths. The train will reach Chennai central early in the morning.",
+    "cosine": 0.8828,
+    "entailSrtToAudio": 0.9977,
+    "entailAudioToSrt": 0.9976,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "train",
+  "variant": "paraphrase_audio",
+  "subtitle": "The night train to Chennai leaves at nine fifteen. It was delayed by forty minutes yesterday because of heavy rain. Passengers can buy tea and snacks on the platform. The journey takes about eleven hours. Most travellers sleep through the night in the berths. The train will reach Chennai Central early in the morning.",
+  "audio": "paraphrase",
+  "label": "EQUIVALENT",
+  "pairs": [
+   {
+    "srt": [
+     0
+    ],
+    "audio": [
+     0
+    ],
+    "srtText": "The night train to Chennai leaves at nine fifteen.",
+    "audioText": "At 9.15, the overnight train for Chennai departs.",
+    "cosine": 0.8448,
+    "entailSrtToAudio": 0.9981,
+    "entailAudioToSrt": 0.9984,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     1
+    ],
+    "audio": [
+     1
+    ],
+    "srtText": "It was delayed by forty minutes yesterday because of heavy rain.",
+    "audioText": "Yesterday, heavy rain held it up by 40 minutes.",
+    "cosine": 0.7862,
+    "entailSrtToAudio": 0.9986,
+    "entailAudioToSrt": 0.9984,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     2,
+     3
+    ],
+    "audio": [
+     2,
+     3
+    ],
+    "srtText": "Passengers can buy tea and snacks on the platform. The journey takes about eleven hours.",
+    "audioText": "On the platform, travelers are able to purchase tea and snacks. It is roughly an 11-hour trip.",
+    "cosine": 0.9437,
+    "entailSrtToAudio": 0.9986,
+    "entailAudioToSrt": 0.9985,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     4,
+     5
+    ],
+    "audio": [
+     4,
+     5
+    ],
+    "srtText": "Most travellers sleep through the night in the berths. The train will reach Chennai Central early in the morning.",
+    "audioText": "Most passengers spend the night asleep in their baths. Early in the morning it arrives at Chennai Central.",
+    "cosine": 0.8187,
+    "entailSrtToAudio": 0.0379,
+    "entailAudioToSrt": 0.0852,
+    "contradiction": 0.9516,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "train",
+  "variant": "drop_third",
+  "subtitle": "The night train to Chennai leaves at nine fifteen. Passengers can buy tea and snacks on the platform. The journey takes about eleven hours. Most travellers sleep through the night in the berths.",
+  "audio": "paraphrase",
+  "label": "PARTIAL",
+  "pairs": [
+   {
+    "srt": [
+     0
+    ],
+    "audio": [
+     0
+    ],
+    "srtText": "The night train to Chennai leaves at nine fifteen.",
+    "audioText": "At 9.15, the overnight train for Chennai departs.",
+    "cosine": 0.8448,
+    "entailSrtToAudio": 0.9981,
+    "entailAudioToSrt": 0.9984,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     1,
+     2
+    ],
+    "audio": [
+     2,
+     3
+    ],
+    "srtText": "Passengers can buy tea and snacks on the platform. The journey takes about eleven hours.",
+    "audioText": "On the platform, travelers are able to purchase tea and snacks. It is roughly an 11-hour trip.",
+    "cosine": 0.9437,
+    "entailSrtToAudio": 0.9986,
+    "entailAudioToSrt": 0.9985,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     3
+    ],
+    "audio": [
+     4
+    ],
+    "srtText": "Most travellers sleep through the night in the berths.",
+    "audioText": "Most passengers spend the night asleep in their baths.",
+    "cosine": 0.6911,
+    "entailSrtToAudio": 0.0002,
+    "entailAudioToSrt": 0.0028,
+    "contradiction": 0.9993,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "train",
+  "variant": "added_unrelated",
+  "subtitle": "The night train to Chennai leaves at nine fifteen. It was delayed by forty minutes yesterday because of heavy rain. Passengers can buy tea and snacks on the platform. The journey takes about eleven hours. Most travellers sleep through the night in the berths. The train will reach Chennai Central early in the morning. Our community garden has thirty small plots. Each family is given one plot for the whole season.",
+  "audio": "original",
+  "label": "PARTIAL",
+  "pairs": [
+   {
+    "srt": [
+     0
+    ],
+    "audio": [
+     0
+    ],
+    "srtText": "The night train to Chennai leaves at nine fifteen.",
+    "audioText": "The night train to Chennai leaves at 9.15.",
+    "cosine": 0.9546,
+    "entailSrtToAudio": 0.995,
+    "entailAudioToSrt": 0.9964,
+    "contradiction": 0.0002,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     1
+    ],
+    "audio": [
+     1
+    ],
+    "srtText": "It was delayed by forty minutes yesterday because of heavy rain.",
+    "audioText": "It was delayed by 40 minutes yesterday because of heavy rain.",
+    "cosine": 0.987,
+    "entailSrtToAudio": 0.9966,
+    "entailAudioToSrt": 0.9969,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     2
+    ],
+    "audio": [
+     2
+    ],
+    "srtText": "Passengers can buy tea and snacks on the platform.",
+    "audioText": "Passengers can buy tea and snacks on the platform.",
+    "cosine": 1.0,
+    "entailSrtToAudio": 0.9959,
+    "entailAudioToSrt": 0.9959,
+    "contradiction": 0.0002,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     3
+    ],
+    "audio": [
+     3
+    ],
+    "srtText": "The journey takes about eleven hours.",
+    "audioText": "The journey takes about 11 hours.",
+    "cosine": 0.9764,
+    "entailSrtToAudio": 0.9969,
+    "entailAudioToSrt": 0.997,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     4
+    ],
+    "audio": [
+     4
+    ],
+    "srtText": "Most travellers sleep through the night in the berths.",
+    "audioText": "Most travelers sleep through the night in the berths.",
+    "cosine": 0.9867,
+    "entailSrtToAudio": 0.9975,
+    "entailAudioToSrt": 0.9972,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     5
+    ],
+    "audio": [
+     5
+    ],
+    "srtText": "The train will reach Chennai Central early in the morning.",
+    "audioText": "The train will reach Chennai central early in the morning.",
+    "cosine": 1.0,
+    "entailSrtToAudio": 0.9969,
+    "entailAudioToSrt": 0.9971,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "train",
+  "variant": "negation_flip",
+  "subtitle": "At nine fifteen, the overnight train for Chennai departs. Yesterday heavy rain held it up by forty minutes. On the platform, travellers are not able to purchase tea and snacks. It is roughly an eleven hour trip. Most passengers spend the night asleep in their berths. Early in the morning it arrives at Chennai Central.",
+  "audio": "original",
+  "label": "PARTIAL",
+  "pairs": [
+   {
+    "srt": [
+     0
+    ],
+    "audio": [
+     0
+    ],
+    "srtText": "At nine fifteen, the overnight train for Chennai departs.",
+    "audioText": "The night train to Chennai leaves at 9.15.",
+    "cosine": 0.8553,
+    "entailSrtToAudio": 0.9984,
+    "entailAudioToSrt": 0.9981,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     1,
+     2
+    ],
+    "audio": [
+     1,
+     2
+    ],
+    "srtText": "Yesterday heavy rain held it up by forty minutes. On the platform, travellers are not able to purchase tea and snacks.",
+    "audioText": "It was delayed by 40 minutes yesterday because of heavy rain. Passengers can buy tea and snacks on the platform.",
+    "cosine": 0.8104,
+    "entailSrtToAudio": 0.0004,
+    "entailAudioToSrt": 0.0,
+    "contradiction": 0.9999,
+    "factFlags": [
+     "negation on one side only"
+    ],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     3,
+     4
+    ],
+    "audio": [
+     3,
+     4
+    ],
+    "srtText": "It is roughly an eleven hour trip. Most passengers spend the night asleep in their berths.",
+    "audioText": "The journey takes about 11 hours. Most travelers sleep through the night in the berths.",
+    "cosine": 0.9182,
+    "entailSrtToAudio": 0.9981,
+    "entailAudioToSrt": 0.9983,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     5
+    ],
+    "audio": [
+     5
+    ],
+    "srtText": "Early in the morning it arrives at Chennai Central.",
+    "audioText": "The train will reach Chennai central early in the morning.",
+    "cosine": 0.7437,
+    "entailSrtToAudio": 0.0239,
+    "entailAudioToSrt": 0.9978,
+    "contradiction": 0.0002,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "train",
+  "variant": "number_swap",
+  "subtitle": "At six fifteen, the overnight train for Chennai departs. Yesterday heavy rain held it up by forty minutes. On the platform, travellers are able to purchase tea and snacks. It is roughly an eleven hour trip. Most passengers spend the night asleep in their berths. Early in the morning it arrives at Chennai Central.",
+  "audio": "original",
+  "label": "PARTIAL",
+  "pairs": [
+   {
+    "srt": [
+     0,
+     1
+    ],
+    "audio": [
+     0,
+     1
+    ],
+    "srtText": "At six fifteen, the overnight train for Chennai departs. Yesterday heavy rain held it up by forty minutes.",
+    "audioText": "The night train to Chennai leaves at 9.15. It was delayed by 40 minutes yesterday because of heavy rain.",
+    "cosine": 0.7507,
+    "entailSrtToAudio": 0.9848,
+    "entailAudioToSrt": 0.8039,
+    "contradiction": 0.1817,
+    "factFlags": [
+     "number mismatch: ['15', '40', '6'] vs ['15', '40', '9']"
+    ],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     2,
+     3
+    ],
+    "audio": [
+     2,
+     3
+    ],
+    "srtText": "On the platform, travellers are able to purchase tea and snacks. It is roughly an eleven hour trip.",
+    "audioText": "Passengers can buy tea and snacks on the platform. The journey takes about 11 hours.",
+    "cosine": 0.9285,
+    "entailSrtToAudio": 0.9985,
+    "entailAudioToSrt": 0.9985,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     4,
+     5
+    ],
+    "audio": [
+     4,
+     5
+    ],
+    "srtText": "Most passengers spend the night asleep in their berths. Early in the morning it arrives at Chennai Central.",
+    "audioText": "Most travelers sleep through the night in the berths. The train will reach Chennai central early in the morning.",
+    "cosine": 0.8828,
+    "entailSrtToAudio": 0.9977,
+    "entailAudioToSrt": 0.9976,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "train",
+  "variant": "audio_missing_third",
+  "subtitle": "The night train to Chennai leaves at nine fifteen. It was delayed by forty minutes yesterday because of heavy rain. Passengers can buy tea and snacks on the platform. The journey takes about eleven hours. Most travellers sleep through the night in the berths. The train will reach Chennai Central early in the morning.",
+  "audio": "short",
+  "label": "PARTIAL",
+  "pairs": [
+   {
+    "srt": [
+     0
+    ],
+    "audio": [
+     0
+    ],
+    "srtText": "The night train to Chennai leaves at nine fifteen.",
+    "audioText": "At 9.15, the overnight train for Chennai departs.",
+    "cosine": 0.8448,
+    "entailSrtToAudio": 0.9981,
+    "entailAudioToSrt": 0.9984,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     1
+    ],
+    "audio": [
+     1
+    ],
+    "srtText": "It was delayed by forty minutes yesterday because of heavy rain.",
+    "audioText": "Yesterday, heavy rain held it up by 40 minutes.",
+    "cosine": 0.7862,
+    "entailSrtToAudio": 0.9986,
+    "entailAudioToSrt": 0.9984,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     2,
+     3
+    ],
+    "audio": [
+     2,
+     3
+    ],
+    "srtText": "Passengers can buy tea and snacks on the platform. The journey takes about eleven hours.",
+    "audioText": "On the platform, travelers are able to purchase tea and snacks. It is roughly an 11-hour trip.",
+    "cosine": 0.9437,
+    "entailSrtToAudio": 0.9986,
+    "entailAudioToSrt": 0.9985,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "train",
+  "variant": "one_sentence",
+  "subtitle": "The night train to Chennai leaves at nine fifteen.",
+  "audio": "paraphrase",
+  "label": "NOT EQUIVALENT",
+  "pairs": [
+   {
+    "srt": [
+     0
+    ],
+    "audio": [
+     0
+    ],
+    "srtText": "The night train to Chennai leaves at nine fifteen.",
+    "audioText": "At 9.15, the overnight train for Chennai departs.",
+    "cosine": 0.8448,
+    "entailSrtToAudio": 0.9981,
+    "entailAudioToSrt": 0.9984,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "train",
+  "variant": "different_passage",
+  "subtitle": "Our community garden has thirty small plots. Each family is given one plot for the whole season. Tomatoes and beans grow best in the sunny corner. The water tank is refilled every Tuesday. Volunteers are needed to fix the broken fence. The harvest festival will be held in October.",
+  "audio": "original",
+  "label": "NOT EQUIVALENT",
+  "pairs": [
+   {
+    "srt": [
+     3,
+     4
+    ],
+    "audio": [
+     1,
+     2
+    ],
+    "srtText": "The water tank is refilled every Tuesday. Volunteers are needed to fix the broken fence.",
+    "audioText": "It was delayed by 40 minutes yesterday because of heavy rain. Passengers can buy tea and snacks on the platform.",
+    "cosine": 0.3655,
+    "entailSrtToAudio": 0.0001,
+    "entailAudioToSrt": 0.0,
+    "contradiction": 0.1076,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "garden",
+  "variant": "original",
+  "subtitle": "Our community garden has thirty small plots. Each family is given one plot for the whole season. Tomatoes and beans grow best in the sunny corner. The water tank is refilled every Tuesday. Volunteers are needed to fix the broken fence. The harvest festival will be held in October.",
+  "audio": "original",
+  "label": "EQUIVALENT",
+  "pairs": [
+   {
+    "srt": [
+     0
+    ],
+    "audio": [
+     0
+    ],
+    "srtText": "Our community garden has thirty small plots.",
+    "audioText": "Our community garden has 30 small plots.",
+    "cosine": 0.9755,
+    "entailSrtToAudio": 0.9974,
+    "entailAudioToSrt": 0.9974,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     1
+    ],
+    "audio": [
+     1
+    ],
+    "srtText": "Each family is given one plot for the whole season.",
+    "audioText": "Each family is given one plot for the whole season.",
+    "cosine": 1.0,
+    "entailSrtToAudio": 0.9961,
+    "entailAudioToSrt": 0.9961,
+    "contradiction": 0.0002,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     2
+    ],
+    "audio": [
+     2
+    ],
+    "srtText": "Tomatoes and beans grow best in the sunny corner.",
+    "audioText": "Tomatoes and beans grow best in the sunny corner.",
+    "cosine": 1.0,
+    "entailSrtToAudio": 0.9963,
+    "entailAudioToSrt": 0.9963,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     3
+    ],
+    "audio": [
+     3
+    ],
+    "srtText": "The water tank is refilled every Tuesday.",
+    "audioText": "The water tank is refilled every Tuesday.",
+    "cosine": 1.0,
+    "entailSrtToAudio": 0.9969,
+    "entailAudioToSrt": 0.9969,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     4
+    ],
+    "audio": [
+     4
+    ],
+    "srtText": "Volunteers are needed to fix the broken fence.",
+    "audioText": "Volunteers are needed to fix the broken fence.",
+    "cosine": 1.0,
+    "entailSrtToAudio": 0.9966,
+    "entailAudioToSrt": 0.9966,
+    "contradiction": 0.0002,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     5
+    ],
+    "audio": [
+     5
+    ],
+    "srtText": "The harvest festival will be held in October.",
+    "audioText": "The Harvest Festival will be held in October.",
+    "cosine": 1.0,
+    "entailSrtToAudio": 0.9978,
+    "entailAudioToSrt": 0.9971,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "garden",
+  "variant": "paraphrase_subtitle",
+  "subtitle": "There are thirty little plots in our community garden. Every family receives a single plot for the entire season. The sunny corner is where tomatoes and beans do best. Each Tuesday the water tank gets filled up again. We need volunteers to repair the fence that is broken. In October we will hold the harvest festival.",
+  "audio": "original",
+  "label": "EQUIVALENT",
+  "pairs": [
+   {
+    "srt": [
+     0
+    ],
+    "audio": [
+     0
+    ],
+    "srtText": "There are thirty little plots in our community garden.",
+    "audioText": "Our community garden has 30 small plots.",
+    "cosine": 0.8925,
+    "entailSrtToAudio": 0.9985,
+    "entailAudioToSrt": 0.9984,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     1
+    ],
+    "audio": [
+     1
+    ],
+    "srtText": "Every family receives a single plot for the entire season.",
+    "audioText": "Each family is given one plot for the whole season.",
+    "cosine": 0.9205,
+    "entailSrtToAudio": 0.9985,
+    "entailAudioToSrt": 0.9985,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     2
+    ],
+    "audio": [
+     2
+    ],
+    "srtText": "The sunny corner is where tomatoes and beans do best.",
+    "audioText": "Tomatoes and beans grow best in the sunny corner.",
+    "cosine": 0.9204,
+    "entailSrtToAudio": 0.998,
+    "entailAudioToSrt": 0.998,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     3
+    ],
+    "audio": [
+     3
+    ],
+    "srtText": "Each Tuesday the water tank gets filled up again.",
+    "audioText": "The water tank is refilled every Tuesday.",
+    "cosine": 0.9128,
+    "entailSrtToAudio": 0.998,
+    "entailAudioToSrt": 0.9982,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     4,
+     5
+    ],
+    "audio": [
+     4,
+     5
+    ],
+    "srtText": "We need volunteers to repair the fence that is broken. In October we will hold the harvest festival.",
+    "audioText": "Volunteers are needed to fix the broken fence. The Harvest Festival will be held in October.",
+    "cosine": 0.9427,
+    "entailSrtToAudio": 0.998,
+    "entailAudioToSrt": 0.9981,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "garden",
+  "variant": "paraphrase_audio",
+  "subtitle": "Our community garden has thirty small plots. Each family is given one plot for the whole season. Tomatoes and beans grow best in the sunny corner. The water tank is refilled every Tuesday. Volunteers are needed to fix the broken fence. The harvest festival will be held in October.",
+  "audio": "paraphrase",
+  "label": "EQUIVALENT",
+  "pairs": [
+   {
+    "srt": [
+     0,
+     1
+    ],
+    "audio": [
+     0,
+     1
+    ],
+    "srtText": "Our community garden has thirty small plots. Each family is given one plot for the whole season.",
+    "audioText": "There are 30 little plots in our community garden. Every family receives a single plot for the entire season.",
+    "cosine": 0.9451,
+    "entailSrtToAudio": 0.9986,
+    "entailAudioToSrt": 0.9986,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     2
+    ],
+    "audio": [
+     2
+    ],
+    "srtText": "Tomatoes and beans grow best in the sunny corner.",
+    "audioText": "The sunny corner is where tomatoes and beans do best.",
+    "cosine": 0.9204,
+    "entailSrtToAudio": 0.998,
+    "entailAudioToSrt": 0.998,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     3
+    ],
+    "audio": [
+     3
+    ],
+    "srtText": "The water tank is refilled every Tuesday.",
+    "audioText": "Each Tuesday the water tank gets filled up again.",
+    "cosine": 0.9128,
+    "entailSrtToAudio": 0.9982,
+    "entailAudioToSrt": 0.998,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     4,
+     5
+    ],
+    "audio": [
+     4,
+     5
+    ],
+    "srtText": "Volunteers are needed to fix the broken fence. The harvest festival will be held in October.",
+    "audioText": "We need volunteers to repair the fence that is broken. In October we will hold the harvest festival.",
+    "cosine": 0.9427,
+    "entailSrtToAudio": 0.998,
+    "entailAudioToSrt": 0.998,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "garden",
+  "variant": "drop_third",
+  "subtitle": "Our community garden has thirty small plots. Each family is given one plot for the whole season. Tomatoes and beans grow best in the sunny corner. The harvest festival will be held in October.",
+  "audio": "paraphrase",
+  "label": "PARTIAL",
+  "pairs": [
+   {
+    "srt": [
+     0,
+     1
+    ],
+    "audio": [
+     0,
+     1
+    ],
+    "srtText": "Our community garden has thirty small plots. Each family is given one plot for the whole season.",
+    "audioText": "There are 30 little plots in our community garden. Every family receives a single plot for the entire season.",
+    "cosine": 0.9451,
+    "entailSrtToAudio": 0.9986,
+    "entailAudioToSrt": 0.9986,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     2
+    ],
+    "audio": [
+     2
+    ],
+    "srtText": "Tomatoes and beans grow best in the sunny corner.",
+    "audioText": "The sunny corner is where tomatoes and beans do best.",
+    "cosine": 0.9204,
+    "entailSrtToAudio": 0.998,
+    "entailAudioToSrt": 0.998,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     3
+    ],
+    "audio": [
+     5
+    ],
+    "srtText": "The harvest festival will be held in October.",
+    "audioText": "In October we will hold the harvest festival.",
+    "cosine": 0.9216,
+    "entailSrtToAudio": 0.9981,
+    "entailAudioToSrt": 0.998,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "garden",
+  "variant": "added_unrelated",
+  "subtitle": "Our community garden has thirty small plots. Each family is given one plot for the whole season. Tomatoes and beans grow best in the sunny corner. The water tank is refilled every Tuesday. Volunteers are needed to fix the broken fence. The harvest festival will be held in October. The clinic is open from Monday to Friday. Patients should arrive fifteen minutes before their appointment.",
+  "audio": "original",
+  "label": "PARTIAL",
+  "pairs": [
+   {
+    "srt": [
+     0
+    ],
+    "audio": [
+     0
+    ],
+    "srtText": "Our community garden has thirty small plots.",
+    "audioText": "Our community garden has 30 small plots.",
+    "cosine": 0.9755,
+    "entailSrtToAudio": 0.9974,
+    "entailAudioToSrt": 0.9974,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     1
+    ],
+    "audio": [
+     1
+    ],
+    "srtText": "Each family is given one plot for the whole season.",
+    "audioText": "Each family is given one plot for the whole season.",
+    "cosine": 1.0,
+    "entailSrtToAudio": 0.9961,
+    "entailAudioToSrt": 0.9961,
+    "contradiction": 0.0002,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     2
+    ],
+    "audio": [
+     2
+    ],
+    "srtText": "Tomatoes and beans grow best in the sunny corner.",
+    "audioText": "Tomatoes and beans grow best in the sunny corner.",
+    "cosine": 1.0,
+    "entailSrtToAudio": 0.9963,
+    "entailAudioToSrt": 0.9963,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     3
+    ],
+    "audio": [
+     3
+    ],
+    "srtText": "The water tank is refilled every Tuesday.",
+    "audioText": "The water tank is refilled every Tuesday.",
+    "cosine": 1.0,
+    "entailSrtToAudio": 0.9969,
+    "entailAudioToSrt": 0.9969,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     4
+    ],
+    "audio": [
+     4
+    ],
+    "srtText": "Volunteers are needed to fix the broken fence.",
+    "audioText": "Volunteers are needed to fix the broken fence.",
+    "cosine": 1.0,
+    "entailSrtToAudio": 0.9966,
+    "entailAudioToSrt": 0.9966,
+    "contradiction": 0.0002,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     5
+    ],
+    "audio": [
+     5
+    ],
+    "srtText": "The harvest festival will be held in October.",
+    "audioText": "The Harvest Festival will be held in October.",
+    "cosine": 1.0,
+    "entailSrtToAudio": 0.9978,
+    "entailAudioToSrt": 0.9971,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "garden",
+  "variant": "negation_flip",
+  "subtitle": "There are thirty little plots in our community garden. Every family receives a single plot for the entire season. The sunny corner is not where tomatoes and beans do best. Each Tuesday the water tank gets filled up again. We need volunteers to repair the fence that is broken. In October we will hold the harvest festival.",
+  "audio": "original",
+  "label": "PARTIAL",
+  "pairs": [
+   {
+    "srt": [
+     0
+    ],
+    "audio": [
+     0
+    ],
+    "srtText": "There are thirty little plots in our community garden.",
+    "audioText": "Our community garden has 30 small plots.",
+    "cosine": 0.8925,
+    "entailSrtToAudio": 0.9985,
+    "entailAudioToSrt": 0.9984,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     1
+    ],
+    "audio": [
+     1
+    ],
+    "srtText": "Every family receives a single plot for the entire season.",
+    "audioText": "Each family is given one plot for the whole season.",
+    "cosine": 0.9205,
+    "entailSrtToAudio": 0.9985,
+    "entailAudioToSrt": 0.9985,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     2,
+     3
+    ],
+    "audio": [
+     2,
+     3
+    ],
+    "srtText": "The sunny corner is not where tomatoes and beans do best. Each Tuesday the water tank gets filled up again.",
+    "audioText": "Tomatoes and beans grow best in the sunny corner. The water tank is refilled every Tuesday.",
+    "cosine": 0.8069,
+    "entailSrtToAudio": 0.0008,
+    "entailAudioToSrt": 0.0001,
+    "contradiction": 0.9998,
+    "factFlags": [
+     "negation on one side only"
+    ],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     4,
+     5
+    ],
+    "audio": [
+     4,
+     5
+    ],
+    "srtText": "We need volunteers to repair the fence that is broken. In October we will hold the harvest festival.",
+    "audioText": "Volunteers are needed to fix the broken fence. The Harvest Festival will be held in October.",
+    "cosine": 0.9427,
+    "entailSrtToAudio": 0.998,
+    "entailAudioToSrt": 0.9981,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "garden",
+  "variant": "number_swap",
+  "subtitle": "There are sixty little plots in our community garden. Every family receives a single plot for the entire season. The sunny corner is where tomatoes and beans do best. Each Tuesday the water tank gets filled up again. We need volunteers to repair the fence that is broken. In October we will hold the harvest festival.",
+  "audio": "original",
+  "label": "PARTIAL",
+  "pairs": [
+   {
+    "srt": [
+     0,
+     1
+    ],
+    "audio": [
+     0,
+     1
+    ],
+    "srtText": "There are sixty little plots in our community garden. Every family receives a single plot for the entire season.",
+    "audioText": "Our community garden has 30 small plots. Each family is given one plot for the whole season.",
+    "cosine": 0.8849,
+    "entailSrtToAudio": 0.4864,
+    "entailAudioToSrt": 0.2557,
+    "contradiction": 0.7365,
+    "factFlags": [
+     "number mismatch: ['60'] vs ['1', '30']"
+    ],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     2
+    ],
+    "audio": [
+     2
+    ],
+    "srtText": "The sunny corner is where tomatoes and beans do best.",
+    "audioText": "Tomatoes and beans grow best in the sunny corner.",
+    "cosine": 0.9204,
+    "entailSrtToAudio": 0.998,
+    "entailAudioToSrt": 0.998,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     3
+    ],
+    "audio": [
+     3
+    ],
+    "srtText": "Each Tuesday the water tank gets filled up again.",
+    "audioText": "The water tank is refilled every Tuesday.",
+    "cosine": 0.9128,
+    "entailSrtToAudio": 0.998,
+    "entailAudioToSrt": 0.9982,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     4,
+     5
+    ],
+    "audio": [
+     4,
+     5
+    ],
+    "srtText": "We need volunteers to repair the fence that is broken. In October we will hold the harvest festival.",
+    "audioText": "Volunteers are needed to fix the broken fence. The Harvest Festival will be held in October.",
+    "cosine": 0.9427,
+    "entailSrtToAudio": 0.998,
+    "entailAudioToSrt": 0.9981,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "garden",
+  "variant": "audio_missing_third",
+  "subtitle": "Our community garden has thirty small plots. Each family is given one plot for the whole season. Tomatoes and beans grow best in the sunny corner. The water tank is refilled every Tuesday. Volunteers are needed to fix the broken fence. The harvest festival will be held in October.",
+  "audio": "short",
+  "label": "PARTIAL",
+  "pairs": [
+   {
+    "srt": [
+     0,
+     1
+    ],
+    "audio": [
+     0,
+     1
+    ],
+    "srtText": "Our community garden has thirty small plots. Each family is given one plot for the whole season.",
+    "audioText": "There are 30 little plots in our community garden. Every family receives a single plot for the entire season.",
+    "cosine": 0.9451,
+    "entailSrtToAudio": 0.9986,
+    "entailAudioToSrt": 0.9986,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     2
+    ],
+    "audio": [
+     2
+    ],
+    "srtText": "Tomatoes and beans grow best in the sunny corner.",
+    "audioText": "The sunny corner is where tomatoes and beans do best.",
+    "cosine": 0.9204,
+    "entailSrtToAudio": 0.998,
+    "entailAudioToSrt": 0.998,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     3
+    ],
+    "audio": [
+     3
+    ],
+    "srtText": "The water tank is refilled every Tuesday.",
+    "audioText": "Each Tuesday the water tank gets filled up again.",
+    "cosine": 0.9128,
+    "entailSrtToAudio": 0.9982,
+    "entailAudioToSrt": 0.998,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "garden",
+  "variant": "one_sentence",
+  "subtitle": "Tomatoes and beans grow best in the sunny corner.",
+  "audio": "paraphrase",
+  "label": "NOT EQUIVALENT",
+  "pairs": [
+   {
+    "srt": [
+     0
+    ],
+    "audio": [
+     2
+    ],
+    "srtText": "Tomatoes and beans grow best in the sunny corner.",
+    "audioText": "The sunny corner is where tomatoes and beans do best.",
+    "cosine": 0.9204,
+    "entailSrtToAudio": 0.998,
+    "entailAudioToSrt": 0.998,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "garden",
+  "variant": "different_passage",
+  "subtitle": "The clinic is open from Monday to Friday. Patients should arrive fifteen minutes before their appointment. The doctor can see about twenty patients each day. Children under five are vaccinated free of charge. Please bring your health card to every visit. Emergency cases are treated at the district hospital.",
+  "audio": "original",
+  "label": "NOT EQUIVALENT",
+  "pairs": [
+   {
+    "srt": [
+     0
+    ],
+    "audio": [
+     3
+    ],
+    "srtText": "The clinic is open from Monday to Friday.",
+    "audioText": "The water tank is refilled every Tuesday.",
+    "cosine": 0.4492,
+    "entailSrtToAudio": 0.0002,
+    "entailAudioToSrt": 0.0006,
+    "contradiction": 0.0043,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "doctor",
+  "variant": "original",
+  "subtitle": "The clinic is open from Monday to Friday. Patients should arrive fifteen minutes before their appointment. The doctor can see about twenty patients each day. Children under five are vaccinated free of charge. Please bring your health card to every visit. Emergency cases are treated at the district hospital.",
+  "audio": "original",
+  "label": "EQUIVALENT",
+  "pairs": [
+   {
+    "srt": [
+     0
+    ],
+    "audio": [
+     0
+    ],
+    "srtText": "The clinic is open from Monday to Friday.",
+    "audioText": "The clinic is open from Monday to Friday.",
+    "cosine": 1.0,
+    "entailSrtToAudio": 0.9969,
+    "entailAudioToSrt": 0.9969,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     1,
+     2
+    ],
+    "audio": [
+     1,
+     2
+    ],
+    "srtText": "Patients should arrive fifteen minutes before their appointment. The doctor can see about twenty patients each day.",
+    "audioText": "Patients should arrive 15 minutes before their appointment. The doctor can see about 20 patients each day.",
+    "cosine": 0.9944,
+    "entailSrtToAudio": 0.9977,
+    "entailAudioToSrt": 0.9979,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     3
+    ],
+    "audio": [
+     3
+    ],
+    "srtText": "Children under five are vaccinated free of charge.",
+    "audioText": "Children under 5 are vaccinated free of charge.",
+    "cosine": 0.9965,
+    "entailSrtToAudio": 0.997,
+    "entailAudioToSrt": 0.9972,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     4
+    ],
+    "audio": [
+     4
+    ],
+    "srtText": "Please bring your health card to every visit.",
+    "audioText": "Please bring your health card to every visit.",
+    "cosine": 1.0,
+    "entailSrtToAudio": 0.9941,
+    "entailAudioToSrt": 0.9941,
+    "contradiction": 0.0005,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     5
+    ],
+    "audio": [
+     5
+    ],
+    "srtText": "Emergency cases are treated at the district hospital.",
+    "audioText": "Emergency cases are treated at the district hospital.",
+    "cosine": 1.0,
+    "entailSrtToAudio": 0.9936,
+    "entailAudioToSrt": 0.9936,
+    "contradiction": 0.0005,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "doctor",
+  "variant": "paraphrase_subtitle",
+  "subtitle": "From Monday through Friday the clinic is open. You should come fifteen minutes ahead of your appointment time. Roughly twenty patients a day can be seen by the doctor. Vaccinations are free for children younger than five. Bring your health card with you each time you visit. The district hospital handles emergency cases.",
+  "audio": "original",
+  "label": "EQUIVALENT",
+  "pairs": [
+   {
+    "srt": [
+     0,
+     1
+    ],
+    "audio": [
+     0,
+     1
+    ],
+    "srtText": "From Monday through Friday the clinic is open. You should come fifteen minutes ahead of your appointment time.",
+    "audioText": "The clinic is open from Monday to Friday. Patients should arrive 15 minutes before their appointment.",
+    "cosine": 0.9483,
+    "entailSrtToAudio": 0.9983,
+    "entailAudioToSrt": 0.9985,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     2,
+     3
+    ],
+    "audio": [
+     2,
+     3
+    ],
+    "srtText": "Roughly twenty patients a day can be seen by the doctor. Vaccinations are free for children younger than five.",
+    "audioText": "The doctor can see about 20 patients each day. Children under 5 are vaccinated free of charge.",
+    "cosine": 0.9499,
+    "entailSrtToAudio": 0.9984,
+    "entailAudioToSrt": 0.9983,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     4
+    ],
+    "audio": [
+     4
+    ],
+    "srtText": "Bring your health card with you each time you visit.",
+    "audioText": "Please bring your health card to every visit.",
+    "cosine": 0.9118,
+    "entailSrtToAudio": 0.9983,
+    "entailAudioToSrt": 0.9981,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     5
+    ],
+    "audio": [
+     5
+    ],
+    "srtText": "The district hospital handles emergency cases.",
+    "audioText": "Emergency cases are treated at the district hospital.",
+    "cosine": 0.9446,
+    "entailSrtToAudio": 0.9983,
+    "entailAudioToSrt": 0.9985,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "doctor",
+  "variant": "paraphrase_audio",
+  "subtitle": "The clinic is open from Monday to Friday. Patients should arrive fifteen minutes before their appointment. The doctor can see about twenty patients each day. Children under five are vaccinated free of charge. Please bring your health card to every visit. Emergency cases are treated at the district hospital.",
+  "audio": "paraphrase",
+  "label": "EQUIVALENT",
+  "pairs": [
+   {
+    "srt": [
+     0
+    ],
+    "audio": [
+     0
+    ],
+    "srtText": "The clinic is open from Monday to Friday.",
+    "audioText": "From Monday through Friday the clinic is open.",
+    "cosine": 0.9661,
+    "entailSrtToAudio": 0.9984,
+    "entailAudioToSrt": 0.9984,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     1,
+     2
+    ],
+    "audio": [
+     1,
+     2
+    ],
+    "srtText": "Patients should arrive fifteen minutes before their appointment. The doctor can see about twenty patients each day.",
+    "audioText": "You should come 15 minutes ahead of your appointment time. Roughly 20 patients a day can be seen by the doctor.",
+    "cosine": 0.9237,
+    "entailSrtToAudio": 0.9984,
+    "entailAudioToSrt": 0.9986,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     3,
+     4
+    ],
+    "audio": [
+     3,
+     4
+    ],
+    "srtText": "Children under five are vaccinated free of charge. Please bring your health card to every visit.",
+    "audioText": "Vaccinations are free for children younger than 5. Bring your health card with you each time you visit.",
+    "cosine": 0.9499,
+    "entailSrtToAudio": 0.9983,
+    "entailAudioToSrt": 0.9984,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     5
+    ],
+    "audio": [
+     5
+    ],
+    "srtText": "Emergency cases are treated at the district hospital.",
+    "audioText": "The district hospital handles emergency cases.",
+    "cosine": 0.9446,
+    "entailSrtToAudio": 0.9985,
+    "entailAudioToSrt": 0.9983,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "doctor",
+  "variant": "drop_third",
+  "subtitle": "The clinic is open from Monday to Friday. Patients should arrive fifteen minutes before their appointment. Children under five are vaccinated free of charge. Please bring your health card to every visit.",
+  "audio": "paraphrase",
+  "label": "PARTIAL",
+  "pairs": [
+   {
+    "srt": [
+     0
+    ],
+    "audio": [
+     0
+    ],
+    "srtText": "The clinic is open from Monday to Friday.",
+    "audioText": "From Monday through Friday the clinic is open.",
+    "cosine": 0.9661,
+    "entailSrtToAudio": 0.9984,
+    "entailAudioToSrt": 0.9984,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     1
+    ],
+    "audio": [
+     1,
+     2
+    ],
+    "srtText": "Patients should arrive fifteen minutes before their appointment.",
+    "audioText": "You should come 15 minutes ahead of your appointment time. Roughly 20 patients a day can be seen by the doctor.",
+    "cosine": 0.741,
+    "entailSrtToAudio": 0.0001,
+    "entailAudioToSrt": 0.0082,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     2,
+     3
+    ],
+    "audio": [
+     3,
+     4
+    ],
+    "srtText": "Children under five are vaccinated free of charge. Please bring your health card to every visit.",
+    "audioText": "Vaccinations are free for children younger than 5. Bring your health card with you each time you visit.",
+    "cosine": 0.9499,
+    "entailSrtToAudio": 0.9983,
+    "entailAudioToSrt": 0.9984,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "doctor",
+  "variant": "added_unrelated",
+  "subtitle": "The clinic is open from Monday to Friday. Patients should arrive fifteen minutes before their appointment. The doctor can see about twenty patients each day. Children under five are vaccinated free of charge. Please bring your health card to every visit. Emergency cases are treated at the district hospital. The new library was built with money from the town council. It has more than eight thousand books.",
+  "audio": "original",
+  "label": "PARTIAL",
+  "pairs": [
+   {
+    "srt": [
+     0
+    ],
+    "audio": [
+     0
+    ],
+    "srtText": "The clinic is open from Monday to Friday.",
+    "audioText": "The clinic is open from Monday to Friday.",
+    "cosine": 1.0,
+    "entailSrtToAudio": 0.9969,
+    "entailAudioToSrt": 0.9969,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     1,
+     2
+    ],
+    "audio": [
+     1,
+     2
+    ],
+    "srtText": "Patients should arrive fifteen minutes before their appointment. The doctor can see about twenty patients each day.",
+    "audioText": "Patients should arrive 15 minutes before their appointment. The doctor can see about 20 patients each day.",
+    "cosine": 0.9944,
+    "entailSrtToAudio": 0.9977,
+    "entailAudioToSrt": 0.9979,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     3
+    ],
+    "audio": [
+     3
+    ],
+    "srtText": "Children under five are vaccinated free of charge.",
+    "audioText": "Children under 5 are vaccinated free of charge.",
+    "cosine": 0.9965,
+    "entailSrtToAudio": 0.997,
+    "entailAudioToSrt": 0.9972,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     4
+    ],
+    "audio": [
+     4
+    ],
+    "srtText": "Please bring your health card to every visit.",
+    "audioText": "Please bring your health card to every visit.",
+    "cosine": 1.0,
+    "entailSrtToAudio": 0.9941,
+    "entailAudioToSrt": 0.9941,
+    "contradiction": 0.0005,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     5
+    ],
+    "audio": [
+     5
+    ],
+    "srtText": "Emergency cases are treated at the district hospital.",
+    "audioText": "Emergency cases are treated at the district hospital.",
+    "cosine": 1.0,
+    "entailSrtToAudio": 0.9936,
+    "entailAudioToSrt": 0.9936,
+    "contradiction": 0.0005,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "doctor",
+  "variant": "negation_flip",
+  "subtitle": "From Monday through Friday the clinic is open. You should come fifteen minutes ahead of your appointment time. Roughly twenty patients a day can not be seen by the doctor. Vaccinations are free for children younger than five. Bring your health card with you each time you visit. The district hospital handles emergency cases.",
+  "audio": "original",
+  "label": "PARTIAL",
+  "pairs": [
+   {
+    "srt": [
+     0
+    ],
+    "audio": [
+     0
+    ],
+    "srtText": "From Monday through Friday the clinic is open.",
+    "audioText": "The clinic is open from Monday to Friday.",
+    "cosine": 0.9661,
+    "entailSrtToAudio": 0.9984,
+    "entailAudioToSrt": 0.9984,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     1,
+     2
+    ],
+    "audio": [
+     1,
+     2
+    ],
+    "srtText": "You should come fifteen minutes ahead of your appointment time. Roughly twenty patients a day can not be seen by the doctor.",
+    "audioText": "Patients should arrive 15 minutes before their appointment. The doctor can see about 20 patients each day.",
+    "cosine": 0.9012,
+    "entailSrtToAudio": 0.8708,
+    "entailAudioToSrt": 0.0672,
+    "contradiction": 0.923,
+    "factFlags": [
+     "negation on one side only"
+    ],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     3
+    ],
+    "audio": [
+     3
+    ],
+    "srtText": "Vaccinations are free for children younger than five.",
+    "audioText": "Children under 5 are vaccinated free of charge.",
+    "cosine": 0.9573,
+    "entailSrtToAudio": 0.9982,
+    "entailAudioToSrt": 0.9982,
+    "contradiction": 0.0002,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     4
+    ],
+    "audio": [
+     4
+    ],
+    "srtText": "Bring your health card with you each time you visit.",
+    "audioText": "Please bring your health card to every visit.",
+    "cosine": 0.9118,
+    "entailSrtToAudio": 0.9983,
+    "entailAudioToSrt": 0.9981,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     5
+    ],
+    "audio": [
+     5
+    ],
+    "srtText": "The district hospital handles emergency cases.",
+    "audioText": "Emergency cases are treated at the district hospital.",
+    "cosine": 0.9446,
+    "entailSrtToAudio": 0.9983,
+    "entailAudioToSrt": 0.9985,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "doctor",
+  "variant": "number_swap",
+  "subtitle": "From Monday through Friday the clinic is open. You should come fifteen minutes ahead of your appointment time. Roughly twenty patients a day can be seen by the doctor. Vaccinations are free for children younger than eight. Bring your health card with you each time you visit. The district hospital handles emergency cases.",
+  "audio": "original",
+  "label": "PARTIAL",
+  "pairs": [
+   {
+    "srt": [
+     0,
+     1
+    ],
+    "audio": [
+     0,
+     1
+    ],
+    "srtText": "From Monday through Friday the clinic is open. You should come fifteen minutes ahead of your appointment time.",
+    "audioText": "The clinic is open from Monday to Friday. Patients should arrive 15 minutes before their appointment.",
+    "cosine": 0.9483,
+    "entailSrtToAudio": 0.9983,
+    "entailAudioToSrt": 0.9985,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     2,
+     3
+    ],
+    "audio": [
+     2,
+     3
+    ],
+    "srtText": "Roughly twenty patients a day can be seen by the doctor. Vaccinations are free for children younger than eight.",
+    "audioText": "The doctor can see about 20 patients each day. Children under 5 are vaccinated free of charge.",
+    "cosine": 0.9465,
+    "entailSrtToAudio": 0.1878,
+    "entailAudioToSrt": 0.7995,
+    "contradiction": 0.0449,
+    "factFlags": [
+     "number mismatch: ['20', '8'] vs ['20', '5']"
+    ],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     4
+    ],
+    "audio": [
+     4
+    ],
+    "srtText": "Bring your health card with you each time you visit.",
+    "audioText": "Please bring your health card to every visit.",
+    "cosine": 0.9118,
+    "entailSrtToAudio": 0.9983,
+    "entailAudioToSrt": 0.9981,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     5
+    ],
+    "audio": [
+     5
+    ],
+    "srtText": "The district hospital handles emergency cases.",
+    "audioText": "Emergency cases are treated at the district hospital.",
+    "cosine": 0.9446,
+    "entailSrtToAudio": 0.9983,
+    "entailAudioToSrt": 0.9985,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "doctor",
+  "variant": "audio_missing_third",
+  "subtitle": "The clinic is open from Monday to Friday. Patients should arrive fifteen minutes before their appointment. The doctor can see about twenty patients each day. Children under five are vaccinated free of charge. Please bring your health card to every visit. Emergency cases are treated at the district hospital.",
+  "audio": "short",
+  "label": "PARTIAL",
+  "pairs": [
+   {
+    "srt": [
+     0,
+     1
+    ],
+    "audio": [
+     0
+    ],
+    "srtText": "The clinic is open from Monday to Friday. Patients should arrive fifteen minutes before their appointment.",
+    "audioText": "From Monday through Friday the clinic is open, you should come 15 minutes ahead of your appointment time.",
+    "cosine": 0.9475,
+    "entailSrtToAudio": 0.9985,
+    "entailAudioToSrt": 0.9983,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     2
+    ],
+    "audio": [
+     1
+    ],
+    "srtText": "The doctor can see about twenty patients each day.",
+    "audioText": "Roughly 20 patients a day can be seen by the doctor.",
+    "cosine": 0.8609,
+    "entailSrtToAudio": 0.9983,
+    "entailAudioToSrt": 0.9986,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     3,
+     4
+    ],
+    "audio": [
+     2
+    ],
+    "srtText": "Children under five are vaccinated free of charge. Please bring your health card to every visit.",
+    "audioText": "Vaccinations are free for children younger than 5.",
+    "cosine": 0.8682,
+    "entailSrtToAudio": 0.9983,
+    "entailAudioToSrt": 0.0005,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "doctor",
+  "variant": "one_sentence",
+  "subtitle": "Patients should arrive fifteen minutes before their appointment.",
+  "audio": "paraphrase",
+  "label": "NOT EQUIVALENT",
+  "pairs": [
+   {
+    "srt": [
+     0
+    ],
+    "audio": [
+     1,
+     2
+    ],
+    "srtText": "Patients should arrive fifteen minutes before their appointment.",
+    "audioText": "You should come 15 minutes ahead of your appointment time. Roughly 20 patients a day can be seen by the doctor.",
+    "cosine": 0.741,
+    "entailSrtToAudio": 0.0001,
+    "entailAudioToSrt": 0.0082,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "doctor",
+  "variant": "different_passage",
+  "subtitle": "The new library was built with money from the town council. It has more than eight thousand books. Members can borrow three books at a time. Books must be returned within two weeks. The reading room is quiet and has large windows. A storytelling hour for children is held every Saturday.",
+  "audio": "original",
+  "label": "NOT EQUIVALENT",
+  "pairs": []
+ },
+ {
+  "passage": "library",
+  "variant": "original",
+  "subtitle": "The new library was built with money from the town council. It has more than eight thousand books. Members can borrow three books at a time. Books must be returned within two weeks. The reading room is quiet and has large windows. A storytelling hour for children is held every Saturday.",
+  "audio": "original",
+  "label": "EQUIVALENT",
+  "pairs": [
+   {
+    "srt": [
+     0
+    ],
+    "audio": [
+     0
+    ],
+    "srtText": "The new library was built with money from the town council.",
+    "audioText": "The new library was built with money from the town council.",
+    "cosine": 1.0,
+    "entailSrtToAudio": 0.9938,
+    "entailAudioToSrt": 0.9938,
+    "contradiction": 0.0004,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     1
+    ],
+    "audio": [
+     1
+    ],
+    "srtText": "It has more than eight thousand books.",
+    "audioText": "It has more than 8,000 books.",
+    "cosine": 0.9782,
+    "entailSrtToAudio": 0.9979,
+    "entailAudioToSrt": 0.998,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     2
+    ],
+    "audio": [
+     2
+    ],
+    "srtText": "Members can borrow three books at a time.",
+    "audioText": "Members can borrow three books at a time.",
+    "cosine": 1.0,
+    "entailSrtToAudio": 0.9943,
+    "entailAudioToSrt": 0.9943,
+    "contradiction": 0.0002,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     3
+    ],
+    "audio": [
+     3
+    ],
+    "srtText": "Books must be returned within two weeks.",
+    "audioText": "Books must be returned within two weeks.",
+    "cosine": 1.0,
+    "entailSrtToAudio": 0.9901,
+    "entailAudioToSrt": 0.9901,
+    "contradiction": 0.0008,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     4
+    ],
+    "audio": [
+     4
+    ],
+    "srtText": "The reading room is quiet and has large windows.",
+    "audioText": "The reading room is quiet and has large windows.",
+    "cosine": 1.0,
+    "entailSrtToAudio": 0.9943,
+    "entailAudioToSrt": 0.9943,
+    "contradiction": 0.0002,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     5
+    ],
+    "audio": [
+     5
+    ],
+    "srtText": "A storytelling hour for children is held every Saturday.",
+    "audioText": "A storytelling hour for children is held every Saturday.",
+    "cosine": 1.0,
+    "entailSrtToAudio": 0.9954,
+    "entailAudioToSrt": 0.9954,
+    "contradiction": 0.0002,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "library",
+  "variant": "paraphrase_subtitle",
+  "subtitle": "Funding from the town council paid for the new library. It holds over eight thousand books. A member is allowed to borrow three books at once. You have two weeks to bring books back. The reading room is calm and has big windows. Every Saturday there is a storytelling hour for kids.",
+  "audio": "original",
+  "label": "EQUIVALENT",
+  "pairs": [
+   {
+    "srt": [
+     0,
+     1
+    ],
+    "audio": [
+     0,
+     1
+    ],
+    "srtText": "Funding from the town council paid for the new library. It holds over eight thousand books.",
+    "audioText": "The new library was built with money from the town council. It has more than 8,000 books.",
+    "cosine": 0.9279,
+    "entailSrtToAudio": 0.9985,
+    "entailAudioToSrt": 0.9984,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     2,
+     3
+    ],
+    "audio": [
+     2,
+     3
+    ],
+    "srtText": "A member is allowed to borrow three books at once. You have two weeks to bring books back.",
+    "audioText": "Members can borrow three books at a time. Books must be returned within two weeks.",
+    "cosine": 0.9181,
+    "entailSrtToAudio": 0.9979,
+    "entailAudioToSrt": 0.9975,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     4
+    ],
+    "audio": [
+     4
+    ],
+    "srtText": "The reading room is calm and has big windows.",
+    "audioText": "The reading room is quiet and has large windows.",
+    "cosine": 0.917,
+    "entailSrtToAudio": 0.998,
+    "entailAudioToSrt": 0.9974,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     5
+    ],
+    "audio": [
+     5
+    ],
+    "srtText": "Every Saturday there is a storytelling hour for kids.",
+    "audioText": "A storytelling hour for children is held every Saturday.",
+    "cosine": 0.935,
+    "entailSrtToAudio": 0.9983,
+    "entailAudioToSrt": 0.9985,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "library",
+  "variant": "paraphrase_audio",
+  "subtitle": "The new library was built with money from the town council. It has more than eight thousand books. Members can borrow three books at a time. Books must be returned within two weeks. The reading room is quiet and has large windows. A storytelling hour for children is held every Saturday.",
+  "audio": "paraphrase",
+  "label": "EQUIVALENT",
+  "pairs": [
+   {
+    "srt": [
+     0
+    ],
+    "audio": [
+     0
+    ],
+    "srtText": "The new library was built with money from the town council.",
+    "audioText": "Funding from the town council paid for the new library.",
+    "cosine": 0.9222,
+    "entailSrtToAudio": 0.9982,
+    "entailAudioToSrt": 0.9981,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     1
+    ],
+    "audio": [
+     1
+    ],
+    "srtText": "It has more than eight thousand books.",
+    "audioText": "It holds over 8,000 books.",
+    "cosine": 0.8718,
+    "entailSrtToAudio": 0.9984,
+    "entailAudioToSrt": 0.9984,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     2,
+     3
+    ],
+    "audio": [
+     2,
+     3
+    ],
+    "srtText": "Members can borrow three books at a time. Books must be returned within two weeks.",
+    "audioText": "A member is allowed to borrow three books at once. You have two weeks to bring books back.",
+    "cosine": 0.9181,
+    "entailSrtToAudio": 0.9975,
+    "entailAudioToSrt": 0.9979,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     4
+    ],
+    "audio": [
+     4
+    ],
+    "srtText": "The reading room is quiet and has large windows.",
+    "audioText": "The reading room is come and has big windows.",
+    "cosine": 0.868,
+    "entailSrtToAudio": 0.9948,
+    "entailAudioToSrt": 0.098,
+    "contradiction": 0.0003,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     5
+    ],
+    "audio": [
+     5
+    ],
+    "srtText": "A storytelling hour for children is held every Saturday.",
+    "audioText": "Every Saturday there is a storytelling hour for kids.",
+    "cosine": 0.935,
+    "entailSrtToAudio": 0.9985,
+    "entailAudioToSrt": 0.9983,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "library",
+  "variant": "drop_third",
+  "subtitle": "The new library was built with money from the town council. It has more than eight thousand books. Books must be returned within two weeks. The reading room is quiet and has large windows.",
+  "audio": "paraphrase",
+  "label": "PARTIAL",
+  "pairs": [
+   {
+    "srt": [
+     0
+    ],
+    "audio": [
+     0
+    ],
+    "srtText": "The new library was built with money from the town council.",
+    "audioText": "Funding from the town council paid for the new library.",
+    "cosine": 0.9222,
+    "entailSrtToAudio": 0.9982,
+    "entailAudioToSrt": 0.9981,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     1
+    ],
+    "audio": [
+     1
+    ],
+    "srtText": "It has more than eight thousand books.",
+    "audioText": "It holds over 8,000 books.",
+    "cosine": 0.8718,
+    "entailSrtToAudio": 0.9984,
+    "entailAudioToSrt": 0.9984,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     2
+    ],
+    "audio": [
+     2,
+     3
+    ],
+    "srtText": "Books must be returned within two weeks.",
+    "audioText": "A member is allowed to borrow three books at once. You have two weeks to bring books back.",
+    "cosine": 0.664,
+    "entailSrtToAudio": 0.0001,
+    "entailAudioToSrt": 0.9953,
+    "contradiction": 0.0004,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     3
+    ],
+    "audio": [
+     4
+    ],
+    "srtText": "The reading room is quiet and has large windows.",
+    "audioText": "The reading room is come and has big windows.",
+    "cosine": 0.868,
+    "entailSrtToAudio": 0.9948,
+    "entailAudioToSrt": 0.098,
+    "contradiction": 0.0003,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "library",
+  "variant": "added_unrelated",
+  "subtitle": "The new library was built with money from the town council. It has more than eight thousand books. Members can borrow three books at a time. Books must be returned within two weeks. The reading room is quiet and has large windows. A storytelling hour for children is held every Saturday. The final match was played in front of a full stadium. The home team batted first and scored two hundred runs.",
+  "audio": "original",
+  "label": "PARTIAL",
+  "pairs": [
+   {
+    "srt": [
+     0
+    ],
+    "audio": [
+     0
+    ],
+    "srtText": "The new library was built with money from the town council.",
+    "audioText": "The new library was built with money from the town council.",
+    "cosine": 1.0,
+    "entailSrtToAudio": 0.9938,
+    "entailAudioToSrt": 0.9938,
+    "contradiction": 0.0004,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     1
+    ],
+    "audio": [
+     1
+    ],
+    "srtText": "It has more than eight thousand books.",
+    "audioText": "It has more than 8,000 books.",
+    "cosine": 0.9782,
+    "entailSrtToAudio": 0.9979,
+    "entailAudioToSrt": 0.998,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     2
+    ],
+    "audio": [
+     2
+    ],
+    "srtText": "Members can borrow three books at a time.",
+    "audioText": "Members can borrow three books at a time.",
+    "cosine": 1.0,
+    "entailSrtToAudio": 0.9943,
+    "entailAudioToSrt": 0.9943,
+    "contradiction": 0.0002,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     3
+    ],
+    "audio": [
+     3
+    ],
+    "srtText": "Books must be returned within two weeks.",
+    "audioText": "Books must be returned within two weeks.",
+    "cosine": 1.0,
+    "entailSrtToAudio": 0.9901,
+    "entailAudioToSrt": 0.9901,
+    "contradiction": 0.0008,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     4
+    ],
+    "audio": [
+     4
+    ],
+    "srtText": "The reading room is quiet and has large windows.",
+    "audioText": "The reading room is quiet and has large windows.",
+    "cosine": 1.0,
+    "entailSrtToAudio": 0.9943,
+    "entailAudioToSrt": 0.9943,
+    "contradiction": 0.0002,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     5
+    ],
+    "audio": [
+     5
+    ],
+    "srtText": "A storytelling hour for children is held every Saturday.",
+    "audioText": "A storytelling hour for children is held every Saturday.",
+    "cosine": 1.0,
+    "entailSrtToAudio": 0.9954,
+    "entailAudioToSrt": 0.9954,
+    "contradiction": 0.0002,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "library",
+  "variant": "negation_flip",
+  "subtitle": "Funding from the town council paid for the new library. It holds over eight thousand books. A member is not allowed to borrow three books at once. You have two weeks to bring books back. The reading room is calm and has big windows. Every Saturday there is a storytelling hour for kids.",
+  "audio": "original",
+  "label": "PARTIAL",
+  "pairs": [
+   {
+    "srt": [
+     0,
+     1
+    ],
+    "audio": [
+     0,
+     1
+    ],
+    "srtText": "Funding from the town council paid for the new library. It holds over eight thousand books.",
+    "audioText": "The new library was built with money from the town council. It has more than 8,000 books.",
+    "cosine": 0.9279,
+    "entailSrtToAudio": 0.9985,
+    "entailAudioToSrt": 0.9984,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     2,
+     3
+    ],
+    "audio": [
+     2,
+     3
+    ],
+    "srtText": "A member is not allowed to borrow three books at once. You have two weeks to bring books back.",
+    "audioText": "Members can borrow three books at a time. Books must be returned within two weeks.",
+    "cosine": 0.8558,
+    "entailSrtToAudio": 0.0032,
+    "entailAudioToSrt": 0.001,
+    "contradiction": 0.9983,
+    "factFlags": [
+     "negation on one side only"
+    ],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     4
+    ],
+    "audio": [
+     4
+    ],
+    "srtText": "The reading room is calm and has big windows.",
+    "audioText": "The reading room is quiet and has large windows.",
+    "cosine": 0.917,
+    "entailSrtToAudio": 0.998,
+    "entailAudioToSrt": 0.9974,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     5
+    ],
+    "audio": [
+     5
+    ],
+    "srtText": "Every Saturday there is a storytelling hour for kids.",
+    "audioText": "A storytelling hour for children is held every Saturday.",
+    "cosine": 0.935,
+    "entailSrtToAudio": 0.9983,
+    "entailAudioToSrt": 0.9985,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "library",
+  "variant": "number_swap",
+  "subtitle": "Funding from the town council paid for the new library. It holds over three thousand books. A member is allowed to borrow three books at once. You have two weeks to bring books back. The reading room is calm and has big windows. Every Saturday there is a storytelling hour for kids.",
+  "audio": "original",
+  "label": "PARTIAL",
+  "pairs": [
+   {
+    "srt": [
+     0,
+     1
+    ],
+    "audio": [
+     0,
+     1
+    ],
+    "srtText": "Funding from the town council paid for the new library. It holds over three thousand books.",
+    "audioText": "The new library was built with money from the town council. It has more than 8,000 books.",
+    "cosine": 0.8533,
+    "entailSrtToAudio": 0.0018,
+    "entailAudioToSrt": 0.9955,
+    "contradiction": 0.9962,
+    "factFlags": [
+     "number mismatch: ['3000'] vs ['8000']"
+    ],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     2,
+     3
+    ],
+    "audio": [
+     2,
+     3
+    ],
+    "srtText": "A member is allowed to borrow three books at once. You have two weeks to bring books back.",
+    "audioText": "Members can borrow three books at a time. Books must be returned within two weeks.",
+    "cosine": 0.9181,
+    "entailSrtToAudio": 0.9979,
+    "entailAudioToSrt": 0.9975,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     4
+    ],
+    "audio": [
+     4
+    ],
+    "srtText": "The reading room is calm and has big windows.",
+    "audioText": "The reading room is quiet and has large windows.",
+    "cosine": 0.917,
+    "entailSrtToAudio": 0.998,
+    "entailAudioToSrt": 0.9974,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     5
+    ],
+    "audio": [
+     5
+    ],
+    "srtText": "Every Saturday there is a storytelling hour for kids.",
+    "audioText": "A storytelling hour for children is held every Saturday.",
+    "cosine": 0.935,
+    "entailSrtToAudio": 0.9983,
+    "entailAudioToSrt": 0.9985,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "library",
+  "variant": "audio_missing_third",
+  "subtitle": "The new library was built with money from the town council. It has more than eight thousand books. Members can borrow three books at a time. Books must be returned within two weeks. The reading room is quiet and has large windows. A storytelling hour for children is held every Saturday.",
+  "audio": "short",
+  "label": "PARTIAL",
+  "pairs": [
+   {
+    "srt": [
+     0
+    ],
+    "audio": [
+     0
+    ],
+    "srtText": "The new library was built with money from the town council.",
+    "audioText": "Funding from the town council paid for the new library.",
+    "cosine": 0.9222,
+    "entailSrtToAudio": 0.9982,
+    "entailAudioToSrt": 0.9981,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     1
+    ],
+    "audio": [
+     1
+    ],
+    "srtText": "It has more than eight thousand books.",
+    "audioText": "It holds over 8,000 books.",
+    "cosine": 0.8718,
+    "entailSrtToAudio": 0.9984,
+    "entailAudioToSrt": 0.9984,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     2,
+     3
+    ],
+    "audio": [
+     2,
+     3
+    ],
+    "srtText": "Members can borrow three books at a time. Books must be returned within two weeks.",
+    "audioText": "A member is allowed to borrow three books at once. You have two weeks to bring books back.",
+    "cosine": 0.9181,
+    "entailSrtToAudio": 0.9975,
+    "entailAudioToSrt": 0.9979,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "library",
+  "variant": "one_sentence",
+  "subtitle": "It has more than eight thousand books.",
+  "audio": "paraphrase",
+  "label": "NOT EQUIVALENT",
+  "pairs": [
+   {
+    "srt": [
+     0
+    ],
+    "audio": [
+     1,
+     2
+    ],
+    "srtText": "It has more than eight thousand books.",
+    "audioText": "It holds over 8,000 books. A member is allowed to borrow three books at once.",
+    "cosine": 0.7273,
+    "entailSrtToAudio": 0.0001,
+    "entailAudioToSrt": 0.998,
+    "contradiction": 0.0002,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "library",
+  "variant": "different_passage",
+  "subtitle": "The final match was played in front of a full stadium. The home team batted first and scored two hundred runs. Their captain was out after only five balls. The visitors chased the target with steady batting. They won the match with four wickets in hand. The trophy was presented by a former player.",
+  "audio": "original",
+  "label": "NOT EQUIVALENT",
+  "pairs": []
+ },
+ {
+  "passage": "cricket",
+  "variant": "original",
+  "subtitle": "The final match was played in front of a full stadium. The home team batted first and scored two hundred runs. Their captain was out after only five balls. The visitors chased the target with steady batting. They won the match with four wickets in hand. The trophy was presented by a former player.",
+  "audio": "original",
+  "label": "EQUIVALENT",
+  "pairs": [
+   {
+    "srt": [
+     0,
+     1
+    ],
+    "audio": [
+     0
+    ],
+    "srtText": "The final match was played in front of a full stadium. The home team batted first and scored two hundred runs.",
+    "audioText": "The final match was played in front of a full stadium, the home team batted first and scored 200 runs, their captain was out after only 5 balls, the visitors chased the target with steady batting, they won the match",
+    "cosine": 0.9109,
+    "entailSrtToAudio": 0.0002,
+    "entailAudioToSrt": 0.9969,
+    "contradiction": 0.0013,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     4,
+     5
+    ],
+    "audio": [
+     1
+    ],
+    "srtText": "They won the match with four wickets in hand. The trophy was presented by a former player.",
+    "audioText": "with 4 wickets in hand, the trophy was presented by a former player",
+    "cosine": 0.8406,
+    "entailSrtToAudio": 0.9892,
+    "entailAudioToSrt": 0.0415,
+    "contradiction": 0.0002,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "cricket",
+  "variant": "paraphrase_subtitle",
+  "subtitle": "A packed stadium watched the final match. Batting first, the home side made two hundred runs. Their captain lost his wicket after just five balls. With patient batting the visiting team went after the total. They won by four wickets. A former player handed over the trophy.",
+  "audio": "original",
+  "label": "EQUIVALENT",
+  "pairs": [
+   {
+    "srt": [
+     0,
+     1
+    ],
+    "audio": [
+     0
+    ],
+    "srtText": "A packed stadium watched the final match. Batting first, the home side made two hundred runs.",
+    "audioText": "The final match was played in front of a full stadium, the home team batted first and scored 200 runs, their captain was out after only 5 balls, the visitors chased the target with steady batting, they won the match",
+    "cosine": 0.7797,
+    "entailSrtToAudio": 0.0003,
+    "entailAudioToSrt": 0.9981,
+    "contradiction": 0.0002,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     4,
+     5
+    ],
+    "audio": [
+     1
+    ],
+    "srtText": "They won by four wickets. A former player handed over the trophy.",
+    "audioText": "with 4 wickets in hand, the trophy was presented by a former player",
+    "cosine": 0.8066,
+    "entailSrtToAudio": 0.9935,
+    "entailAudioToSrt": 0.9959,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "cricket",
+  "variant": "paraphrase_audio",
+  "subtitle": "The final match was played in front of a full stadium. The home team batted first and scored two hundred runs. Their captain was out after only five balls. The visitors chased the target with steady batting. They won the match with four wickets in hand. The trophy was presented by a former player.",
+  "audio": "paraphrase",
+  "label": "EQUIVALENT",
+  "pairs": [
+   {
+    "srt": [
+     0,
+     1
+    ],
+    "audio": [
+     0,
+     1
+    ],
+    "srtText": "The final match was played in front of a full stadium. The home team batted first and scored two hundred runs.",
+    "audioText": "A packed stadium watched the final match. Batting first, the home side made 200 runs.",
+    "cosine": 0.8537,
+    "entailSrtToAudio": 0.9976,
+    "entailAudioToSrt": 0.9978,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     2,
+     3
+    ],
+    "audio": [
+     2,
+     3
+    ],
+    "srtText": "Their captain was out after only five balls. The visitors chased the target with steady batting.",
+    "audioText": "Their captain lost his wicket after just five balls. With patient batting the visiting team went after the total.",
+    "cosine": 0.8809,
+    "entailSrtToAudio": 0.9978,
+    "entailAudioToSrt": 0.9979,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     4,
+     5
+    ],
+    "audio": [
+     4
+    ],
+    "srtText": "They won the match with four wickets in hand. The trophy was presented by a former player.",
+    "audioText": "They won by four wickets, a former player handed over the trophy.",
+    "cosine": 0.9358,
+    "entailSrtToAudio": 0.9971,
+    "entailAudioToSrt": 0.9972,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "cricket",
+  "variant": "drop_third",
+  "subtitle": "The final match was played in front of a full stadium. The home team batted first and scored two hundred runs. Their captain was out after only five balls. The trophy was presented by a former player.",
+  "audio": "paraphrase",
+  "label": "PARTIAL",
+  "pairs": [
+   {
+    "srt": [
+     0
+    ],
+    "audio": [
+     0
+    ],
+    "srtText": "The final match was played in front of a full stadium.",
+    "audioText": "A packed stadium watched the final match.",
+    "cosine": 0.826,
+    "entailSrtToAudio": 0.9971,
+    "entailAudioToSrt": 0.997,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     1
+    ],
+    "audio": [
+     1,
+     2
+    ],
+    "srtText": "The home team batted first and scored two hundred runs.",
+    "audioText": "Batting first, the home side made 200 runs. Their captain lost his wicket after just five balls.",
+    "cosine": 0.7863,
+    "entailSrtToAudio": 0.0001,
+    "entailAudioToSrt": 0.998,
+    "contradiction": 0.0002,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     2,
+     3
+    ],
+    "audio": [
+     3,
+     4
+    ],
+    "srtText": "Their captain was out after only five balls. The trophy was presented by a former player.",
+    "audioText": "With patient batting the visiting team went after the total. They won by four wickets, a former player handed over the trophy.",
+    "cosine": 0.804,
+    "entailSrtToAudio": 0.0002,
+    "entailAudioToSrt": 0.0002,
+    "contradiction": 0.9655,
+    "factFlags": [
+     "number mismatch: ['5'] vs ['4']"
+    ],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "cricket",
+  "variant": "added_unrelated",
+  "subtitle": "The final match was played in front of a full stadium. The home team batted first and scored two hundred runs. Their captain was out after only five balls. The visitors chased the target with steady batting. They won the match with four wickets in hand. The trophy was presented by a former player. Soak one cup of rice in water for thirty minutes. Heat two spoons of oil in a heavy pan.",
+  "audio": "original",
+  "label": "PARTIAL",
+  "pairs": [
+   {
+    "srt": [
+     0,
+     1
+    ],
+    "audio": [
+     0
+    ],
+    "srtText": "The final match was played in front of a full stadium. The home team batted first and scored two hundred runs.",
+    "audioText": "The final match was played in front of a full stadium, the home team batted first and scored 200 runs, their captain was out after only 5 balls, the visitors chased the target with steady batting, they won the match",
+    "cosine": 0.9109,
+    "entailSrtToAudio": 0.0002,
+    "entailAudioToSrt": 0.9969,
+    "contradiction": 0.0013,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     4,
+     5
+    ],
+    "audio": [
+     1
+    ],
+    "srtText": "They won the match with four wickets in hand. The trophy was presented by a former player.",
+    "audioText": "with 4 wickets in hand, the trophy was presented by a former player",
+    "cosine": 0.8406,
+    "entailSrtToAudio": 0.9892,
+    "entailAudioToSrt": 0.0415,
+    "contradiction": 0.0002,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "cricket",
+  "variant": "number_swap",
+  "subtitle": "A packed stadium watched the final match. Batting first, the home side made two hundred runs. Their captain lost his wicket after just eight balls. With patient batting the visiting team went after the total. They won by four wickets. A former player handed over the trophy.",
+  "audio": "original",
+  "label": "PARTIAL",
+  "pairs": [
+   {
+    "srt": [
+     0,
+     1
+    ],
+    "audio": [
+     0
+    ],
+    "srtText": "A packed stadium watched the final match. Batting first, the home side made two hundred runs.",
+    "audioText": "The final match was played in front of a full stadium, the home team batted first and scored 200 runs, their captain was out after only 5 balls, the visitors chased the target with steady batting, they won the match",
+    "cosine": 0.7797,
+    "entailSrtToAudio": 0.0003,
+    "entailAudioToSrt": 0.9981,
+    "contradiction": 0.0002,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     4,
+     5
+    ],
+    "audio": [
+     1
+    ],
+    "srtText": "They won by four wickets. A former player handed over the trophy.",
+    "audioText": "with 4 wickets in hand, the trophy was presented by a former player",
+    "cosine": 0.8066,
+    "entailSrtToAudio": 0.9935,
+    "entailAudioToSrt": 0.9959,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "cricket",
+  "variant": "audio_missing_third",
+  "subtitle": "The final match was played in front of a full stadium. The home team batted first and scored two hundred runs. Their captain was out after only five balls. The visitors chased the target with steady batting. They won the match with four wickets in hand. The trophy was presented by a former player.",
+  "audio": "short",
+  "label": "PARTIAL",
+  "pairs": [
+   {
+    "srt": [
+     0
+    ],
+    "audio": [
+     0
+    ],
+    "srtText": "The final match was played in front of a full stadium.",
+    "audioText": "A packed stadium watched the final match.",
+    "cosine": 0.826,
+    "entailSrtToAudio": 0.9971,
+    "entailAudioToSrt": 0.997,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     1,
+     2
+    ],
+    "audio": [
+     1,
+     2
+    ],
+    "srtText": "The home team batted first and scored two hundred runs. Their captain was out after only five balls.",
+    "audioText": "Batting first, the home side made 200 runs. Their captain lost his wicket after just five balls.",
+    "cosine": 0.8926,
+    "entailSrtToAudio": 0.9982,
+    "entailAudioToSrt": 0.9983,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     3,
+     4
+    ],
+    "audio": [
+     3
+    ],
+    "srtText": "The visitors chased the target with steady batting. They won the match with four wickets in hand.",
+    "audioText": "With patient batting the visiting team went after the total.",
+    "cosine": 0.6987,
+    "entailSrtToAudio": 0.9972,
+    "entailAudioToSrt": 0.0002,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "cricket",
+  "variant": "one_sentence",
+  "subtitle": "They won the match with four wickets in hand.",
+  "audio": "paraphrase",
+  "label": "NOT EQUIVALENT",
+  "pairs": [
+   {
+    "srt": [
+     0
+    ],
+    "audio": [
+     3,
+     4
+    ],
+    "srtText": "They won the match with four wickets in hand.",
+    "audioText": "With patient batting the visiting team went after the total. They won by four wickets, a former player handed over the trophy.",
+    "cosine": 0.7504,
+    "entailSrtToAudio": 0.0002,
+    "entailAudioToSrt": 0.9958,
+    "contradiction": 0.0002,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "cricket",
+  "variant": "different_passage",
+  "subtitle": "Soak one cup of rice in water for thirty minutes. Heat two spoons of oil in a heavy pan. Add the cumin seeds and wait until they crackle. Stir in the rice and two cups of water. Cover the pan and cook on a low flame for fifteen minutes. The rice should be soft but not sticky.",
+  "audio": "original",
+  "label": "NOT EQUIVALENT",
+  "pairs": []
+ },
+ {
+  "passage": "recipe",
+  "variant": "original",
+  "subtitle": "Soak one cup of rice in water for thirty minutes. Heat two spoons of oil in a heavy pan. Add the cumin seeds and wait until they crackle. Stir in the rice and two cups of water. Cover the pan and cook on a low flame for fifteen minutes. The rice should be soft but not sticky.",
+  "audio": "original",
+  "label": "EQUIVALENT",
+  "pairs": [
+   {
+    "srt": [
+     0
+    ],
+    "audio": [
+     0
+    ],
+    "srtText": "Soak one cup of rice in water for thirty minutes.",
+    "audioText": "Soak 1 cup of rice in water for 30 minutes.",
+    "cosine": 0.9932,
+    "entailSrtToAudio": 0.995,
+    "entailAudioToSrt": 0.9965,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     1
+    ],
+    "audio": [
+     1
+    ],
+    "srtText": "Heat two spoons of oil in a heavy pan.",
+    "audioText": "Heat 2 spoons of oil in a heavy pan.",
+    "cosine": 0.9926,
+    "entailSrtToAudio": 0.9893,
+    "entailAudioToSrt": 0.9931,
+    "contradiction": 0.0004,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     2,
+     3
+    ],
+    "audio": [
+     2,
+     3
+    ],
+    "srtText": "Add the cumin seeds and wait until they crackle. Stir in the rice and two cups of water.",
+    "audioText": "Add the common seeds and wait until they crackle. Stir in the rice and 2 cups of water.",
+    "cosine": 0.8834,
+    "entailSrtToAudio": 0.0814,
+    "entailAudioToSrt": 0.0008,
+    "contradiction": 0.1474,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     4
+    ],
+    "audio": [
+     4
+    ],
+    "srtText": "Cover the pan and cook on a low flame for fifteen minutes.",
+    "audioText": "Cover the pan and cook on a low flame for 15 minutes.",
+    "cosine": 0.9976,
+    "entailSrtToAudio": 0.996,
+    "entailAudioToSrt": 0.9962,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     5
+    ],
+    "audio": [
+     5
+    ],
+    "srtText": "The rice should be soft but not sticky.",
+    "audioText": "The rice should be soft but not sticky.",
+    "cosine": 1.0,
+    "entailSrtToAudio": 0.9978,
+    "entailAudioToSrt": 0.9978,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "recipe",
+  "variant": "paraphrase_subtitle",
+  "subtitle": "Put one cup of rice in water and leave it to soak for thirty minutes. In a heavy pan, warm two spoons of oil. Put in the cumin seeds and let them crackle. Mix in the rice along with two cups of water. Put the lid on and let it cook over a low flame for fifteen minutes. The rice is meant to be soft without being sticky.",
+  "audio": "original",
+  "label": "EQUIVALENT",
+  "pairs": [
+   {
+    "srt": [
+     0,
+     1
+    ],
+    "audio": [
+     0,
+     1
+    ],
+    "srtText": "Put one cup of rice in water and leave it to soak for thirty minutes. In a heavy pan, warm two spoons of oil.",
+    "audioText": "Soak 1 cup of rice in water for 30 minutes. Heat 2 spoons of oil in a heavy pan.",
+    "cosine": 0.9781,
+    "entailSrtToAudio": 0.9971,
+    "entailAudioToSrt": 0.9983,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     2,
+     3
+    ],
+    "audio": [
+     2,
+     3
+    ],
+    "srtText": "Put in the cumin seeds and let them crackle. Mix in the rice along with two cups of water.",
+    "audioText": "Add the common seeds and wait until they crackle. Stir in the rice and 2 cups of water.",
+    "cosine": 0.8754,
+    "entailSrtToAudio": 0.9937,
+    "entailAudioToSrt": 0.0113,
+    "contradiction": 0.0004,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     4,
+     5
+    ],
+    "audio": [
+     4,
+     5
+    ],
+    "srtText": "Put the lid on and let it cook over a low flame for fifteen minutes. The rice is meant to be soft without being sticky.",
+    "audioText": "Cover the pan and cook on a low flame for 15 minutes. The rice should be soft but not sticky.",
+    "cosine": 0.9274,
+    "entailSrtToAudio": 0.9851,
+    "entailAudioToSrt": 0.9979,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "recipe",
+  "variant": "paraphrase_audio",
+  "subtitle": "Soak one cup of rice in water for thirty minutes. Heat two spoons of oil in a heavy pan. Add the cumin seeds and wait until they crackle. Stir in the rice and two cups of water. Cover the pan and cook on a low flame for fifteen minutes. The rice should be soft but not sticky.",
+  "audio": "paraphrase",
+  "label": "EQUIVALENT",
+  "pairs": [
+   {
+    "srt": [
+     0,
+     1
+    ],
+    "audio": [
+     0,
+     1
+    ],
+    "srtText": "Soak one cup of rice in water for thirty minutes. Heat two spoons of oil in a heavy pan.",
+    "audioText": "Put 1 cup of rice in water and leave it to soak for 30 minutes. In a heavy pan, warm 2 spoons of oil.",
+    "cosine": 0.9793,
+    "entailSrtToAudio": 0.9982,
+    "entailAudioToSrt": 0.9976,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     2,
+     3
+    ],
+    "audio": [
+     2,
+     3
+    ],
+    "srtText": "Add the cumin seeds and wait until they crackle. Stir in the rice and two cups of water.",
+    "audioText": "Put in the cumin seeds and let them crackle. Mix in the rice along with 2 cups of water.",
+    "cosine": 0.9806,
+    "entailSrtToAudio": 0.9984,
+    "entailAudioToSrt": 0.9981,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     4,
+     5
+    ],
+    "audio": [
+     4,
+     5
+    ],
+    "srtText": "Cover the pan and cook on a low flame for fifteen minutes. The rice should be soft but not sticky.",
+    "audioText": "Put the lid on and let it cook over a low flame for 15 minutes. The rice is meant to be soft without being sticky.",
+    "cosine": 0.9363,
+    "entailSrtToAudio": 0.9979,
+    "entailAudioToSrt": 0.9848,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "recipe",
+  "variant": "drop_third",
+  "subtitle": "Add the cumin seeds and wait until they crackle. Stir in the rice and two cups of water. Cover the pan and cook on a low flame for fifteen minutes. The rice should be soft but not sticky.",
+  "audio": "paraphrase",
+  "label": "PARTIAL",
+  "pairs": [
+   {
+    "srt": [
+     0
+    ],
+    "audio": [
+     1,
+     2
+    ],
+    "srtText": "Add the cumin seeds and wait until they crackle.",
+    "audioText": "In a heavy pan, warm 2 spoons of oil. Put in the cumin seeds and let them crackle.",
+    "cosine": 0.8925,
+    "entailSrtToAudio": 0.0015,
+    "entailAudioToSrt": 0.9955,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     1
+    ],
+    "audio": [
+     3
+    ],
+    "srtText": "Stir in the rice and two cups of water.",
+    "audioText": "Mix in the rice along with 2 cups of water.",
+    "cosine": 0.9639,
+    "entailSrtToAudio": 0.998,
+    "entailAudioToSrt": 0.998,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     2,
+     3
+    ],
+    "audio": [
+     4,
+     5
+    ],
+    "srtText": "Cover the pan and cook on a low flame for fifteen minutes. The rice should be soft but not sticky.",
+    "audioText": "Put the lid on and let it cook over a low flame for 15 minutes. The rice is meant to be soft without being sticky.",
+    "cosine": 0.9363,
+    "entailSrtToAudio": 0.9979,
+    "entailAudioToSrt": 0.9848,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "recipe",
+  "variant": "added_unrelated",
+  "subtitle": "Soak one cup of rice in water for thirty minutes. Heat two spoons of oil in a heavy pan. Add the cumin seeds and wait until they crackle. Stir in the rice and two cups of water. Cover the pan and cook on a low flame for fifteen minutes. The rice should be soft but not sticky. The office will move to the third floor next month. Everyone must pack their desk by Friday evening.",
+  "audio": "original",
+  "label": "PARTIAL",
+  "pairs": [
+   {
+    "srt": [
+     0
+    ],
+    "audio": [
+     0
+    ],
+    "srtText": "Soak one cup of rice in water for thirty minutes.",
+    "audioText": "Soak 1 cup of rice in water for 30 minutes.",
+    "cosine": 0.9932,
+    "entailSrtToAudio": 0.995,
+    "entailAudioToSrt": 0.9965,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     1
+    ],
+    "audio": [
+     1
+    ],
+    "srtText": "Heat two spoons of oil in a heavy pan.",
+    "audioText": "Heat 2 spoons of oil in a heavy pan.",
+    "cosine": 0.9926,
+    "entailSrtToAudio": 0.9893,
+    "entailAudioToSrt": 0.9931,
+    "contradiction": 0.0004,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     2,
+     3
+    ],
+    "audio": [
+     2,
+     3
+    ],
+    "srtText": "Add the cumin seeds and wait until they crackle. Stir in the rice and two cups of water.",
+    "audioText": "Add the common seeds and wait until they crackle. Stir in the rice and 2 cups of water.",
+    "cosine": 0.8834,
+    "entailSrtToAudio": 0.0814,
+    "entailAudioToSrt": 0.0008,
+    "contradiction": 0.1474,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     4
+    ],
+    "audio": [
+     4
+    ],
+    "srtText": "Cover the pan and cook on a low flame for fifteen minutes.",
+    "audioText": "Cover the pan and cook on a low flame for 15 minutes.",
+    "cosine": 0.9976,
+    "entailSrtToAudio": 0.996,
+    "entailAudioToSrt": 0.9962,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     5,
+     6
+    ],
+    "audio": [
+     5
+    ],
+    "srtText": "The rice should be soft but not sticky. The office will move to the third floor next month.",
+    "audioText": "The rice should be soft but not sticky.",
+    "cosine": 0.8574,
+    "entailSrtToAudio": 0.9946,
+    "entailAudioToSrt": 0.0105,
+    "contradiction": 0.0146,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "recipe",
+  "variant": "negation_flip",
+  "subtitle": "Put one cup of rice in water and leave it to soak for thirty minutes. In a heavy pan, warm two spoons of oil. Put in the cumin seeds and let them crackle. Mix in the rice along with two cups of water. Put the lid on and let it cook over a low flame for fifteen minutes. The rice is not meant to be soft without being sticky.",
+  "audio": "original",
+  "label": "PARTIAL",
+  "pairs": [
+   {
+    "srt": [
+     0,
+     1
+    ],
+    "audio": [
+     0,
+     1
+    ],
+    "srtText": "Put one cup of rice in water and leave it to soak for thirty minutes. In a heavy pan, warm two spoons of oil.",
+    "audioText": "Soak 1 cup of rice in water for 30 minutes. Heat 2 spoons of oil in a heavy pan.",
+    "cosine": 0.9781,
+    "entailSrtToAudio": 0.9971,
+    "entailAudioToSrt": 0.9983,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     2,
+     3
+    ],
+    "audio": [
+     2,
+     3
+    ],
+    "srtText": "Put in the cumin seeds and let them crackle. Mix in the rice along with two cups of water.",
+    "audioText": "Add the common seeds and wait until they crackle. Stir in the rice and 2 cups of water.",
+    "cosine": 0.8754,
+    "entailSrtToAudio": 0.9937,
+    "entailAudioToSrt": 0.0113,
+    "contradiction": 0.0004,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     4
+    ],
+    "audio": [
+     4
+    ],
+    "srtText": "Put the lid on and let it cook over a low flame for fifteen minutes.",
+    "audioText": "Cover the pan and cook on a low flame for 15 minutes.",
+    "cosine": 0.9152,
+    "entailSrtToAudio": 0.9397,
+    "entailAudioToSrt": 0.9976,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     5
+    ],
+    "audio": [
+     5
+    ],
+    "srtText": "The rice is not meant to be soft without being sticky.",
+    "audioText": "The rice should be soft but not sticky.",
+    "cosine": 0.9259,
+    "entailSrtToAudio": 0.0003,
+    "entailAudioToSrt": 0.0005,
+    "contradiction": 0.9994,
+    "factFlags": [
+     "negation on one side only"
+    ],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "recipe",
+  "variant": "number_swap",
+  "subtitle": "Put one cup of rice in water and leave it to soak for thirty minutes. In a heavy pan, warm two spoons of oil. Put in the cumin seeds and let them crackle. Mix in the rice along with two cups of water. Put the lid on and let it cook over a low flame for fifty minutes. The rice is meant to be soft without being sticky.",
+  "audio": "original",
+  "label": "PARTIAL",
+  "pairs": [
+   {
+    "srt": [
+     0,
+     1
+    ],
+    "audio": [
+     0,
+     1
+    ],
+    "srtText": "Put one cup of rice in water and leave it to soak for thirty minutes. In a heavy pan, warm two spoons of oil.",
+    "audioText": "Soak 1 cup of rice in water for 30 minutes. Heat 2 spoons of oil in a heavy pan.",
+    "cosine": 0.9781,
+    "entailSrtToAudio": 0.9971,
+    "entailAudioToSrt": 0.9983,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     2,
+     3
+    ],
+    "audio": [
+     2,
+     3
+    ],
+    "srtText": "Put in the cumin seeds and let them crackle. Mix in the rice along with two cups of water.",
+    "audioText": "Add the common seeds and wait until they crackle. Stir in the rice and 2 cups of water.",
+    "cosine": 0.8754,
+    "entailSrtToAudio": 0.9937,
+    "entailAudioToSrt": 0.0113,
+    "contradiction": 0.0004,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     4,
+     5
+    ],
+    "audio": [
+     4,
+     5
+    ],
+    "srtText": "Put the lid on and let it cook over a low flame for fifty minutes. The rice is meant to be soft without being sticky.",
+    "audioText": "Cover the pan and cook on a low flame for 15 minutes. The rice should be soft but not sticky.",
+    "cosine": 0.9281,
+    "entailSrtToAudio": 0.6353,
+    "entailAudioToSrt": 0.9862,
+    "contradiction": 0.0294,
+    "factFlags": [
+     "number mismatch: ['50'] vs ['15']"
+    ],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "recipe",
+  "variant": "audio_missing_third",
+  "subtitle": "Soak one cup of rice in water for thirty minutes. Heat two spoons of oil in a heavy pan. Add the cumin seeds and wait until they crackle. Stir in the rice and two cups of water. Cover the pan and cook on a low flame for fifteen minutes. The rice should be soft but not sticky.",
+  "audio": "short",
+  "label": "PARTIAL",
+  "pairs": [
+   {
+    "srt": [
+     0,
+     1
+    ],
+    "audio": [
+     0,
+     1
+    ],
+    "srtText": "Soak one cup of rice in water for thirty minutes. Heat two spoons of oil in a heavy pan.",
+    "audioText": "Put 1 cup of rice in water and leave it to soak for 30 minutes. In a heavy pan, warm 2 spoons of oil.",
+    "cosine": 0.9793,
+    "entailSrtToAudio": 0.9982,
+    "entailAudioToSrt": 0.9976,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     2,
+     3
+    ],
+    "audio": [
+     2,
+     3
+    ],
+    "srtText": "Add the cumin seeds and wait until they crackle. Stir in the rice and two cups of water.",
+    "audioText": "Put in the cumin seeds and let them crackle. Mix in the rice along with 2 cups of water.",
+    "cosine": 0.9806,
+    "entailSrtToAudio": 0.9984,
+    "entailAudioToSrt": 0.9981,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "recipe",
+  "variant": "one_sentence",
+  "subtitle": "Heat two spoons of oil in a heavy pan.",
+  "audio": "paraphrase",
+  "label": "NOT EQUIVALENT",
+  "pairs": [
+   {
+    "srt": [
+     0
+    ],
+    "audio": [
+     1
+    ],
+    "srtText": "Heat two spoons of oil in a heavy pan.",
+    "audioText": "In a heavy pan, warm 2 spoons of oil.",
+    "cosine": 0.9408,
+    "entailSrtToAudio": 0.9982,
+    "entailAudioToSrt": 0.9983,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "recipe",
+  "variant": "different_passage",
+  "subtitle": "The office will move to the third floor next month. Everyone must pack their desk by Friday evening. The movers will arrive on Saturday at eight. Laptops should be taken home over the weekend. The new floor has two meeting rooms and a kitchen. Work will start again in the new office on Monday.",
+  "audio": "original",
+  "label": "NOT EQUIVALENT",
+  "pairs": []
+ },
+ {
+  "passage": "office",
+  "variant": "original",
+  "subtitle": "The office will move to the third floor next month. Everyone must pack their desk by Friday evening. The movers will arrive on Saturday at eight. Laptops should be taken home over the weekend. The new floor has two meeting rooms and a kitchen. Work will start again in the new office on Monday.",
+  "audio": "original",
+  "label": "EQUIVALENT",
+  "pairs": [
+   {
+    "srt": [
+     0
+    ],
+    "audio": [
+     0
+    ],
+    "srtText": "The office will move to the third floor next month.",
+    "audioText": "The office will move to the third floor next month.",
+    "cosine": 1.0,
+    "entailSrtToAudio": 0.9975,
+    "entailAudioToSrt": 0.9975,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     1
+    ],
+    "audio": [
+     1
+    ],
+    "srtText": "Everyone must pack their desk by Friday evening.",
+    "audioText": "Everyone must pack their desk by Friday evening.",
+    "cosine": 1.0,
+    "entailSrtToAudio": 0.9943,
+    "entailAudioToSrt": 0.9943,
+    "contradiction": 0.0003,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     2
+    ],
+    "audio": [
+     2
+    ],
+    "srtText": "The movers will arrive on Saturday at eight.",
+    "audioText": "The movers will arrive on Saturday at 8.",
+    "cosine": 0.9823,
+    "entailSrtToAudio": 0.9971,
+    "entailAudioToSrt": 0.9972,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     3
+    ],
+    "audio": [
+     3
+    ],
+    "srtText": "Laptops should be taken home over the weekend.",
+    "audioText": "Laptops should be taken home over the weekend.",
+    "cosine": 1.0,
+    "entailSrtToAudio": 0.9908,
+    "entailAudioToSrt": 0.9908,
+    "contradiction": 0.0006,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     4
+    ],
+    "audio": [
+     4
+    ],
+    "srtText": "The new floor has two meeting rooms and a kitchen.",
+    "audioText": "The new floor has two meeting rooms and a kitchen.",
+    "cosine": 1.0,
+    "entailSrtToAudio": 0.996,
+    "entailAudioToSrt": 0.996,
+    "contradiction": 0.0002,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     5
+    ],
+    "audio": [
+     5
+    ],
+    "srtText": "Work will start again in the new office on Monday.",
+    "audioText": "Work will start again in the new office on Monday.",
+    "cosine": 1.0,
+    "entailSrtToAudio": 0.9966,
+    "entailAudioToSrt": 0.9966,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "office",
+  "variant": "paraphrase_subtitle",
+  "subtitle": "Next month the office is relocating to the third floor. All staff need to have their desks packed by Friday evening. On Saturday at eight the movers are coming. Over the weekend, laptops should go home with you. There are two meeting rooms and a kitchen on the new floor. On Monday we resume work in the new office.",
+  "audio": "original",
+  "label": "EQUIVALENT",
+  "pairs": [
+   {
+    "srt": [
+     0
+    ],
+    "audio": [
+     0
+    ],
+    "srtText": "Next month the office is relocating to the third floor.",
+    "audioText": "The office will move to the third floor next month.",
+    "cosine": 0.9636,
+    "entailSrtToAudio": 0.9984,
+    "entailAudioToSrt": 0.9983,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     1,
+     2
+    ],
+    "audio": [
+     1,
+     2
+    ],
+    "srtText": "All staff need to have their desks packed by Friday evening. On Saturday at eight the movers are coming.",
+    "audioText": "Everyone must pack their desk by Friday evening. The movers will arrive on Saturday at 8.",
+    "cosine": 0.9195,
+    "entailSrtToAudio": 0.9982,
+    "entailAudioToSrt": 0.995,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     3
+    ],
+    "audio": [
+     3
+    ],
+    "srtText": "Over the weekend, laptops should go home with you.",
+    "audioText": "Laptops should be taken home over the weekend.",
+    "cosine": 0.9376,
+    "entailSrtToAudio": 0.9983,
+    "entailAudioToSrt": 0.9981,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     4
+    ],
+    "audio": [
+     4
+    ],
+    "srtText": "There are two meeting rooms and a kitchen on the new floor.",
+    "audioText": "The new floor has two meeting rooms and a kitchen.",
+    "cosine": 0.9844,
+    "entailSrtToAudio": 0.9983,
+    "entailAudioToSrt": 0.9984,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     5
+    ],
+    "audio": [
+     5
+    ],
+    "srtText": "On Monday we resume work in the new office.",
+    "audioText": "Work will start again in the new office on Monday.",
+    "cosine": 0.8903,
+    "entailSrtToAudio": 0.9985,
+    "entailAudioToSrt": 0.9982,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "office",
+  "variant": "paraphrase_audio",
+  "subtitle": "The office will move to the third floor next month. Everyone must pack their desk by Friday evening. The movers will arrive on Saturday at eight. Laptops should be taken home over the weekend. The new floor has two meeting rooms and a kitchen. Work will start again in the new office on Monday.",
+  "audio": "paraphrase",
+  "label": "EQUIVALENT",
+  "pairs": [
+   {
+    "srt": [
+     0,
+     1
+    ],
+    "audio": [
+     0
+    ],
+    "srtText": "The office will move to the third floor next month. Everyone must pack their desk by Friday evening.",
+    "audioText": "Next month the office is relocating to the third floor, all staff need to have their desks packed by Friday evening.",
+    "cosine": 0.9182,
+    "entailSrtToAudio": 0.9981,
+    "entailAudioToSrt": 0.9985,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     2,
+     3
+    ],
+    "audio": [
+     1,
+     2
+    ],
+    "srtText": "The movers will arrive on Saturday at eight. Laptops should be taken home over the weekend.",
+    "audioText": "On Saturday at 8 the movers are coming. Over the weekend, laptops should go home with you.",
+    "cosine": 0.9316,
+    "entailSrtToAudio": 0.9984,
+    "entailAudioToSrt": 0.9984,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     4
+    ],
+    "audio": [
+     3
+    ],
+    "srtText": "The new floor has two meeting rooms and a kitchen.",
+    "audioText": "There are two meeting rooms and a kitchen on the new floor.",
+    "cosine": 0.9844,
+    "entailSrtToAudio": 0.9984,
+    "entailAudioToSrt": 0.9983,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     5
+    ],
+    "audio": [
+     4
+    ],
+    "srtText": "Work will start again in the new office on Monday.",
+    "audioText": "On Monday we resume a work in the new office.",
+    "cosine": 0.871,
+    "entailSrtToAudio": 0.9982,
+    "entailAudioToSrt": 0.9985,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "office",
+  "variant": "drop_third",
+  "subtitle": "The office will move to the third floor next month. Everyone must pack their desk by Friday evening. The movers will arrive on Saturday at eight. Laptops should be taken home over the weekend.",
+  "audio": "paraphrase",
+  "label": "PARTIAL",
+  "pairs": [
+   {
+    "srt": [
+     0,
+     1
+    ],
+    "audio": [
+     0
+    ],
+    "srtText": "The office will move to the third floor next month. Everyone must pack their desk by Friday evening.",
+    "audioText": "Next month the office is relocating to the third floor, all staff need to have their desks packed by Friday evening.",
+    "cosine": 0.9182,
+    "entailSrtToAudio": 0.9981,
+    "entailAudioToSrt": 0.9985,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     2,
+     3
+    ],
+    "audio": [
+     1,
+     2
+    ],
+    "srtText": "The movers will arrive on Saturday at eight. Laptops should be taken home over the weekend.",
+    "audioText": "On Saturday at 8 the movers are coming. Over the weekend, laptops should go home with you.",
+    "cosine": 0.9316,
+    "entailSrtToAudio": 0.9984,
+    "entailAudioToSrt": 0.9984,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "office",
+  "variant": "added_unrelated",
+  "subtitle": "The office will move to the third floor next month. Everyone must pack their desk by Friday evening. The movers will arrive on Saturday at eight. Laptops should be taken home over the weekend. The new floor has two meeting rooms and a kitchen. Work will start again in the new office on Monday. The river rises quickly during the monsoon. Last year the water reached the market in just three hours.",
+  "audio": "original",
+  "label": "PARTIAL",
+  "pairs": [
+   {
+    "srt": [
+     0
+    ],
+    "audio": [
+     0
+    ],
+    "srtText": "The office will move to the third floor next month.",
+    "audioText": "The office will move to the third floor next month.",
+    "cosine": 1.0,
+    "entailSrtToAudio": 0.9975,
+    "entailAudioToSrt": 0.9975,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     1
+    ],
+    "audio": [
+     1
+    ],
+    "srtText": "Everyone must pack their desk by Friday evening.",
+    "audioText": "Everyone must pack their desk by Friday evening.",
+    "cosine": 1.0,
+    "entailSrtToAudio": 0.9943,
+    "entailAudioToSrt": 0.9943,
+    "contradiction": 0.0003,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     2
+    ],
+    "audio": [
+     2
+    ],
+    "srtText": "The movers will arrive on Saturday at eight.",
+    "audioText": "The movers will arrive on Saturday at 8.",
+    "cosine": 0.9823,
+    "entailSrtToAudio": 0.9971,
+    "entailAudioToSrt": 0.9972,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     3
+    ],
+    "audio": [
+     3
+    ],
+    "srtText": "Laptops should be taken home over the weekend.",
+    "audioText": "Laptops should be taken home over the weekend.",
+    "cosine": 1.0,
+    "entailSrtToAudio": 0.9908,
+    "entailAudioToSrt": 0.9908,
+    "contradiction": 0.0006,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     4
+    ],
+    "audio": [
+     4
+    ],
+    "srtText": "The new floor has two meeting rooms and a kitchen.",
+    "audioText": "The new floor has two meeting rooms and a kitchen.",
+    "cosine": 1.0,
+    "entailSrtToAudio": 0.996,
+    "entailAudioToSrt": 0.996,
+    "contradiction": 0.0002,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     5
+    ],
+    "audio": [
+     5
+    ],
+    "srtText": "Work will start again in the new office on Monday.",
+    "audioText": "Work will start again in the new office on Monday.",
+    "cosine": 1.0,
+    "entailSrtToAudio": 0.9966,
+    "entailAudioToSrt": 0.9966,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "office",
+  "variant": "negation_flip",
+  "subtitle": "Next month the office is relocating to the third floor. All staff need to have their desks packed by Friday evening. On Saturday at eight the movers are coming. Over the weekend, laptops should go home with you. There are not two meeting rooms and a kitchen on the new floor. On Monday we resume work in the new office.",
+  "audio": "original",
+  "label": "PARTIAL",
+  "pairs": [
+   {
+    "srt": [
+     0
+    ],
+    "audio": [
+     0
+    ],
+    "srtText": "Next month the office is relocating to the third floor.",
+    "audioText": "The office will move to the third floor next month.",
+    "cosine": 0.9636,
+    "entailSrtToAudio": 0.9984,
+    "entailAudioToSrt": 0.9983,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     1,
+     2
+    ],
+    "audio": [
+     1,
+     2
+    ],
+    "srtText": "All staff need to have their desks packed by Friday evening. On Saturday at eight the movers are coming.",
+    "audioText": "Everyone must pack their desk by Friday evening. The movers will arrive on Saturday at 8.",
+    "cosine": 0.9195,
+    "entailSrtToAudio": 0.9982,
+    "entailAudioToSrt": 0.995,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     3,
+     4
+    ],
+    "audio": [
+     3,
+     4
+    ],
+    "srtText": "Over the weekend, laptops should go home with you. There are not two meeting rooms and a kitchen on the new floor.",
+    "audioText": "Laptops should be taken home over the weekend. The new floor has two meeting rooms and a kitchen.",
+    "cosine": 0.9178,
+    "entailSrtToAudio": 0.0009,
+    "entailAudioToSrt": 0.0001,
+    "contradiction": 0.9998,
+    "factFlags": [
+     "negation on one side only"
+    ],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     5
+    ],
+    "audio": [
+     5
+    ],
+    "srtText": "On Monday we resume work in the new office.",
+    "audioText": "Work will start again in the new office on Monday.",
+    "cosine": 0.8903,
+    "entailSrtToAudio": 0.9985,
+    "entailAudioToSrt": 0.9982,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "office",
+  "variant": "number_swap",
+  "subtitle": "Next month the office is relocating to the third floor. All staff need to have their desks packed by Friday evening. On Saturday at eight the movers are coming. Over the weekend, laptops should go home with you. There are five meeting rooms and a kitchen on the new floor. On Monday we resume work in the new office.",
+  "audio": "original",
+  "label": "PARTIAL",
+  "pairs": [
+   {
+    "srt": [
+     0
+    ],
+    "audio": [
+     0
+    ],
+    "srtText": "Next month the office is relocating to the third floor.",
+    "audioText": "The office will move to the third floor next month.",
+    "cosine": 0.9636,
+    "entailSrtToAudio": 0.9984,
+    "entailAudioToSrt": 0.9983,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     1,
+     2
+    ],
+    "audio": [
+     1,
+     2
+    ],
+    "srtText": "All staff need to have their desks packed by Friday evening. On Saturday at eight the movers are coming.",
+    "audioText": "Everyone must pack their desk by Friday evening. The movers will arrive on Saturday at 8.",
+    "cosine": 0.9195,
+    "entailSrtToAudio": 0.9982,
+    "entailAudioToSrt": 0.995,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     3,
+     4
+    ],
+    "audio": [
+     3,
+     4
+    ],
+    "srtText": "Over the weekend, laptops should go home with you. There are five meeting rooms and a kitchen on the new floor.",
+    "audioText": "Laptops should be taken home over the weekend. The new floor has two meeting rooms and a kitchen.",
+    "cosine": 0.9234,
+    "entailSrtToAudio": 0.0007,
+    "entailAudioToSrt": 0.0001,
+    "contradiction": 0.9997,
+    "factFlags": [
+     "number mismatch: ['5'] vs ['2']"
+    ],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     5
+    ],
+    "audio": [
+     5
+    ],
+    "srtText": "On Monday we resume work in the new office.",
+    "audioText": "Work will start again in the new office on Monday.",
+    "cosine": 0.8903,
+    "entailSrtToAudio": 0.9985,
+    "entailAudioToSrt": 0.9982,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "office",
+  "variant": "audio_missing_third",
+  "subtitle": "The office will move to the third floor next month. Everyone must pack their desk by Friday evening. The movers will arrive on Saturday at eight. Laptops should be taken home over the weekend. The new floor has two meeting rooms and a kitchen. Work will start again in the new office on Monday.",
+  "audio": "short",
+  "label": "PARTIAL",
+  "pairs": [
+   {
+    "srt": [
+     0,
+     1
+    ],
+    "audio": [
+     0
+    ],
+    "srtText": "The office will move to the third floor next month. Everyone must pack their desk by Friday evening.",
+    "audioText": "Next month the office is relocating to the third floor, all staff need to have their desks packed by Friday evening, on Saturday at 8 the movers are coming, over the weekend, laptops should go home with you.",
+    "cosine": 0.7954,
+    "entailSrtToAudio": 0.0008,
+    "entailAudioToSrt": 0.9985,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "office",
+  "variant": "one_sentence",
+  "subtitle": "Work will start again in the new office on Monday.",
+  "audio": "paraphrase",
+  "label": "NOT EQUIVALENT",
+  "pairs": [
+   {
+    "srt": [
+     0
+    ],
+    "audio": [
+     4
+    ],
+    "srtText": "Work will start again in the new office on Monday.",
+    "audioText": "On Monday we resume a work in the new office.",
+    "cosine": 0.871,
+    "entailSrtToAudio": 0.9982,
+    "entailAudioToSrt": 0.9985,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "office",
+  "variant": "different_passage",
+  "subtitle": "The river rises quickly during the monsoon. Last year the water reached the market in just three hours. Families living near the bank were moved to the school. The bridge was closed for six days. Engineers are now building a stronger wall along the river. The work is expected to finish before the next monsoon.",
+  "audio": "original",
+  "label": "NOT EQUIVALENT",
+  "pairs": [
+   {
+    "srt": [
+     2,
+     3
+    ],
+    "audio": [
+     1,
+     2
+    ],
+    "srtText": "Families living near the bank were moved to the school. The bridge was closed for six days.",
+    "audioText": "Everyone must pack their desk by Friday evening. The movers will arrive on Saturday at 8.",
+    "cosine": 0.3222,
+    "entailSrtToAudio": 0.0001,
+    "entailAudioToSrt": 0.0002,
+    "contradiction": 0.6831,
+    "factFlags": [
+     "number mismatch: ['6'] vs ['8']"
+    ],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     5
+    ],
+    "audio": [
+     5
+    ],
+    "srtText": "The work is expected to finish before the next monsoon.",
+    "audioText": "Work will start again in the new office on Monday.",
+    "cosine": 0.3878,
+    "entailSrtToAudio": 0.0,
+    "entailAudioToSrt": 0.0002,
+    "contradiction": 0.9095,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "river",
+  "variant": "original",
+  "subtitle": "The river rises quickly during the monsoon. Last year the water reached the market in just three hours. Families living near the bank were moved to the school. The bridge was closed for six days. Engineers are now building a stronger wall along the river. The work is expected to finish before the next monsoon.",
+  "audio": "original",
+  "label": "EQUIVALENT",
+  "pairs": [
+   {
+    "srt": [
+     0
+    ],
+    "audio": [
+     0
+    ],
+    "srtText": "The river rises quickly during the monsoon.",
+    "audioText": "The river rises quickly during the monsoon.",
+    "cosine": 1.0,
+    "entailSrtToAudio": 0.9973,
+    "entailAudioToSrt": 0.9973,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     1
+    ],
+    "audio": [
+     1
+    ],
+    "srtText": "Last year the water reached the market in just three hours.",
+    "audioText": "Last year the water reached the market in just three hours.",
+    "cosine": 1.0,
+    "entailSrtToAudio": 0.996,
+    "entailAudioToSrt": 0.996,
+    "contradiction": 0.0002,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     2
+    ],
+    "audio": [
+     2
+    ],
+    "srtText": "Families living near the bank were moved to the school.",
+    "audioText": "Families living near the bank were moved to the school.",
+    "cosine": 1.0,
+    "entailSrtToAudio": 0.9957,
+    "entailAudioToSrt": 0.9957,
+    "contradiction": 0.0002,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     3
+    ],
+    "audio": [
+     3
+    ],
+    "srtText": "The bridge was closed for six days.",
+    "audioText": "The bridge was closed for six days.",
+    "cosine": 1.0,
+    "entailSrtToAudio": 0.9971,
+    "entailAudioToSrt": 0.9971,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     4
+    ],
+    "audio": [
+     4
+    ],
+    "srtText": "Engineers are now building a stronger wall along the river.",
+    "audioText": "Engineers are now building a stronger wall along the river.",
+    "cosine": 1.0,
+    "entailSrtToAudio": 0.9912,
+    "entailAudioToSrt": 0.9912,
+    "contradiction": 0.0006,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     5
+    ],
+    "audio": [
+     5
+    ],
+    "srtText": "The work is expected to finish before the next monsoon.",
+    "audioText": "The work is expected to finish before the next monsoon.",
+    "cosine": 1.0,
+    "entailSrtToAudio": 0.9944,
+    "entailAudioToSrt": 0.9944,
+    "contradiction": 0.0003,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "river",
+  "variant": "paraphrase_subtitle",
+  "subtitle": "In the monsoon the river climbs fast. Last year it took only three hours for the water to get to the market. People whose homes were close to the bank were taken to the school. For six days nobody could use the bridge. A stronger wall beside the river is now being built by engineers. It should be completed ahead of the next monsoon.",
+  "audio": "original",
+  "label": "EQUIVALENT",
+  "pairs": [
+   {
+    "srt": [
+     0
+    ],
+    "audio": [
+     0
+    ],
+    "srtText": "In the monsoon the river climbs fast.",
+    "audioText": "The river rises quickly during the monsoon.",
+    "cosine": 0.9424,
+    "entailSrtToAudio": 0.9982,
+    "entailAudioToSrt": 0.9983,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     1
+    ],
+    "audio": [
+     1
+    ],
+    "srtText": "Last year it took only three hours for the water to get to the market.",
+    "audioText": "Last year the water reached the market in just three hours.",
+    "cosine": 0.9282,
+    "entailSrtToAudio": 0.998,
+    "entailAudioToSrt": 0.998,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     2
+    ],
+    "audio": [
+     2
+    ],
+    "srtText": "People whose homes were close to the bank were taken to the school.",
+    "audioText": "Families living near the bank were moved to the school.",
+    "cosine": 0.8823,
+    "entailSrtToAudio": 0.9983,
+    "entailAudioToSrt": 0.9984,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     3
+    ],
+    "audio": [
+     3
+    ],
+    "srtText": "For six days nobody could use the bridge.",
+    "audioText": "The bridge was closed for six days.",
+    "cosine": 0.8221,
+    "entailSrtToAudio": 0.9968,
+    "entailAudioToSrt": 0.9891,
+    "contradiction": 0.0001,
+    "factFlags": [
+     "negation on one side only"
+    ],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     4,
+     5
+    ],
+    "audio": [
+     4,
+     5
+    ],
+    "srtText": "A stronger wall beside the river is now being built by engineers. It should be completed ahead of the next monsoon.",
+    "audioText": "Engineers are now building a stronger wall along the river. The work is expected to finish before the next monsoon.",
+    "cosine": 0.9163,
+    "entailSrtToAudio": 0.9977,
+    "entailAudioToSrt": 0.9981,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "river",
+  "variant": "paraphrase_audio",
+  "subtitle": "The river rises quickly during the monsoon. Last year the water reached the market in just three hours. Families living near the bank were moved to the school. The bridge was closed for six days. Engineers are now building a stronger wall along the river. The work is expected to finish before the next monsoon.",
+  "audio": "paraphrase",
+  "label": "EQUIVALENT",
+  "pairs": [
+   {
+    "srt": [
+     0,
+     1
+    ],
+    "audio": [
+     0,
+     1
+    ],
+    "srtText": "The river rises quickly during the monsoon. Last year the water reached the market in just three hours.",
+    "audioText": "In the monsoon the river climbs fast. Last year it took only 3 hours for the water to get to the market.",
+    "cosine": 0.9426,
+    "entailSrtToAudio": 0.9982,
+    "entailAudioToSrt": 0.9982,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     2
+    ],
+    "audio": [
+     2
+    ],
+    "srtText": "Families living near the bank were moved to the school.",
+    "audioText": "People whose homes were close to the bank were taken to the school.",
+    "cosine": 0.8823,
+    "entailSrtToAudio": 0.9984,
+    "entailAudioToSrt": 0.9983,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     3
+    ],
+    "audio": [
+     3
+    ],
+    "srtText": "The bridge was closed for six days.",
+    "audioText": "For 6 days nobody could use the bridge.",
+    "cosine": 0.8154,
+    "entailSrtToAudio": 0.9893,
+    "entailAudioToSrt": 0.9969,
+    "contradiction": 0.0001,
+    "factFlags": [
+     "negation on one side only"
+    ],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     4,
+     5
+    ],
+    "audio": [
+     4,
+     5
+    ],
+    "srtText": "Engineers are now building a stronger wall along the river. The work is expected to finish before the next monsoon.",
+    "audioText": "A stronger wall beside the river is now being built by engineers. It should be completed ahead of the next monsoon.",
+    "cosine": 0.9163,
+    "entailSrtToAudio": 0.9981,
+    "entailAudioToSrt": 0.9977,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "river",
+  "variant": "drop_third",
+  "subtitle": "The river rises quickly during the monsoon. Last year the water reached the market in just three hours. Families living near the bank were moved to the school. The work is expected to finish before the next monsoon.",
+  "audio": "paraphrase",
+  "label": "PARTIAL",
+  "pairs": [
+   {
+    "srt": [
+     0,
+     1
+    ],
+    "audio": [
+     0,
+     1
+    ],
+    "srtText": "The river rises quickly during the monsoon. Last year the water reached the market in just three hours.",
+    "audioText": "In the monsoon the river climbs fast. Last year it took only 3 hours for the water to get to the market.",
+    "cosine": 0.9426,
+    "entailSrtToAudio": 0.9982,
+    "entailAudioToSrt": 0.9982,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     2
+    ],
+    "audio": [
+     2
+    ],
+    "srtText": "Families living near the bank were moved to the school.",
+    "audioText": "People whose homes were close to the bank were taken to the school.",
+    "cosine": 0.8823,
+    "entailSrtToAudio": 0.9984,
+    "entailAudioToSrt": 0.9983,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     3
+    ],
+    "audio": [
+     5
+    ],
+    "srtText": "The work is expected to finish before the next monsoon.",
+    "audioText": "It should be completed ahead of the next monsoon.",
+    "cosine": 0.7891,
+    "entailSrtToAudio": 0.9982,
+    "entailAudioToSrt": 0.9978,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "river",
+  "variant": "added_unrelated",
+  "subtitle": "The river rises quickly during the monsoon. Last year the water reached the market in just three hours. Families living near the bank were moved to the school. The bridge was closed for six days. Engineers are now building a stronger wall along the river. The work is expected to finish before the next monsoon. The museum shows tools that farmers used a hundred years ago. Entry is free for students with an identity card.",
+  "audio": "original",
+  "label": "PARTIAL",
+  "pairs": [
+   {
+    "srt": [
+     0
+    ],
+    "audio": [
+     0
+    ],
+    "srtText": "The river rises quickly during the monsoon.",
+    "audioText": "The river rises quickly during the monsoon.",
+    "cosine": 1.0,
+    "entailSrtToAudio": 0.9973,
+    "entailAudioToSrt": 0.9973,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     1
+    ],
+    "audio": [
+     1
+    ],
+    "srtText": "Last year the water reached the market in just three hours.",
+    "audioText": "Last year the water reached the market in just three hours.",
+    "cosine": 1.0,
+    "entailSrtToAudio": 0.996,
+    "entailAudioToSrt": 0.996,
+    "contradiction": 0.0002,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     2
+    ],
+    "audio": [
+     2
+    ],
+    "srtText": "Families living near the bank were moved to the school.",
+    "audioText": "Families living near the bank were moved to the school.",
+    "cosine": 1.0,
+    "entailSrtToAudio": 0.9957,
+    "entailAudioToSrt": 0.9957,
+    "contradiction": 0.0002,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     3
+    ],
+    "audio": [
+     3
+    ],
+    "srtText": "The bridge was closed for six days.",
+    "audioText": "The bridge was closed for six days.",
+    "cosine": 1.0,
+    "entailSrtToAudio": 0.9971,
+    "entailAudioToSrt": 0.9971,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     4
+    ],
+    "audio": [
+     4
+    ],
+    "srtText": "Engineers are now building a stronger wall along the river.",
+    "audioText": "Engineers are now building a stronger wall along the river.",
+    "cosine": 1.0,
+    "entailSrtToAudio": 0.9912,
+    "entailAudioToSrt": 0.9912,
+    "contradiction": 0.0006,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     5
+    ],
+    "audio": [
+     5
+    ],
+    "srtText": "The work is expected to finish before the next monsoon.",
+    "audioText": "The work is expected to finish before the next monsoon.",
+    "cosine": 1.0,
+    "entailSrtToAudio": 0.9944,
+    "entailAudioToSrt": 0.9944,
+    "contradiction": 0.0003,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "river",
+  "variant": "negation_flip",
+  "subtitle": "In the monsoon the river climbs fast. Last year it took only three hours for the water to get to the market. People whose homes were close to the bank were taken to the school. For six days nobody could use the bridge. A stronger wall beside the river is not now being built by engineers. It should be completed ahead of the next monsoon.",
+  "audio": "original",
+  "label": "PARTIAL",
+  "pairs": [
+   {
+    "srt": [
+     0
+    ],
+    "audio": [
+     0
+    ],
+    "srtText": "In the monsoon the river climbs fast.",
+    "audioText": "The river rises quickly during the monsoon.",
+    "cosine": 0.9424,
+    "entailSrtToAudio": 0.9982,
+    "entailAudioToSrt": 0.9983,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     1
+    ],
+    "audio": [
+     1
+    ],
+    "srtText": "Last year it took only three hours for the water to get to the market.",
+    "audioText": "Last year the water reached the market in just three hours.",
+    "cosine": 0.9282,
+    "entailSrtToAudio": 0.998,
+    "entailAudioToSrt": 0.998,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     2
+    ],
+    "audio": [
+     2
+    ],
+    "srtText": "People whose homes were close to the bank were taken to the school.",
+    "audioText": "Families living near the bank were moved to the school.",
+    "cosine": 0.8823,
+    "entailSrtToAudio": 0.9983,
+    "entailAudioToSrt": 0.9984,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     3
+    ],
+    "audio": [
+     3
+    ],
+    "srtText": "For six days nobody could use the bridge.",
+    "audioText": "The bridge was closed for six days.",
+    "cosine": 0.8221,
+    "entailSrtToAudio": 0.9968,
+    "entailAudioToSrt": 0.9891,
+    "contradiction": 0.0001,
+    "factFlags": [
+     "negation on one side only"
+    ],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     4,
+     5
+    ],
+    "audio": [
+     4,
+     5
+    ],
+    "srtText": "A stronger wall beside the river is not now being built by engineers. It should be completed ahead of the next monsoon.",
+    "audioText": "Engineers are now building a stronger wall along the river. The work is expected to finish before the next monsoon.",
+    "cosine": 0.8142,
+    "entailSrtToAudio": 0.0285,
+    "entailAudioToSrt": 0.0002,
+    "contradiction": 0.9997,
+    "factFlags": [
+     "negation on one side only"
+    ],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "river",
+  "variant": "number_swap",
+  "subtitle": "In the monsoon the river climbs fast. Last year it took only three hours for the water to get to the market. People whose homes were close to the bank were taken to the school. For ten days nobody could use the bridge. A stronger wall beside the river is now being built by engineers. It should be completed ahead of the next monsoon.",
+  "audio": "original",
+  "label": "PARTIAL",
+  "pairs": [
+   {
+    "srt": [
+     0
+    ],
+    "audio": [
+     0
+    ],
+    "srtText": "In the monsoon the river climbs fast.",
+    "audioText": "The river rises quickly during the monsoon.",
+    "cosine": 0.9424,
+    "entailSrtToAudio": 0.9982,
+    "entailAudioToSrt": 0.9983,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     1
+    ],
+    "audio": [
+     1
+    ],
+    "srtText": "Last year it took only three hours for the water to get to the market.",
+    "audioText": "Last year the water reached the market in just three hours.",
+    "cosine": 0.9282,
+    "entailSrtToAudio": 0.998,
+    "entailAudioToSrt": 0.998,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     2
+    ],
+    "audio": [
+     2
+    ],
+    "srtText": "People whose homes were close to the bank were taken to the school.",
+    "audioText": "Families living near the bank were moved to the school.",
+    "cosine": 0.8823,
+    "entailSrtToAudio": 0.9983,
+    "entailAudioToSrt": 0.9984,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     3
+    ],
+    "audio": [
+     3
+    ],
+    "srtText": "For ten days nobody could use the bridge.",
+    "audioText": "The bridge was closed for six days.",
+    "cosine": 0.6949,
+    "entailSrtToAudio": 0.0024,
+    "entailAudioToSrt": 0.0972,
+    "contradiction": 0.9864,
+    "factFlags": [
+     "number mismatch: ['10'] vs ['6']",
+     "negation on one side only"
+    ],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     4,
+     5
+    ],
+    "audio": [
+     4,
+     5
+    ],
+    "srtText": "A stronger wall beside the river is now being built by engineers. It should be completed ahead of the next monsoon.",
+    "audioText": "Engineers are now building a stronger wall along the river. The work is expected to finish before the next monsoon.",
+    "cosine": 0.9163,
+    "entailSrtToAudio": 0.9977,
+    "entailAudioToSrt": 0.9981,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "river",
+  "variant": "audio_missing_third",
+  "subtitle": "The river rises quickly during the monsoon. Last year the water reached the market in just three hours. Families living near the bank were moved to the school. The bridge was closed for six days. Engineers are now building a stronger wall along the river. The work is expected to finish before the next monsoon.",
+  "audio": "short",
+  "label": "PARTIAL",
+  "pairs": [
+   {
+    "srt": [
+     0,
+     1
+    ],
+    "audio": [
+     0,
+     1
+    ],
+    "srtText": "The river rises quickly during the monsoon. Last year the water reached the market in just three hours.",
+    "audioText": "In the monsoon the river climbs fast. Last year it took only 3 hours for the water to get to the market.",
+    "cosine": 0.9426,
+    "entailSrtToAudio": 0.9982,
+    "entailAudioToSrt": 0.9982,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     2
+    ],
+    "audio": [
+     2
+    ],
+    "srtText": "Families living near the bank were moved to the school.",
+    "audioText": "People whose homes were close to the bank were taken to the school.",
+    "cosine": 0.8823,
+    "entailSrtToAudio": 0.9984,
+    "entailAudioToSrt": 0.9983,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     3,
+     4
+    ],
+    "audio": [
+     3
+    ],
+    "srtText": "The bridge was closed for six days. Engineers are now building a stronger wall along the river.",
+    "audioText": "For 6 days nobody could use the bridge.",
+    "cosine": 0.6956,
+    "entailSrtToAudio": 0.997,
+    "entailAudioToSrt": 0.001,
+    "contradiction": 0.0052,
+    "factFlags": [
+     "negation on one side only"
+    ],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "river",
+  "variant": "one_sentence",
+  "subtitle": "The river rises quickly during the monsoon.",
+  "audio": "paraphrase",
+  "label": "NOT EQUIVALENT",
+  "pairs": [
+   {
+    "srt": [
+     0
+    ],
+    "audio": [
+     0
+    ],
+    "srtText": "The river rises quickly during the monsoon.",
+    "audioText": "In the monsoon the river climbs fast.",
+    "cosine": 0.9424,
+    "entailSrtToAudio": 0.9983,
+    "entailAudioToSrt": 0.9982,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "river",
+  "variant": "different_passage",
+  "subtitle": "The museum shows tools that farmers used a hundred years ago. Entry is free for students with an identity card. Photographs are allowed but flash is not. The guided tour lasts about forty five minutes. The museum shop sells postcards and small wooden toys. It is closed on public holidays.",
+  "audio": "original",
+  "label": "NOT EQUIVALENT",
+  "pairs": [
+   {
+    "srt": [
+     5
+    ],
+    "audio": [
+     3
+    ],
+    "srtText": "It is closed on public holidays.",
+    "audioText": "The bridge was closed for six days.",
+    "cosine": 0.4659,
+    "entailSrtToAudio": 0.0001,
+    "entailAudioToSrt": 0.0003,
+    "contradiction": 0.0619,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "museum",
+  "variant": "original",
+  "subtitle": "The museum shows tools that farmers used a hundred years ago. Entry is free for students with an identity card. Photographs are allowed but flash is not. The guided tour lasts about forty five minutes. The museum shop sells postcards and small wooden toys. It is closed on public holidays.",
+  "audio": "original",
+  "label": "EQUIVALENT",
+  "pairs": [
+   {
+    "srt": [
+     0
+    ],
+    "audio": [
+     0
+    ],
+    "srtText": "The museum shows tools that farmers used a hundred years ago.",
+    "audioText": "The museum shows tools that farmers used a hundred years ago.",
+    "cosine": 1.0,
+    "entailSrtToAudio": 0.9929,
+    "entailAudioToSrt": 0.9929,
+    "contradiction": 0.0005,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     1
+    ],
+    "audio": [
+     1
+    ],
+    "srtText": "Entry is free for students with an identity card.",
+    "audioText": "Entry is free for students with an identity card.",
+    "cosine": 1.0,
+    "entailSrtToAudio": 0.9955,
+    "entailAudioToSrt": 0.9955,
+    "contradiction": 0.0002,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     2,
+     3
+    ],
+    "audio": [
+     2,
+     3
+    ],
+    "srtText": "Photographs are allowed but flash is not. The guided tour lasts about forty five minutes.",
+    "audioText": "Photographs are allowed but flash is not. The guided tour lasts about 45 minutes.",
+    "cosine": 0.9947,
+    "entailSrtToAudio": 0.997,
+    "entailAudioToSrt": 0.9975,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     4
+    ],
+    "audio": [
+     4
+    ],
+    "srtText": "The museum shop sells postcards and small wooden toys.",
+    "audioText": "The museum shop sells postcards and small wooden toys.",
+    "cosine": 1.0,
+    "entailSrtToAudio": 0.9963,
+    "entailAudioToSrt": 0.9963,
+    "contradiction": 0.0002,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     5
+    ],
+    "audio": [
+     5
+    ],
+    "srtText": "It is closed on public holidays.",
+    "audioText": "It is closed on public holidays.",
+    "cosine": 1.0,
+    "entailSrtToAudio": 0.9978,
+    "entailAudioToSrt": 0.9978,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "museum",
+  "variant": "paraphrase_subtitle",
+  "subtitle": "Farming tools from a hundred years ago are on display at the museum. Students who carry an identity card get in for free. You may take photographs, but you may not use flash. The guided tour runs for around forty five minutes. Postcards and little wooden toys are sold in the museum shop. On public holidays the museum does not open.",
+  "audio": "original",
+  "label": "EQUIVALENT",
+  "pairs": [
+   {
+    "srt": [
+     0,
+     1
+    ],
+    "audio": [
+     0,
+     1
+    ],
+    "srtText": "Farming tools from a hundred years ago are on display at the museum. Students who carry an identity card get in for free.",
+    "audioText": "The museum shows tools that farmers used a hundred years ago. Entry is free for students with an identity card.",
+    "cosine": 0.9217,
+    "entailSrtToAudio": 0.9973,
+    "entailAudioToSrt": 0.9981,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     2,
+     3
+    ],
+    "audio": [
+     2,
+     3
+    ],
+    "srtText": "You may take photographs, but you may not use flash. The guided tour runs for around forty five minutes.",
+    "audioText": "Photographs are allowed but flash is not. The guided tour lasts about 45 minutes.",
+    "cosine": 0.9334,
+    "entailSrtToAudio": 0.9981,
+    "entailAudioToSrt": 0.9979,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     4,
+     5
+    ],
+    "audio": [
+     4,
+     5
+    ],
+    "srtText": "Postcards and little wooden toys are sold in the museum shop. On public holidays the museum does not open.",
+    "audioText": "The museum shop sells postcards and small wooden toys. It is closed on public holidays.",
+    "cosine": 0.9078,
+    "entailSrtToAudio": 0.998,
+    "entailAudioToSrt": 0.9983,
+    "contradiction": 0.0001,
+    "factFlags": [
+     "negation on one side only"
+    ],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "museum",
+  "variant": "paraphrase_audio",
+  "subtitle": "The museum shows tools that farmers used a hundred years ago. Entry is free for students with an identity card. Photographs are allowed but flash is not. The guided tour lasts about forty five minutes. The museum shop sells postcards and small wooden toys. It is closed on public holidays.",
+  "audio": "paraphrase",
+  "label": "EQUIVALENT",
+  "pairs": [
+   {
+    "srt": [
+     0,
+     1
+    ],
+    "audio": [
+     0,
+     1
+    ],
+    "srtText": "The museum shows tools that farmers used a hundred years ago. Entry is free for students with an identity card.",
+    "audioText": "Farming tools from a hundred years ago are on display at the museum. Students who carry an identity card get in for free.",
+    "cosine": 0.9217,
+    "entailSrtToAudio": 0.9981,
+    "entailAudioToSrt": 0.9973,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     2,
+     3
+    ],
+    "audio": [
+     2,
+     3
+    ],
+    "srtText": "Photographs are allowed but flash is not. The guided tour lasts about forty five minutes.",
+    "audioText": "You may take photographs, but you may not use flash. The guided tour runs for around 45 minutes.",
+    "cosine": 0.9197,
+    "entailSrtToAudio": 0.9979,
+    "entailAudioToSrt": 0.9982,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     4,
+     5
+    ],
+    "audio": [
+     4,
+     5
+    ],
+    "srtText": "The museum shop sells postcards and small wooden toys. It is closed on public holidays.",
+    "audioText": "Postcards and little wooden toys are sold in the museum shop. On public holidays the museum does not open.",
+    "cosine": 0.9078,
+    "entailSrtToAudio": 0.9983,
+    "entailAudioToSrt": 0.998,
+    "contradiction": 0.0001,
+    "factFlags": [
+     "negation on one side only"
+    ],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "museum",
+  "variant": "drop_third",
+  "subtitle": "Photographs are allowed but flash is not. The guided tour lasts about forty five minutes. The museum shop sells postcards and small wooden toys. It is closed on public holidays.",
+  "audio": "paraphrase",
+  "label": "PARTIAL",
+  "pairs": [
+   {
+    "srt": [
+     0,
+     1
+    ],
+    "audio": [
+     2,
+     3
+    ],
+    "srtText": "Photographs are allowed but flash is not. The guided tour lasts about forty five minutes.",
+    "audioText": "You may take photographs, but you may not use flash. The guided tour runs for around 45 minutes.",
+    "cosine": 0.9197,
+    "entailSrtToAudio": 0.9979,
+    "entailAudioToSrt": 0.9982,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     2,
+     3
+    ],
+    "audio": [
+     4,
+     5
+    ],
+    "srtText": "The museum shop sells postcards and small wooden toys. It is closed on public holidays.",
+    "audioText": "Postcards and little wooden toys are sold in the museum shop. On public holidays the museum does not open.",
+    "cosine": 0.9078,
+    "entailSrtToAudio": 0.9983,
+    "entailAudioToSrt": 0.998,
+    "contradiction": 0.0001,
+    "factFlags": [
+     "negation on one side only"
+    ],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "museum",
+  "variant": "added_unrelated",
+  "subtitle": "The museum shows tools that farmers used a hundred years ago. Entry is free for students with an identity card. Photographs are allowed but flash is not. The guided tour lasts about forty five minutes. The museum shop sells postcards and small wooden toys. It is closed on public holidays. The bakery on Station Road opens at six every morning. Maria has run it for twelve years.",
+  "audio": "original",
+  "label": "PARTIAL",
+  "pairs": [
+   {
+    "srt": [
+     0
+    ],
+    "audio": [
+     0
+    ],
+    "srtText": "The museum shows tools that farmers used a hundred years ago.",
+    "audioText": "The museum shows tools that farmers used a hundred years ago.",
+    "cosine": 1.0,
+    "entailSrtToAudio": 0.9929,
+    "entailAudioToSrt": 0.9929,
+    "contradiction": 0.0005,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     1
+    ],
+    "audio": [
+     1
+    ],
+    "srtText": "Entry is free for students with an identity card.",
+    "audioText": "Entry is free for students with an identity card.",
+    "cosine": 1.0,
+    "entailSrtToAudio": 0.9955,
+    "entailAudioToSrt": 0.9955,
+    "contradiction": 0.0002,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     2,
+     3
+    ],
+    "audio": [
+     2,
+     3
+    ],
+    "srtText": "Photographs are allowed but flash is not. The guided tour lasts about forty five minutes.",
+    "audioText": "Photographs are allowed but flash is not. The guided tour lasts about 45 minutes.",
+    "cosine": 0.9947,
+    "entailSrtToAudio": 0.997,
+    "entailAudioToSrt": 0.9975,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     4
+    ],
+    "audio": [
+     4
+    ],
+    "srtText": "The museum shop sells postcards and small wooden toys.",
+    "audioText": "The museum shop sells postcards and small wooden toys.",
+    "cosine": 1.0,
+    "entailSrtToAudio": 0.9963,
+    "entailAudioToSrt": 0.9963,
+    "contradiction": 0.0002,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     5
+    ],
+    "audio": [
+     5
+    ],
+    "srtText": "It is closed on public holidays.",
+    "audioText": "It is closed on public holidays.",
+    "cosine": 1.0,
+    "entailSrtToAudio": 0.9978,
+    "entailAudioToSrt": 0.9978,
+    "contradiction": 0.0001,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "museum",
+  "variant": "negation_flip",
+  "subtitle": "Farming tools from a hundred years ago are on display at the museum. Students who carry an identity card get in for free. You may take photographs, but you may not use flash. The guided tour runs for around forty five minutes. Postcards and little wooden toys are not sold in the museum shop. On public holidays the museum does not open.",
+  "audio": "original",
+  "label": "PARTIAL",
+  "pairs": [
+   {
+    "srt": [
+     0,
+     1
+    ],
+    "audio": [
+     0,
+     1
+    ],
+    "srtText": "Farming tools from a hundred years ago are on display at the museum. Students who carry an identity card get in for free.",
+    "audioText": "The museum shows tools that farmers used a hundred years ago. Entry is free for students with an identity card.",
+    "cosine": 0.9217,
+    "entailSrtToAudio": 0.9973,
+    "entailAudioToSrt": 0.9981,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     2,
+     3
+    ],
+    "audio": [
+     2,
+     3
+    ],
+    "srtText": "You may take photographs, but you may not use flash. The guided tour runs for around forty five minutes.",
+    "audioText": "Photographs are allowed but flash is not. The guided tour lasts about 45 minutes.",
+    "cosine": 0.9334,
+    "entailSrtToAudio": 0.9981,
+    "entailAudioToSrt": 0.9979,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     4,
+     5
+    ],
+    "audio": [
+     4,
+     5
+    ],
+    "srtText": "Postcards and little wooden toys are not sold in the museum shop. On public holidays the museum does not open.",
+    "audioText": "The museum shop sells postcards and small wooden toys. It is closed on public holidays.",
+    "cosine": 0.748,
+    "entailSrtToAudio": 0.0031,
+    "entailAudioToSrt": 0.0006,
+    "contradiction": 0.999,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "museum",
+  "variant": "number_swap",
+  "subtitle": "Farming tools from a hundred years ago are on display at the museum. Students who carry an identity card get in for free. You may take photographs, but you may not use flash. The guided tour runs for around forty eight minutes. Postcards and little wooden toys are sold in the museum shop. On public holidays the museum does not open.",
+  "audio": "original",
+  "label": "PARTIAL",
+  "pairs": [
+   {
+    "srt": [
+     0,
+     1
+    ],
+    "audio": [
+     0,
+     1
+    ],
+    "srtText": "Farming tools from a hundred years ago are on display at the museum. Students who carry an identity card get in for free.",
+    "audioText": "The museum shows tools that farmers used a hundred years ago. Entry is free for students with an identity card.",
+    "cosine": 0.9217,
+    "entailSrtToAudio": 0.9973,
+    "entailAudioToSrt": 0.9981,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     2,
+     3
+    ],
+    "audio": [
+     2,
+     3
+    ],
+    "srtText": "You may take photographs, but you may not use flash. The guided tour runs for around forty eight minutes.",
+    "audioText": "Photographs are allowed but flash is not. The guided tour lasts about 45 minutes.",
+    "cosine": 0.9348,
+    "entailSrtToAudio": 0.9981,
+    "entailAudioToSrt": 0.9977,
+    "contradiction": 0.0,
+    "factFlags": [
+     "number mismatch: ['48'] vs ['45']"
+    ],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     4,
+     5
+    ],
+    "audio": [
+     4,
+     5
+    ],
+    "srtText": "Postcards and little wooden toys are sold in the museum shop. On public holidays the museum does not open.",
+    "audioText": "The museum shop sells postcards and small wooden toys. It is closed on public holidays.",
+    "cosine": 0.9078,
+    "entailSrtToAudio": 0.998,
+    "entailAudioToSrt": 0.9983,
+    "contradiction": 0.0001,
+    "factFlags": [
+     "negation on one side only"
+    ],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "museum",
+  "variant": "audio_missing_third",
+  "subtitle": "The museum shows tools that farmers used a hundred years ago. Entry is free for students with an identity card. Photographs are allowed but flash is not. The guided tour lasts about forty five minutes. The museum shop sells postcards and small wooden toys. It is closed on public holidays.",
+  "audio": "short",
+  "label": "PARTIAL",
+  "pairs": [
+   {
+    "srt": [
+     0,
+     1
+    ],
+    "audio": [
+     0,
+     1
+    ],
+    "srtText": "The museum shows tools that farmers used a hundred years ago. Entry is free for students with an identity card.",
+    "audioText": "Farming tools from a hundred years ago are on display at the museum. Students who carry an identity card get in for free.",
+    "cosine": 0.9217,
+    "entailSrtToAudio": 0.9981,
+    "entailAudioToSrt": 0.9973,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   },
+   {
+    "srt": [
+     2,
+     3
+    ],
+    "audio": [
+     2,
+     3
+    ],
+    "srtText": "Photographs are allowed but flash is not. The guided tour lasts about forty five minutes.",
+    "audioText": "You may take photographs, but you may not use flash. The guided tour runs for around 45 minutes.",
+    "cosine": 0.9197,
+    "entailSrtToAudio": 0.9979,
+    "entailAudioToSrt": 0.9982,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "museum",
+  "variant": "one_sentence",
+  "subtitle": "The guided tour lasts about forty five minutes.",
+  "audio": "paraphrase",
+  "label": "NOT EQUIVALENT",
+  "pairs": [
+   {
+    "srt": [
+     0
+    ],
+    "audio": [
+     3
+    ],
+    "srtText": "The guided tour lasts about forty five minutes.",
+    "audioText": "The guided tour runs for around 45 minutes.",
+    "cosine": 0.9044,
+    "entailSrtToAudio": 0.9981,
+    "entailAudioToSrt": 0.9982,
+    "contradiction": 0.0,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ },
+ {
+  "passage": "museum",
+  "variant": "different_passage",
+  "subtitle": "The bakery on Station Road opens at six every morning. Maria has run it for twelve years. She bakes the bread herself before sunrise. School children are her first customers of the day. On Sundays the shop is closed and Maria visits her sister. Her sister lives in a small flat in the city.",
+  "audio": "original",
+  "label": "NOT EQUIVALENT",
+  "pairs": [
+   {
+    "srt": [
+     4
+    ],
+    "audio": [
+     4,
+     5
+    ],
+    "srtText": "On Sundays the shop is closed and Maria visits her sister.",
+    "audioText": "The museum shop sells postcards and small wooden toys. It is closed on public holidays.",
+    "cosine": 0.4244,
+    "entailSrtToAudio": 0.0011,
+    "entailAudioToSrt": 0.0021,
+    "contradiction": 0.0032,
+    "factFlags": [],
+    "asrUncertain": false
+   }
+  ]
+ }
+]

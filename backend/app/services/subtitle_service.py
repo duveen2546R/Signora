@@ -2,7 +2,8 @@ from __future__ import annotations
 
 import html
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
+from typing import Literal
 
 
 MAX_SUBTITLE_BYTES = 5 * 1024 * 1024
@@ -23,6 +24,8 @@ class CaptionCue:
     end_ms: int
     text: str
     speaker: str = ""
+    reference_text: str = ""
+    diagnostics: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -33,6 +36,7 @@ class TranslationUnit:
     text: str
     normalized_text: str
     cue_ids: list[str]
+    source_cues: list[dict] = field(default_factory=list)
 
 
 def _time_ms(value: str) -> int:
@@ -67,7 +71,11 @@ def _is_non_speech(text: str) -> bool:
     )
 
 
-def parse_subtitles(filename: str, payload: bytes) -> list[CaptionCue]:
+def parse_subtitles(filename: str, payload: bytes, *,
+                    text_mode: Literal["original", "paired"] = "original",
+                    rolling: bool = False) -> list[CaptionCue]:
+    if text_mode not in {"original", "paired"}:
+        raise SubtitleError("Choose original or paired subtitle text mode.")
     if len(payload) > MAX_SUBTITLE_BYTES:
         raise SubtitleError("Subtitle file is larger than 5 MB.")
     suffix = filename.lower().rsplit(".", 1)[-1] if "." in filename else ""
@@ -78,6 +86,10 @@ def parse_subtitles(filename: str, payload: bytes) -> list[CaptionCue]:
     except UnicodeDecodeError as exc:
         raise SubtitleError("Subtitle file must use UTF-8 encoding.") from exc
     source = source.replace("\r\n", "\n").replace("\r", "\n")
+    # Recover numbered SRT cues even when their separating blank line is missing.
+    missing_separator = re.compile(r"(?m)(?<!\n)\n(?=(\d+)\s*\n[^\n]*-->)")
+    recovered_ids = {match[1] for match in missing_separator.finditer(source)}
+    source = missing_separator.sub("\n\n", source)
     blocks = re.split(r"\n\s*\n", source.strip())
     cues: list[CaptionCue] = []
     for block_index, block in enumerate(blocks, start=1):
@@ -91,21 +103,36 @@ def parse_subtitles(filename: str, payload: bytes) -> list[CaptionCue]:
             continue
         timing = lines[timing_index].split("-->", 1)
         start_token = timing[0].strip()
-        end_token = timing[1].strip().split()[0]
+        end_tokens = timing[1].strip().split()
+        if not end_tokens:
+            raise SubtitleError(f"Subtitle block {block_index} has no end timestamp.")
+        end_token = end_tokens[0]
         start_ms, end_ms = _time_ms(start_token), _time_ms(end_token)
         if end_ms <= start_ms:
-            raise SubtitleError(f"Subtitle block {block_index} ends before it starts.")
+            raise SubtitleError(f"Subtitle block {block_index} ends at or before it starts; repair its timestamps.")
         cue_id = lines[0].strip() if timing_index else str(block_index)
-        text, speaker = _clean_text(lines[timing_index + 1 :])
+        content = [line for line in lines[timing_index + 1:] if line.strip()]
+        diagnostics: tuple[str, ...] = (("Recovered a missing blank cue separator.",)
+                                       if cue_id in recovered_ids else ())
+        reference = ""
+        if text_mode == "paired":
+            if len(content) > 2:
+                raise SubtitleError(f"Cue {cue_id} has more than two text lines; use original mode for wrapped captions.")
+            reference = _clean_text(content[1:])[0]
+            content = content[:1]
+            if not reference:
+                diagnostics += ("No reference line; retained the original text.",)
+        text, speaker = _clean_text(content)
         if text and not _is_non_speech(text):
-            cues.append(CaptionCue(cue_id, start_ms, end_ms, text, speaker))
+            cues.append(CaptionCue(cue_id, start_ms, end_ms, text, speaker, reference, diagnostics))
     if not cues:
         raise SubtitleError("The subtitle file has no spoken captions.")
     if len(cues) > MAX_CUES:
         raise SubtitleError("Subtitle file contains more than 20,000 cues.")
     if max(cue.end_ms for cue in cues) > MAX_DURATION_MS:
         raise SubtitleError("Subtitle timeline is longer than four hours.")
-    return _dedupe_rolling(sorted(cues, key=lambda cue: (cue.start_ms, cue.end_ms)))
+    ordered = sorted(cues, key=lambda cue: (cue.start_ms, cue.end_ms))
+    return _dedupe_rolling(ordered) if rolling else ordered
 
 
 def _dedupe_rolling(cues: list[CaptionCue]) -> list[CaptionCue]:
@@ -114,41 +141,26 @@ def _dedupe_rolling(cues: list[CaptionCue]) -> list[CaptionCue]:
     previous_end = -1
     for cue in cues:
         words = cue.text.split()
-        if previous_words and cue.start_ms <= previous_end + 250:
+        if previous_words and cue.start_ms < previous_end and words != previous_words:
             overlap = 0
             for size in range(1, min(len(previous_words), len(words)) + 1):
                 if [w.casefold() for w in previous_words[-size:]] == [w.casefold() for w in words[:size]]:
                     overlap = size
-            words = words[overlap:]
+            # Identical drills and complete repeated captions are never a roll-up.
+            if overlap < len(words):
+                words = words[overlap:]
         previous_words = cue.text.split()
         previous_end = max(previous_end, cue.end_ms)
         text = " ".join(words).strip()
         if text:
-            result.append(CaptionCue(cue.cue_id, cue.start_ms, cue.end_ms, text, cue.speaker))
+            result.append(replace(cue, text=text))
     return result
 
 
 def build_translation_units(cues: list[CaptionCue]) -> list[TranslationUnit]:
-    expanded: list[CaptionCue] = []
-    for cue in cues:
-        words = cue.text.split()
-        if not words:
-            continue
-        chunk: list[str] = []
-        chunk_start = cue.start_ms
-        duration = cue.end_ms - cue.start_ms
-        for index, word in enumerate(words):
-            word_start = cue.start_ms + round(duration * index / len(words))
-            candidate = " ".join([*chunk, word])
-            if chunk and (len(candidate) > 120 or word_start - chunk_start >= 8_000):
-                expanded.append(CaptionCue(cue.cue_id, chunk_start, word_start, " ".join(chunk), cue.speaker))
-                chunk, chunk_start = [], word_start
-            chunk.append(word)
-        if chunk:
-            expanded.append(CaptionCue(cue.cue_id, chunk_start, cue.end_ms, " ".join(chunk), cue.speaker))
-
+    # Keep original cue clocks; word-proportional times are not speech alignment.
     groups: list[list[CaptionCue]] = []
-    for cue in expanded:
+    for cue in cues:
         if not groups:
             groups.append([cue])
             continue
@@ -157,10 +169,12 @@ def build_translation_units(cues: list[CaptionCue]) -> list[TranslationUnit]:
         combined = " ".join([*(item.text for item in current), cue.text])
         can_join = (
             cue.start_ms - previous.end_ms < 700
-            and cue.end_ms - first.start_ms <= 8_000
-            and len(combined) <= 120
+            and cue.start_ms >= previous.end_ms
+            and cue.end_ms - first.start_ms <= 15_000
+            and len(combined) <= 600
             and cue.speaker == previous.speaker
-            and not re.search(r"[.!?][\"']?$", previous.text)
+            and cue.text.casefold() != previous.text.casefold()
+            and not re.search(r"[.!?][\"'’”]?$", previous.text)
         )
         (current if can_join else groups.append([cue]))
         if can_join:
@@ -168,10 +182,13 @@ def build_translation_units(cues: list[CaptionCue]) -> list[TranslationUnit]:
     units: list[TranslationUnit] = []
     for ordinal, group in enumerate(groups):
         text = re.sub(r"\s+", " ", " ".join(cue.text for cue in group)).strip()
-        normalized = re.sub(r"[^a-z0-9' ]+", " ", text.casefold())
+        normalized = re.sub(r"[^a-z0-9' ]+", " ", text.casefold().replace("’", "'"))
         normalized = re.sub(r"\s+", " ", normalized).strip()
         units.append(TranslationUnit(
             ordinal, group[0].start_ms, max(c.end_ms for c in group), text, normalized,
             [cue.cue_id for cue in group],
+            [{"id": cue.cue_id, "startMs": cue.start_ms, "endMs": cue.end_ms,
+              "text": cue.text, "referenceText": cue.reference_text,
+              "diagnostics": list(cue.diagnostics)} for cue in group],
         ))
     return units

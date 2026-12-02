@@ -1,0 +1,32 @@
+# Reviewed same-meaning signs for words the library lacks. Format: source words - GLOSS GLOSS
+# Lower-case source words (apostrophes ignored); glosses must exist in sign_inventory.txt.
+# Every entry is a draft until an ISL signer approves it. Longer phrases win over single words.
+the rest - ALL OTHER
+rest - OTHER
+said - SAY
+says - SAY
+saying - SAY
+faster - FAST
+everyone - EVERYBODY
+kids - CHILDREN
+thank you - THANKYOU
+thanks - THANKYOU
+hey - HI
+mother - MOM
+our - US
+for example - EXAMPLE
+# Leave out (nothing after the dash): English-only phrasing with no sign meaning.
+there are -
+there is -
+there were -
+there was -
+in this case -
+wrote - WRITE
+you guys - YOU
+help us out - HELP US
+a little bit - LITTLE
+little bit - LITTLE
+see you - BYE
+see you guys next time - BYE
+see you next time - BYE
+see you guys - BYE

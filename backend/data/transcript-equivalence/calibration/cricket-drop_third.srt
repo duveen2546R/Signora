@@ -1,0 +1,19 @@
+1
+00:00:00,000 --> 00:00:02,900
+The final match was played in front of
+
+2
+00:00:03,000 --> 00:00:05,900
+a full stadium. The home team batted first
+
+3
+00:00:06,000 --> 00:00:08,900
+and scored two hundred runs. Their captain was
+
+4
+00:00:09,000 --> 00:00:11,900
+out after only five balls. The trophy was
+
+5
+00:00:12,000 --> 00:00:14,900
+presented by a former player.

@@ -1,0 +1,15 @@
+1
+00:00:00,000 --> 00:00:02,900
+The clinic is open from Monday to Friday.
+
+2
+00:00:03,000 --> 00:00:05,900
+Patients should arrive fifteen minutes before their appointment.
+
+3
+00:00:06,000 --> 00:00:08,900
+Children under five are vaccinated free of charge.
+
+4
+00:00:09,000 --> 00:00:11,900
+Please bring your health card to every visit.

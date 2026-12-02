@@ -1,0 +1,268 @@
+{
+  "id": "685478d8-f1be-4a0b-b1e4-f2ad5c2ad3f6",
+  "status": "done",
+  "subtitleFilename": "river-negation_flip.srt",
+  "audioFilename": "river-original.aiff",
+  "audioSha256": "034ed55b18ca53333fac2abf9fd0b82efd0f96e65ffffba7f1209d1184c688e3",
+  "createdAt": "2026-12-02T19:18:56.600083+00:00",
+  "updatedAt": "2026-12-02T19:19:01.543015+00:00",
+  "result": {
+    "decision": "PARTIAL",
+    "coverage": {
+      "subtitle": 0.6857,
+      "audio": 0.6471
+    },
+    "meanSimilarity": 0.871,
+    "contradictions": 1,
+    "labelCounts": {
+      "same": 4,
+      "partial": 0,
+      "contradiction": 1,
+      "different": 0
+    },
+    "pairs": [
+      {
+        "srt": [
+          0
+        ],
+        "audio": [
+          0
+        ],
+        "srtText": "In the monsoon the river climbs fast.",
+        "audioText": "The river rises quickly during the monsoon.",
+        "cosine": 0.9424,
+        "entailSrtToAudio": 0.9982,
+        "entailAudioToSrt": 0.9983,
+        "contradiction": 0.0,
+        "factFlags": [],
+        "asrUncertain": false,
+        "label": "same",
+        "reasons": []
+      },
+      {
+        "srt": [
+          1
+        ],
+        "audio": [
+          1
+        ],
+        "srtText": "Last year it took only three hours for the water to get to the market.",
+        "audioText": "Last year the water reached the market in just three hours.",
+        "cosine": 0.9282,
+        "entailSrtToAudio": 0.998,
+        "entailAudioToSrt": 0.998,
+        "contradiction": 0.0001,
+        "factFlags": [],
+        "asrUncertain": false,
+        "label": "same",
+        "reasons": []
+      },
+      {
+        "srt": [
+          2
+        ],
+        "audio": [
+          2
+        ],
+        "srtText": "People whose homes were close to the bank were taken to the school.",
+        "audioText": "Families living near the bank were moved to the school.",
+        "cosine": 0.8823,
+        "entailSrtToAudio": 0.9983,
+        "entailAudioToSrt": 0.9984,
+        "contradiction": 0.0001,
+        "factFlags": [],
+        "asrUncertain": false,
+        "label": "same",
+        "reasons": []
+      },
+      {
+        "srt": [
+          3
+        ],
+        "audio": [
+          3
+        ],
+        "srtText": "For six days nobody could use the bridge.",
+        "audioText": "The bridge was closed for six days.",
+        "cosine": 0.8221,
+        "entailSrtToAudio": 0.9968,
+        "entailAudioToSrt": 0.9891,
+        "contradiction": 0.0001,
+        "factFlags": [
+          "negation on one side only"
+        ],
+        "asrUncertain": false,
+        "label": "same",
+        "reasons": [
+          "negation on one side only"
+        ]
+      },
+      {
+        "srt": [
+          4,
+          5
+        ],
+        "audio": [
+          4,
+          5
+        ],
+        "srtText": "A stronger wall beside the river is not now being built by engineers. It should be completed ahead of the next monsoon.",
+        "audioText": "Engineers are now building a stronger wall along the river. The work is expected to finish before the next monsoon.",
+        "cosine": 0.8142,
+        "entailSrtToAudio": 0.0285,
+        "entailAudioToSrt": 0.0002,
+        "contradiction": 0.9997,
+        "factFlags": [
+          "negation on one side only"
+        ],
+        "asrUncertain": false,
+        "label": "contradiction",
+        "reasons": [
+          "negation on one side only",
+          "NLI contradiction 1.00"
+        ]
+      }
+    ],
+    "reason": "69% of the subtitle's meaning is found in the audio and 65% of the audio's in the subtitle; 1 aligned sentence(s) contradict.",
+    "subtitleUnits": [
+      {
+        "index": 0,
+        "text": "In the monsoon the river climbs fast.",
+        "startMs": 0,
+        "endMs": 2900,
+        "confidence": null
+      },
+      {
+        "index": 1,
+        "text": "Last year it took only three hours for the water to get to the market.",
+        "startMs": 0,
+        "endMs": 8900,
+        "confidence": null
+      },
+      {
+        "index": 2,
+        "text": "People whose homes were close to the bank were taken to the school.",
+        "startMs": 6000,
+        "endMs": 14900,
+        "confidence": null
+      },
+      {
+        "index": 3,
+        "text": "For six days nobody could use the bridge.",
+        "startMs": 12000,
+        "endMs": 17900,
+        "confidence": null
+      },
+      {
+        "index": 4,
+        "text": "A stronger wall beside the river is not now being built by engineers.",
+        "startMs": 15000,
+        "endMs": 20900,
+        "confidence": null
+      },
+      {
+        "index": 5,
+        "text": "It should be completed ahead of the next monsoon.",
+        "startMs": 21000,
+        "endMs": 26900,
+        "confidence": null
+      }
+    ],
+    "audioUnits": [
+      {
+        "index": 0,
+        "text": "The river rises quickly during the monsoon.",
+        "startMs": 0,
+        "endMs": 2480,
+        "confidence": -0.155
+      },
+      {
+        "index": 1,
+        "text": "Last year the water reached the market in just three hours.",
+        "startMs": 2480,
+        "endMs": 6240,
+        "confidence": -0.155
+      },
+      {
+        "index": 2,
+        "text": "Families living near the bank were moved to the school.",
+        "startMs": 6240,
+        "endMs": 9280,
+        "confidence": -0.155
+      },
+      {
+        "index": 3,
+        "text": "The bridge was closed for six days.",
+        "startMs": 9280,
+        "endMs": 11680,
+        "confidence": -0.155
+      },
+      {
+        "index": 4,
+        "text": "Engineers are now building a stronger wall along the river.",
+        "startMs": 11680,
+        "endMs": 15120,
+        "confidence": -0.155
+      },
+      {
+        "index": 5,
+        "text": "The work is expected to finish before the next monsoon.",
+        "startMs": 15120,
+        "endMs": 18480,
+        "confidence": -0.155
+      }
+    ],
+    "unmatched": {
+      "subtitle": [],
+      "audio": []
+    },
+    "asrUncertainUnits": [],
+    "models": {
+      "embedding": "sentence-transformers/all-mpnet-base-v2",
+      "nli": "cross-encoder/nli-deberta-v3-base"
+    },
+    "thresholds": {
+      "gap": 0.3,
+      "entail": 0.5,
+      "cosine": 0.6,
+      "cosine_same": 0.92,
+      "contradiction": 0.7,
+      "coverage_equivalent": 0.85,
+      "coverage_partial": 0.3,
+      "similarity_equivalent": 0.7
+    },
+    "thresholdsCalibration": {
+      "date": "2026-12-03",
+      "passages": 10,
+      "passagesSha256": "ff50875bafcc92d1",
+      "dev_passages": [
+        "bakery",
+        "cricket",
+        "doctor",
+        "garden",
+        "library",
+        "museum"
+      ],
+      "test_passages": [
+        "office",
+        "recipe",
+        "river",
+        "train"
+      ],
+      "variants": 99,
+      "dev_macro_f1": 0.9693,
+      "test_macro_f1": 0.9538,
+      "models": {
+        "asr": "small.en",
+        "embedding": "sentence-transformers/all-mpnet-base-v2",
+        "nli": "cross-encoder/nli-deberta-v3-base"
+      }
+    },
+    "scope": "Agreement in meaning between these two transcripts only, measured through automatic transcription and pretrained sentence models; not a proof of faithfulness, and transcription errors can lower the scores.",
+    "asr": {
+      "model": "small.en",
+      "durationS": 18.606
+    },
+    "transcript": "The river rises quickly during the monsoon. Last year the water reached the market in just three hours. Families living near the bank were moved to the school. The bridge was closed for six days. Engineers are now building a stronger wall along the river. The work is expected to finish before the next monsoon."
+  }
+}

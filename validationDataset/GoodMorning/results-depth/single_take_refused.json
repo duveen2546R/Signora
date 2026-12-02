@@ -1,0 +1,150 @@
+{
+  "status": "refused",
+  "reason": "left_elbow_flexion: both videos must cover the whole pre-sign hold.",
+  "inputs": {
+    "front_video": {
+      "video": "GoodMorning--Front.mp4",
+      "video_sha256": "548a6c441048e0b2fbb055d039f911530b6ecceb066272cab4294822a8e05b67",
+      "frame_rate": 29.995451509402262,
+      "frames": 244,
+      "width": 480,
+      "height": 854,
+      "pose_model": "rtmlib RTMW (performance)",
+      "augmentations": [
+        [
+          false,
+          1.0,
+          0.0
+        ],
+        [
+          true,
+          1.0,
+          0.0
+        ],
+        [
+          false,
+          0.92,
+          0.0
+        ],
+        [
+          false,
+          1.08,
+          0.0
+        ],
+        [
+          false,
+          1.0,
+          -0.04
+        ],
+        [
+          false,
+          1.0,
+          0.04
+        ]
+      ],
+      "joint_names": [
+        "left_shoulder",
+        "right_shoulder",
+        "left_hip",
+        "right_hip",
+        "left_wrist",
+        "right_wrist",
+        "left_elbow",
+        "right_elbow",
+        "left_index",
+        "right_index",
+        "left_index_mcp",
+        "left_pinky_mcp",
+        "right_index_mcp",
+        "right_pinky_mcp"
+      ],
+      "hand_point": "knuckle_centre"
+    },
+    "oblique_video": {
+      "video": "GoodMorning--Side.mp4",
+      "video_sha256": "332925d2f94be278aaa577f655eb8c771f765a2cc986abda8f27245db31dd40b",
+      "frame_rate": 59.97652582159625,
+      "frames": 511,
+      "width": 1080,
+      "height": 1920,
+      "pose_model": "rtmlib RTMW (performance)",
+      "augmentations": [
+        [
+          false,
+          1.0,
+          0.0
+        ],
+        [
+          true,
+          1.0,
+          0.0
+        ],
+        [
+          false,
+          0.92,
+          0.0
+        ],
+        [
+          false,
+          1.08,
+          0.0
+        ],
+        [
+          false,
+          1.0,
+          -0.04
+        ],
+        [
+          false,
+          1.0,
+          0.04
+        ]
+      ],
+      "joint_names": [
+        "left_shoulder",
+        "right_shoulder",
+        "left_hip",
+        "right_hip",
+        "left_wrist",
+        "right_wrist",
+        "left_elbow",
+        "right_elbow",
+        "left_index",
+        "right_index",
+        "left_index_mcp",
+        "left_pinky_mcp",
+        "right_index_mcp",
+        "right_pinky_mcp"
+      ],
+      "hand_point": "knuckle_centre"
+    },
+    "fbx": {
+      "file": "Goodmorning_mixamo.fbx",
+      "sha256": "f47c1933d5b83eaaf501141fd7e02ecad8a41e274a19a0a4e467cb7593551ee0",
+      "profile": "rokoko_mixamo_60",
+      "fps": 60.0
+    },
+    "noise_recording": false,
+    "focal_35mm_assumed": [
+      28.0,
+      28.0
+    ],
+    "focal_refined": true,
+    "margins_deg": {
+      "left_elbow_flexion": 15.0,
+      "right_elbow_flexion": 15.0,
+      "left_shoulder_elevation": 15.0,
+      "right_shoulder_elevation": 15.0,
+      "left_shoulder_abduction": 15.0,
+      "right_shoulder_abduction": 15.0,
+      "left_wrist_deviation": 15.0,
+      "right_wrist_deviation": 15.0,
+      "trunk_twist": 15.0
+    },
+    "primary_claim": "rms"
+  },
+  "timing_s": {
+    "extraction": 991.5800459170132,
+    "total": 994.7066491249716
+  }
+}

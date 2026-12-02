@@ -1,0 +1,19 @@
+1
+00:00:00,000 --> 00:00:02,900
+The night train to Chennai leaves at nine
+
+2
+00:00:03,000 --> 00:00:05,900
+fifteen. Passengers can buy tea and snacks on
+
+3
+00:00:06,000 --> 00:00:08,900
+the platform. The journey takes about eleven hours.
+
+4
+00:00:09,000 --> 00:00:11,900
+Most travellers sleep through the night in the
+
+5
+00:00:12,000 --> 00:00:14,900
+berths.

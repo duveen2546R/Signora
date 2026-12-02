@@ -82,6 +82,35 @@ def knuckle_centre(motion: Motion) -> Motion:
     return replace(motion, joints=joints, hand_point="knuckle_centre")
 
 
+def mcp_points(motion: Motion) -> np.ndarray:
+    """(frames, 4, 3) index and pinky MCPs per side, in orientation.MCP_JOINTS order.
+
+    The palm frame needs the knuckle line, which the knuckle centre averages away.
+    """
+    if motion.extras is None:
+        raise ValidationError(f"{motion.path.name}: load with include_extras=True for the hand MCPs.")
+    columns = [EXTRA_BONES.index(f"{side}Hand{finger}1") for side in ("Left", "Right") for finger in ("Index", "Pinky")]
+    return motion.extras[:, columns]
+
+
+def finger_points(motion: Motion, side: str) -> np.ndarray:
+    """(frames, 21, 3) one hand in the COCO-WholeBody hand layout (fingers.py).
+
+    The wrist is the hand bone; each finger is its four Mixamo bones from base to end (thumb CMC,
+    MCP, IP, tip; other fingers MCP, PIP, DIP, tip), the same order the hand keypoint model uses.
+    """
+    if motion.extras is None:
+        raise ValidationError(f"{motion.path.name}: load with include_extras=True for the fingers.")
+    prefix = f"{side.title()}Hand"
+    columns = [EXTRA_BONES.index(f"{prefix}{finger}{joint}") for finger in ("Thumb", "Index", "Middle", "Ring", "Pinky")
+               for joint in range(1, 5)]
+    wrist = motion.joints[:, CASE_JOINTS.index(f"{side}_wrist")][:, None]
+    points = np.concatenate([wrist, motion.extras[:, columns]], axis=1)
+    if not np.isfinite(points).all():
+        raise ValidationError(f"{motion.path.name}: {side} finger bones are missing.")
+    return points
+
+
 def _clean(name: str) -> str:
     return name.rsplit("|", 1)[-1].rsplit(":", 1)[-1]
 

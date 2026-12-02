@@ -39,6 +39,8 @@ backend/data/*.sqlite-*
 backend/data/*.sqlite3
 backend/data/*.sqlite3-*
 backend/data/analyses/
+backend/data/translation-cache/
+backend/data/subtitle-translations/
 
 # Node / Vite
 node_modules/
@@ -96,3 +98,7 @@ videos/*.mp4
 videos/*.mov
 videos/*.m4v
 study/matched_study/data/AFTER/reference.mp4
+
+# HaMeR hand model: third-party code, 6 GB of weights and its own environment (never commit)
+third_party/hamer/
+.venv-hamer/

@@ -1,0 +1,31 @@
+1
+00:00:00,000 --> 00:00:02,900
+Next month the office is relocating to the
+
+2
+00:00:03,000 --> 00:00:05,900
+third floor. All staff need to have their
+
+3
+00:00:06,000 --> 00:00:08,900
+desks packed by Friday evening. On Saturday at
+
+4
+00:00:09,000 --> 00:00:11,900
+eight the movers are coming. Over the weekend,
+
+5
+00:00:12,000 --> 00:00:14,900
+laptops should go home with you. There are
+
+6
+00:00:15,000 --> 00:00:17,900
+five meeting rooms and a kitchen on the
+
+7
+00:00:18,000 --> 00:00:20,900
+new floor. On Monday we resume work in
+
+8
+00:00:21,000 --> 00:00:23,900
+the new office.

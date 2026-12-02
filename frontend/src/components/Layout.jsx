@@ -12,6 +12,7 @@ const NAV = [
   { label: 'Process', section: 'process' },
   { label: 'Library', to: '/capture' },
   { label: 'Analysis', to: '/analysis' },
+  { label: 'Transcripts', to: '/transcripts' },
   { label: 'About', section: 'about' },
   { label: 'Contact', section: 'contact' },
 ]

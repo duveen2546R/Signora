@@ -3,16 +3,19 @@
 #
 #   ./scripts/setup.sh              # backend + validation + frontend, then tests
 #   ./scripts/setup.sh --live       # also local speech recognition (Sherpa-ONNX, ~44 MB model)
+#   ./scripts/setup.sh --nlp        # also SRT-vs-audio transcript equivalence (Whisper + sentence models, ~1.5 GB)
 #   ./scripts/setup.sh --skip-tests # install only
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 LIVE=0
+NLP=0
 TESTS=1
 for arg in "$@"; do
   case "$arg" in
     --live) LIVE=1 ;;
+    --nlp) NLP=1 ;;
     --skip-tests) TESTS=0 ;;
     *) echo "unknown option: $arg" >&2; exit 2 ;;
   esac
@@ -51,6 +54,17 @@ VENV_PY="$ROOT/.venv/bin/python"
 if [ "$LIVE" = 1 ]; then
   "$VENV_PY" -m pip install -r backend/requirements-live.txt
   (cd backend && "$VENV_PY" tools/setup_live_speech.py)
+fi
+if [ "$NLP" = 1 ]; then
+  "$VENV_PY" -m pip install -r backend/requirements-nlp.txt
+  (cd backend && "$VENV_PY" -c "
+from app.core.config import settings
+from faster_whisper import WhisperModel
+from sentence_transformers import CrossEncoder, SentenceTransformer
+WhisperModel(settings.transcript_asr_model, device='cpu', compute_type='int8')
+SentenceTransformer(settings.transcript_embed_model)
+CrossEncoder(settings.transcript_nli_model)
+print('transcript-equivalence models cached')")
 fi
 
 step "Runtime data directories (git-ignored)"

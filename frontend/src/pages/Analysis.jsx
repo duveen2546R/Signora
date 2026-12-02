@@ -21,6 +21,113 @@ const CLAIM_LABEL = { rms: 'RMS difference', mean: 'Mean difference', whole_curv
 const angleList = (names) => (names ?? []).map((name) => name.replaceAll('_', ' ')).join(', ')
 const range = (pair) => Array.isArray(pair) ? `${format(pair[0])} to ${format(pair[1])}` : '—'
 
+const upper = (pair) => Array.isArray(pair) ? format(pair[1]) : '—'
+const percent = (value) => Number.isFinite(value) ? `${Math.round(value * 100)}%` : '—'
+
+export function SecondaryResult({ job, secondary }) {
+  const figure = job.summary.artifacts?.secondary_plot
+  const margins = secondary.claim_margins ?? {}
+  const timing = secondary.timing ?? {}
+  const orientation = secondary.orientation ?? {}
+  return (
+    <section className="analysis__secondary" aria-labelledby="secondary-heading" style={{ marginTop: '2rem' }}>
+      <div className="panel__head"><div><p className="analysis__eyebrow">Shape, timing and orientation</p><h3 id="secondary-heading">Exploratory secondary analysis</h3></div><span className="status">Exploratory — provisional margins, not pre-registered</span></div>
+      <div className="analysis__notice" style={{ ...(VERDICT_STYLE[secondary.decision] ?? VERDICT_STYLE.INCONCLUSIVE), marginBottom: '1rem' }}>
+        <strong>Secondary decision (exploratory): {secondary.decision}</strong>
+        <p style={{ margin: 0 }}>{secondary.label} Confirmed: {angleList(secondary.confirmed) || 'none'}.{secondary.stopped_at && <> Stopped at: {angleList(secondary.stopped_at)}.</>} It never changes the verdict above.</p>
+      </div>
+      <p>{timing.status === 'ok'
+        ? <>Timing (Fisher–Rao warp, local timing after synchronisation): <strong>{timing.decision}</strong> — weighted RMS shift {format(timing.value)} ms (upper {upper(timing.ci)}, margin {format(timing.margin)} ms); largest shift {format(timing.max_shift_ms)} ms.</>
+        : <>Timing and shape unavailable: {timing.reason}</>}</p>
+      <div className="analysis__table-wrap"><table>
+        <thead><tr><th>Angle</th><th>Shape after alignment (RMS, upper, °)</th><th>Functional limits of agreement (this take)</th></tr></thead>
+        <tbody>{Object.entries(secondary.angles ?? {}).map(([name, angle]) => <tr key={name}>
+          <td>{name.replaceAll('_', ' ')}</td>
+          <td>{angle.elastic_shape?.decision ?? '—'} · {format(angle.elastic_shape?.rms_deg)} (upper {upper(angle.elastic_shape?.rms_ci_deg)}) <span className="hint">margin ±{margins.elastic_shape_deg ?? '—'}°</span></td>
+          <td>max |LoA| {format(angle.functional_limits?.max_abs_loa_deg)}° · {percent(angle.functional_limits?.fraction_within_margin)} of the sign within the margin{angle.functional_limits?.simultaneous_within_margin ? ' (simultaneously)' : ''}</td>
+        </tr>)}</tbody>
+      </table></div>
+      {orientation.status === 'ok'
+        ? <div className="analysis__table-wrap"><table>
+          <thead><tr><th>SO(3) orientation (trunk frame)</th><th>Decision</th><th>RMS geodesic (upper, °)</th><th>Offset (°)</th><th>Masked</th></tr></thead>
+          <tbody>{Object.entries(orientation.measures ?? {}).map(([name, measure]) => <tr key={name}>
+            <td>{name.replaceAll('_', ' ')}</td>
+            <td><strong>{measure.decision}</strong>{measure.reason && <span className="hint"> ({measure.reason})</span>}</td>
+            <td>{format(measure.rms_deg)} (upper {upper(measure.rms_ci_deg)}) <span className="hint">margin {format(measure.margin_deg)}°</span></td>
+            <td>{measure.offset_estimated === false ? 'not estimable (straight arm at rest)' : format(measure.offset_deg)}</td>
+            <td>{percent(measure.masked_fraction)}</td>
+          </tr>)}</tbody>
+        </table></div>
+        : <p className="hint">SO(3) orientation unavailable: {orientation.reason}</p>}
+      <HandshapeResult job={job} fingers={secondary.fingers} />
+      <HandshapeResult job={job} fingers={secondary.fingers_front} view="front" />
+      <HandshapeResult job={job} fingers={secondary.fingers_hamer} view="hamer" />
+      {figure && <figure className="analysis__figure" style={{ border: '1px solid var(--rule-on-light, #e2e8f0)', margin: '1.5rem 0', padding: '1.25rem', background: '#fff', borderRadius: '16px' }}>
+        <img src={api.analysisFile(job.jobId, figure)} alt="Exploratory Fisher–Rao timing shift, shape after alignment, and SO(3) geodesic orientation error" style={{ width: '100%', height: 'auto', display: 'block', borderRadius: '8px' }} />
+        <figcaption style={{ marginTop: '0.85rem' }}>Exploratory. Top: video timing shift against the FBX after elastic alignment. Middle: RMS difference left after alignment. Bottom: hand and upper-arm orientation error in the trunk frame.</figcaption>
+      </figure>}
+    </section>
+  )
+}
+
+export function HandshapeResult({ job, fingers, view }) {
+  if (!fingers?.status) return null
+  const front = view === 'front'
+  const hamer = view === 'hamer'
+  if (fingers.status !== 'ok') return <p className="hint">{hamer ? 'Handshape against HaMeR' : front ? 'Front-view handshape' : 'Handshape'} unavailable: {fingers.reason}</p>
+  const figure = front ? job.summary.artifacts?.fingers_front_plot : job.summary.artifacts?.fingers_plot
+  return (
+    <div className="analysis__handshape" style={{ marginTop: '1.5rem' }}>
+      <h4>Handshape{hamer ? ' against HaMeR (3D hand model)' : front ? ' as seen from the front camera' : ''}, {fingers.hand} (signing) hand{hamer ? '' : ' — exploratory'}: <strong>{fingers.handshape_decision}</strong></h4>
+      {hamer && fingers.excluded_measures?.length > 0 && <p className="hint">Excluded from the handshape decision: {angleList(fingers.excluded_measures)} ({fingers.exclusion_reason})</p>}
+      {front && fingers.scope && <p className="hint">{fingers.scope}</p>}
+      <p className="hint">All seven finger measures must pass (intersection–union). Each finger's flexion is its whole length (knuckle to tip) against the palm line; tested on the {fingers.tested_on ?? 'sign window'}{Number.isFinite(fingers.held_s) ? ` (${fingers.held_s.toFixed(2)} s)` : ''}. Finger points need millimetre precision; expect INCONCLUSIVE unless the hands are filmed sharply.</p>
+      <div className="analysis__table-wrap"><table>
+        <thead><tr><th>Measure</th><th>Decision</th><th>RMS (upper, °)</th><th>Rest-pose offset (°, not removed)</th><th>Masked</th></tr></thead>
+        <tbody>{Object.entries(fingers.measures ?? {}).map(([name, measure]) => <tr key={name}>
+          <td>{name.replaceAll('_', ' ')}</td>
+          <td><strong>{measure.decision}</strong>{measure.excluded && <span className="hint"> (excluded)</span>}{measure.reason && <span className="hint"> ({measure.reason})</span>}</td>
+          <td>{format(measure.rms_deg)} (upper {upper(measure.rms_ci_deg)}) <span className="hint">margin {format(measure.margin_deg)}°</span></td>
+          <td>{hamer ? '—' : measure.offset_rule === 'none' ? format(measure.hold_offset_deg) : (measure.offset_estimated === false ? 'not estimable' : format(measure.offset_deg))}</td>
+          <td>{percent(measure.masked_fraction)}</td>
+        </tr>)}</tbody>
+      </table></div>
+      {figure && <figure className="analysis__figure" style={{ border: '1px solid var(--rule-on-light, #e2e8f0)', margin: '1.5rem 0', padding: '1.25rem', background: '#fff', borderRadius: '16px' }}>
+        <img src={api.analysisFile(job.jobId, figure)} alt="Exploratory handshape measures of the signing hand from the FBX and the two-view video, and their difference" style={{ width: '100%', height: 'auto', display: 'block', borderRadius: '8px' }} />
+      </figure>}
+    </div>
+  )
+}
+
+const DEPTH_LABEL = { index: 'knuckle centre', index_mcp: 'index knuckle', pinky_mcp: 'pinky knuckle' }
+const depthName = (name) => { const [side, ...part] = name.split('_'); return `${side} ${DEPTH_LABEL[part.join('_')] ?? part.join(' ')}` }
+const centimetres = (value) => Number.isFinite(value) ? value.toFixed(1) : '—'
+
+export function DepthResult({ job, depth }) {
+  const figure = job.summary.artifacts?.depth_plot
+  return (
+    <section className="analysis__depth" aria-labelledby="depth-heading" style={{ marginTop: '2rem' }}>
+      <div className="panel__head"><div><p className="analysis__eyebrow">Arms and hands in 3D</p><h3 id="depth-heading">Depth in front of the chest</h3></div><span className="status">Descriptive — not part of the verdict</span></div>
+      {depth.status === 'ok'
+        ? <><p className="hint">{depth.scope} Distances use the suit's shoulder width of {centimetres(depth.shoulder_width_cm)} cm.</p>
+          <div className="analysis__table-wrap"><table>
+            <thead><tr><th>Point</th><th>RMS depth difference (cm)</th><th>After the hold offset (cm)</th><th>Hold offset (cm)</th><th>Largest difference (cm)</th><th>Video noise SD (cm)</th></tr></thead>
+            <tbody>{Object.entries(depth.points ?? {}).map(([name, point]) => <tr key={name}>
+              <td>{depthName(name)}</td>
+              {point.status === 'ok'
+                ? <><td>{centimetres(point.rms_cm)}</td><td>{centimetres(point.rms_offset_corrected_cm)}</td><td>{centimetres(point.hold_offset_cm)}</td><td>{centimetres(point.max_abs_cm)}</td><td>{centimetres(point.measurement_sd_cm)}</td></>
+                : <td colSpan={5}>{point.reason}</td>}
+            </tr>)}</tbody>
+          </table></div></>
+        : <p className="hint">Depth unavailable: {depth.reason}</p>}
+      {figure && <figure className="analysis__figure" style={{ border: '1px solid var(--rule-on-light, #e2e8f0)', margin: '1.5rem 0', padding: '1.25rem', background: '#fff', borderRadius: '16px' }}>
+        <img src={api.analysisFile(job.jobId, figure)} alt="Depth of each elbow, wrist and hand point in front of the chest over the sign, from the suit and from the two-view video" style={{ width: '100%', height: 'auto', display: 'block', borderRadius: '8px' }} />
+        <figcaption style={{ marginTop: '0.85rem' }}>How far each point is in front of the chest during the sign: suit (dark) and two-view video (blue) with the video's 90% measurement band.</figcaption>
+      </figure>}
+    </section>
+  )
+}
+
 export function SingleTakeResult({ job }) {
   const summary = job.summary
   const take = summary.single_take
@@ -53,8 +160,10 @@ export function SingleTakeResult({ job }) {
       <p className="analysis__notice">{take.scope}</p>
       {figure && <figure className="analysis__figure" style={{ border: '1px solid var(--rule-on-light, #e2e8f0)', margin: '2rem 0', padding: '1.25rem', background: '#fff', borderRadius: '16px' }}>
         <img src={api.analysisFile(job.jobId, figure)} alt="FBX and two-view video joint angles, and their difference with its simultaneous band against the equivalence margin" style={{ width: '100%', height: 'auto', display: 'block', borderRadius: '8px' }} />
-        <figcaption style={{ marginTop: '0.85rem' }}>Left: each joint angle from the FBX and from the two-view video. Right: their bias-corrected difference with a simultaneous band; dashed lines mark the margin.</figcaption>
+        <figcaption style={{ marginTop: '0.85rem' }}>Left: each joint angle from the FBX and from the two-view video. Right: their bias-corrected difference with a simultaneous band; dashed lines mark the margin, dotted lines the functional limits of agreement for this take.</figcaption>
       </figure>}
+      {summary.depth && <DepthResult job={job} depth={summary.depth} />}
+      {summary.secondary && <SecondaryResult job={job} secondary={summary.secondary} />}
       <p><a className="button button--ghost" href={api.analysisFile(job.jobId, summary.artifacts.single_take_report, true)}>Download full report (JSON)</a></p>
     </section>
   )

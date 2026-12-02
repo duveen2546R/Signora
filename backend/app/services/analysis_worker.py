@@ -80,7 +80,119 @@ def single_take_summary(report: dict, action_name: str) -> dict:
             "noise_model": report["noise_model"],
             "diagnostics": report["diagnostics"],
         },
-        "artifacts": {"single_take_plot": FIGURE, "single_take_report": REPORT, "figures": [FIGURE]},
+        "secondary": _secondary_summary(report),
+        "depth": _depth_summary(report),
+        "timing_s": report.get("timing_s"),
+        "artifacts": {
+            "single_take_plot": FIGURE, "single_take_report": REPORT,
+            **({"secondary_plot": report["secondary_figure"]} if report.get("secondary_figure") else {}),
+            **({"depth_plot": report["depth_figure"]} if report.get("depth_figure") else {}),
+            **({"fingers_plot": report["fingers_figure"]} if report.get("fingers_figure") else {}),
+            **({"fingers_front_plot": report["fingers_front_figure"]} if report.get("fingers_front_figure") else {}),
+            "figures": [FIGURE, *(report[key] for key in ("secondary_figure", "depth_figure", "fingers_figure", "fingers_front_figure") if report.get(key))],
+        },
+    }
+
+
+def _depth_summary(report: dict) -> dict | None:
+    """Descriptive body-frame depth per arm and hand point, without the curves. Never a verdict."""
+    depth = report.get("depth")
+    if depth is None:
+        return None  # a report from before depth existed
+    keep = ("status", "reason", "rms_cm", "rms_offset_corrected_cm", "mean_difference_cm", "max_abs_cm",
+            "hold_offset_cm", "measurement_sd_cm")
+    return {
+        "descriptive": True, "status": depth["status"], "reason": depth.get("reason"), "scope": depth.get("scope"),
+        "shoulder_width_cm": depth.get("shoulder_width_cm"),
+        "points": {
+            name: {key: item[key] for key in keep if key in item} for name, item in depth.get("points", {}).items()
+        },
+    }
+
+
+def _secondary_summary(report: dict) -> dict | None:
+    """Exploratory Fisher-Rao, SO(3), functional-LoA and intersection-union results, compacted.
+
+    Never feeds the verdict above: the margins are provisional until pre-registered.
+    """
+    secondary = report.get("secondary_decision")
+    if secondary is None:
+        return None  # a report from before these methods existed
+    elastic, orientation = report.get("elastic", {}), report.get("orientation", {})
+
+    def pick(item: dict, keys: tuple[str, ...]) -> dict:
+        return {key: item[key] for key in keys if key in item}
+
+    return {
+        "exploratory": True,
+        "label": secondary["label"],
+        "decision": secondary["decision"],
+        "confirmed": secondary.get("confirmed", []),
+        "stopped_at": secondary.get("stopped_at"),
+        "claim_margins": secondary.get("claim_margins", {}),
+        "timing": {
+            "status": elastic.get("status"), "reason": elastic.get("reason"),
+            **pick(elastic.get("timing", {}), ("decision", "value", "ci", "margin", "statistic")),
+            "max_shift_ms": elastic.get("max_shift_ms"),
+            "phase_distance_rad": elastic.get("phase_distance_rad"),
+        },
+        "angles": {
+            name: {
+                "elastic_shape": pick(item.get("elastic_shape", {}), ("decision", "rms_deg", "rms_ci_deg", "margin_deg", "reason")),
+                "functional_limits": pick(item.get("functional_limits", {}), (
+                    "max_abs_loa_deg", "fraction_within_margin", "simultaneous_within_margin", "simultaneous_multiplier",
+                )),
+            }
+            for name, item in report["angles"].items()
+        },
+        "orientation": {
+            "status": orientation.get("status"), "reason": orientation.get("reason"),
+            "measures": {
+                name: pick(item, ("decision", "rms_deg", "rms_ci_deg", "margin_deg", "masked_fraction",
+                                  "offset_deg", "offset_estimated", "raw_rms_deg", "reason"))
+                for name, item in orientation.get("measures", {}).items()
+            },
+        },
+        "fingers": {
+            "status": (report.get("fingers") or {}).get("status"), "reason": (report.get("fingers") or {}).get("reason"),
+            "hand": (report.get("fingers") or {}).get("hand"),
+            "handshape_decision": (report.get("fingers") or {}).get("handshape_decision"),
+            "tested_on": (report.get("fingers") or {}).get("tested_on"),
+            "held_s": (report.get("fingers") or {}).get("held_s"),
+            "measures": {
+                name: pick(item, ("decision", "rms_deg", "rms_ci_deg", "margin_deg", "masked_fraction",
+                                  "offset_deg", "offset_rule", "hold_offset_deg", "raw_rms_deg", "reason"))
+                for name, item in ((report.get("fingers") or {}).get("measures") or {}).items()
+            },
+        },
+        "fingers_hamer": {
+            "status": (report.get("fingers_hamer") or {}).get("status"),
+            "reason": (report.get("fingers_hamer") or {}).get("reason"),
+            "hand": (report.get("fingers_hamer") or {}).get("hand"),
+            "handshape_decision": (report.get("fingers_hamer") or {}).get("handshape_decision"),
+            "reference": (report.get("fingers_hamer") or {}).get("reference"),
+            "frames": (report.get("fingers_hamer") or {}).get("frames"),
+            "excluded_measures": (report.get("fingers_hamer") or {}).get("excluded_measures"),
+            "exclusion_reason": (report.get("fingers_hamer") or {}).get("exclusion_reason"),
+            "scope": (report.get("fingers_hamer") or {}).get("scope"),
+            "measures": {
+                name: pick(item, ("decision", "rms_deg", "rms_ci_deg", "margin_deg", "annotator_sd_deg", "excluded", "reason"))
+                for name, item in ((report.get("fingers_hamer") or {}).get("measures") or {}).items()
+            },
+        },
+        "fingers_front": {
+            "status": (report.get("fingers_front") or {}).get("status"), "reason": (report.get("fingers_front") or {}).get("reason"),
+            "hand": (report.get("fingers_front") or {}).get("hand"),
+            "handshape_decision": (report.get("fingers_front") or {}).get("handshape_decision"),
+            "tested_on": (report.get("fingers_front") or {}).get("tested_on"),
+            "scope": (report.get("fingers_front") or {}).get("scope"),
+            "held_s": (report.get("fingers_front") or {}).get("held_s"),
+            "measures": {
+                name: pick(item, ("decision", "rms_deg", "rms_ci_deg", "margin_deg", "masked_fraction",
+                                  "offset_deg", "offset_rule", "hold_offset_deg", "raw_rms_deg", "reason"))
+                for name, item in ((report.get("fingers_front") or {}).get("measures") or {}).items()
+            },
+        },
     }
 
 

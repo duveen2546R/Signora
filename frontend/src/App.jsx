@@ -5,6 +5,7 @@ import SignPage from './pages/SignPage'
 import Capture from './pages/Capture'
 import Watch from './pages/Watch'
 import Analysis from './pages/Analysis'
+import Transcripts from './pages/Transcripts'
 import './App.css'
 
 export default function App() {
@@ -17,6 +18,7 @@ export default function App() {
           <Route path="sign" element={<SignPage />} />
           <Route path="capture" element={<Capture />} />
           <Route path="analysis" element={<Analysis />} />
+          <Route path="transcripts" element={<Transcripts />} />
           {youtubeSigning && <Route path="watch" element={<Watch />} />}
         </Route>
       </Routes>

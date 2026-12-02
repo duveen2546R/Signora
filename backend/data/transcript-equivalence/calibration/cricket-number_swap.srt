@@ -1,0 +1,23 @@
+1
+00:00:00,000 --> 00:00:02,900
+A packed stadium watched the final match. Batting
+
+2
+00:00:03,000 --> 00:00:05,900
+first, the home side made two hundred runs.
+
+3
+00:00:06,000 --> 00:00:08,900
+Their captain lost his wicket after just eight
+
+4
+00:00:09,000 --> 00:00:11,900
+balls. With patient batting the visiting team went
+
+5
+00:00:12,000 --> 00:00:14,900
+after the total. They won by four wickets.
+
+6
+00:00:15,000 --> 00:00:17,900
+A former player handed over the trophy.

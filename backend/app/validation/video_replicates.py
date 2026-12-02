@@ -17,6 +17,8 @@ import numpy as np
 from .fbx_motion import CASE_JOINTS
 from .mixed_effects import ValidationError
 from .multiview import View
+from .fingers import FINGER_JOINTS
+from .orientation import ORIENTATION_JOINTS
 from .trials import sha256
 
 # COCO-WholeBody indices. The *_index joint is the centroid of the index, middle, ring and pinky
@@ -27,6 +29,8 @@ WHOLEBODY = {
     "left_shoulder": (5,), "right_shoulder": (6,), "left_elbow": (7,), "right_elbow": (8,),
     "left_wrist": (9,), "right_wrist": (10,), "left_hip": (11,), "right_hip": (12,),
     **KNUCKLES,
+    # Single MCPs for the palm frame of the SO(3) orientation measures (orientation.py).
+    "left_index_mcp": (96,), "left_pinky_mcp": (108,), "right_index_mcp": (117,), "right_pinky_mcp": (129,),
 }
 MIRROR = {name: name.replace("left", "@").replace("right", "left").replace("@", "right") for name in WHOLEBODY}
 # (mirror, box scale, horizontal shift as a fraction of box width). The first entry is the
@@ -39,7 +43,18 @@ AUGMENTATIONS = (
     (False, 1.00, -0.04),
     (False, 1.00, 0.04),
 )
-CACHE_VERSION = 2  # 2: knuckle centre instead of the index MCP
+CACHE_VERSION = 4  # 2: knuckle centre instead of the index MCP; 3: + index/pinky MCPs; 4: + hand crops
+# Fingers come from a dedicated hand model on a crop around each hand: RTMW sees the whole body at
+# 384x288, where a hand is a few dozen pixels and finger keypoints are far noisier.
+HAND_MODEL = (
+    "https://download.openmmlab.com/mmpose/v1/projects/rtmposev1/onnx_sdk/"
+    "rtmpose-m_simcc-hand5_pt-aic-coco_210e-256x256-74fb594_20230320.zip"
+)
+HAND_START = {"left": 91, "right": 112}  # first COCO-WholeBody index of each hand's 21 points
+HAND_BOX_EXPAND = 1.6  # crop side as a multiple of the RTMW hand box, so spread fingers stay inside
+MIN_HAND_BOX_PX = 48.0
+ALL_JOINTS = (*ORIENTATION_JOINTS, *FINGER_JOINTS)
+assert len(set(ALL_JOINTS)) == len(ALL_JOINTS), "joint names must be unique"
 
 
 def _box(box: np.ndarray, scale: float, shift: float, width: int, height: int) -> np.ndarray:
@@ -47,6 +62,28 @@ def _box(box: np.ndarray, scale: float, shift: float, width: int, height: int) -
     cx, cy = (x0 + x1) / 2 + shift * (x1 - x0), (y0 + y1) / 2
     hw, hh = scale * (x1 - x0) / 2, scale * (y1 - y0) / 2
     return np.array([max(0, cx - hw), max(0, cy - hh), min(width, cx + hw), min(height, cy + hh)])
+
+
+def _hand_box(hand_xy: np.ndarray, scale: float, shift: float, width: int, height: int) -> np.ndarray | None:
+    """Square crop around one hand from RTMW's 21 points, jittered like the body box; None if unusable."""
+    inside = np.isfinite(hand_xy).all(1) & (hand_xy[:, 0] >= 0) & (hand_xy[:, 0] <= width) & (hand_xy[:, 1] >= 0) & (hand_xy[:, 1] <= height)
+    if inside.sum() < 10:
+        return None
+    x0, y0 = hand_xy[inside].min(0)
+    x1, y1 = hand_xy[inside].max(0)
+    side = max(HAND_BOX_EXPAND * max(x1 - x0, y1 - y0), MIN_HAND_BOX_PX) * scale
+    cx, cy = (x0 + x1) / 2 + shift * side, (y0 + y1) / 2
+    box = np.array([max(0, cx - side / 2), max(0, cy - side / 2), min(width, cx + side / 2), min(height, cy + side / 2)])
+    return box if min(box[2] - box[0], box[3] - box[1]) >= MIN_HAND_BOX_PX / 2 else None
+
+
+def _hand_estimator():
+    from rtmlib import RTMPose
+
+    try:
+        return RTMPose(HAND_MODEL, model_input_size=(256, 256), backend="onnxruntime", device="cpu")
+    except Exception as exc:  # model download or ONNX failure
+        raise ValidationError(f"The RTMPose hand model could not load: {exc}") from exc
 
 
 def _estimator():
@@ -94,7 +131,9 @@ def extract_replicated_views(
         capture.release()
         raise ValidationError(f"{video.name}: invalid frame rate or size.")
     model = _estimator()
-    names = CASE_JOINTS
+    hand_model = _hand_estimator()
+    names = ALL_JOINTS
+    body = len(ORIENTATION_JOINTS)
     times, uv, confidence = [], [], []
     previous = -1.0
     try:
@@ -121,12 +160,30 @@ def extract_replicated_views(
                         kp, sc = model.pose_model(np.ascontiguousarray(mirrored), bboxes=[_box(flipped, scale, shift, width, height)])
                         kp = kp[0].copy()
                         kp[:, 0] = width - kp[:, 0]
-                        lookup = {name: WHOLEBODY[MIRROR[name]] for name in names}
+                        lookup = {name: WHOLEBODY[MIRROR[name]] for name in ORIENTATION_JOINTS}
                     else:
                         kp, sc = model.pose_model(frame, bboxes=[_box(box, scale, shift, width, height)])
                         kp = kp[0]
                         lookup = WHOLEBODY
-                    for j, name in enumerate(names):
+                    for position, side in enumerate(("left", "right")):
+                        # In the mirrored image RTMW labels the signer's right hand as its left.
+                        start = HAND_START[("right", "left")[position] if mirror else side]
+                        hand_box = _hand_box(kp[start : start + 21], scale, shift, width, height)
+                        if hand_box is None:
+                            continue
+                        if mirror:
+                            flipped_hand = np.array([width - hand_box[2], hand_box[1], width - hand_box[0], hand_box[3]])
+                            hk, hs = hand_model(np.ascontiguousarray(mirrored), bboxes=[flipped_hand])
+                            hk = hk[0].copy()
+                            hk[:, 0] = width - hk[:, 0]
+                        else:
+                            hk, hs = hand_model(frame, bboxes=[hand_box])
+                            hk = hk[0]
+                        inside = (hk[:, 0] >= 0) & (hk[:, 0] <= width) & (hk[:, 1] >= 0) & (hk[:, 1] <= height)
+                        columns = slice(body + 21 * position, body + 21 * (position + 1))
+                        points[a, columns] = np.where(inside[:, None], hk, np.nan)
+                        scores[a, columns] = np.where(inside, np.clip(hs[0], 0, 1), 0.0)
+                    for j, name in enumerate(ORIENTATION_JOINTS):
                         ids = list(lookup[name])
                         xy = kp[ids]
                         inside = (xy[:, 0] >= 0) & (xy[:, 0] <= width) & (xy[:, 1] >= 0) & (xy[:, 1] <= height)
@@ -149,7 +206,7 @@ def extract_replicated_views(
         "video": video.name, "video_sha256": digest, "frame_rate": fps, "frames": int(len(times)),
         "width": width, "height": height, "pose_model": "rtmlib RTMW (performance)",
         "augmentations": [list(a) for a in augmentations], "joint_names": list(names),
-        "hand_point": "knuckle_centre",
+        "hand_point": "knuckle_centre", "hand_model": "rtmlib RTMPose-m hand5 256x256 on hand crops",
     }
     if cache:
         cache.parent.mkdir(parents=True, exist_ok=True)
@@ -160,7 +217,15 @@ def extract_replicated_views(
 def _views(times, uv, confidence, size, meta):
     # Detector score is not on the 0-1 confidence scale the triangulation gates use; RTMW
     # SimCC scores for visible joints sit around 0.3-1.0, so rescale by a robust maximum.
-    scale = max(float(np.nanpercentile(confidence[0][confidence[0] > 0], 95)) if (confidence[0] > 0).any() else 1.0, 1e-6)
+    # Scaled on the core joints only, so adding joints never changes their confidences.
+    core = confidence[0][:, : len(CASE_JOINTS)]
+    scale = max(float(np.nanpercentile(core[core > 0], 95)) if (core > 0).any() else 1.0, 1e-6)
     normalised = np.clip(confidence / scale, 0, 1)
+    # The hand model's scores have their own scale, so finger columns are normalised on their own.
+    body = len(ORIENTATION_JOINTS)
+    if confidence.shape[-1] > body:
+        hands = confidence[0][:, body:]
+        hand_scale = max(float(np.nanpercentile(hands[hands > 0], 95)) if (hands > 0).any() else 1.0, 1e-6)
+        normalised[..., body:] = np.clip(confidence[..., body:] / hand_scale, 0, 1)
     views = [View(times, uv[a], normalised[a], tuple(int(v) for v in size)) for a in range(len(uv))]
     return views[0], tuple(views[1:]), meta

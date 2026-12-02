@@ -1,0 +1,6 @@
+-r requirements.txt
+# Transcript equivalence (SRT vs audio). torch comes from requirements-validation.txt.
+faster-whisper==1.2.1
+# faster-whisper 1.2.1 passes metadata_errors to av.open, which PyAV 16+ removed.
+av>=11,<16
+sentence-transformers==6.3.0

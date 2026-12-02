@@ -1,0 +1,220 @@
+{
+  "video": "2_Front.mp4",
+  "hand": "right",
+  "points": [
+    "wrist",
+    "thumb base (CMC)",
+    "thumb knuckle (MCP)",
+    "thumb joint (IP)",
+    "thumb tip",
+    "index knuckle (MCP)",
+    "index middle joint (PIP)",
+    "index end joint (DIP)",
+    "index tip",
+    "middle knuckle (MCP)",
+    "middle middle joint (PIP)",
+    "middle end joint (DIP)",
+    "middle tip",
+    "ring knuckle (MCP)",
+    "ring middle joint (PIP)",
+    "ring end joint (DIP)",
+    "ring tip",
+    "pinky knuckle (MCP)",
+    "pinky middle joint (PIP)",
+    "pinky end joint (DIP)",
+    "pinky tip"
+  ],
+  "items": [
+    {
+      "image": "5cc0140f57ed.png",
+      "frame": 449,
+      "time_s": 7.486508722300802,
+      "offset_px": [
+        260,
+        682
+      ],
+      "scale": 2.0
+    },
+    {
+      "image": "8b5979dddf4b.png",
+      "frame": 440,
+      "time_s": 7.336445073078736,
+      "offset_px": [
+        272,
+        697
+      ],
+      "scale": 2.0
+    },
+    {
+      "image": "5045c6c96da1.png",
+      "frame": 412,
+      "time_s": 6.86958038661009,
+      "offset_px": [
+        277,
+        697
+      ],
+      "scale": 2.0
+    },
+    {
+      "image": "561c0286f2e5.png",
+      "frame": 377,
+      "time_s": 6.285999528524282,
+      "offset_px": [
+        270,
+        694
+      ],
+      "scale": 2.0
+    },
+    {
+      "image": "6bb961a7cc77.png",
+      "frame": 349,
+      "time_s": 5.819134842055634,
+      "offset_px": [
+        388,
+        842
+      ],
+      "scale": 2.0
+    },
+    {
+      "image": "8bcefb5ddf24.png",
+      "frame": 477,
+      "time_s": 7.9533734087694485,
+      "offset_px": [
+        272,
+        697
+      ],
+      "scale": 2.0
+    },
+    {
+      "image": "ab8fd832fa3e.png",
+      "frame": 403,
+      "time_s": 6.719516737388025,
+      "offset_px": [
+        264,
+        688
+      ],
+      "scale": 2.0
+    },
+    {
+      "image": "c2501676a2dc.png",
+      "frame": 336,
+      "time_s": 5.602376237623763,
+      "offset_px": [
+        255,
+        684
+      ],
+      "scale": 2.0
+    },
+    {
+      "image": "fd5ebef7aa1c.png",
+      "frame": 368,
+      "time_s": 6.135935879302216,
+      "offset_px": [
+        273,
+        700
+      ],
+      "scale": 2.0
+    },
+    {
+      "image": "8260a4c06292.png",
+      "frame": 458,
+      "time_s": 7.636572371522867,
+      "offset_px": [
+        276,
+        696
+      ],
+      "scale": 2.0
+    },
+    {
+      "image": "420f7dfd1531.png",
+      "frame": 430,
+      "time_s": 7.16970768505422,
+      "offset_px": [
+        276,
+        698
+      ],
+      "scale": 2.0
+    },
+    {
+      "image": "e5637befef1c.png",
+      "frame": 327,
+      "time_s": 5.452312588401697,
+      "offset_px": [
+        377,
+        827
+      ],
+      "scale": 2.0
+    },
+    {
+      "image": "7aa901237a11.png",
+      "frame": 430,
+      "time_s": 7.16970768505422,
+      "offset_px": [
+        276,
+        698
+      ],
+      "scale": 2.0
+    },
+    {
+      "image": "5755bbe4b9c9.png",
+      "frame": 487,
+      "time_s": 8.120110796793965,
+      "offset_px": [
+        276,
+        702
+      ],
+      "scale": 2.0
+    },
+    {
+      "image": "c4a5eabe5a05.png",
+      "frame": 412,
+      "time_s": 6.86958038661009,
+      "offset_px": [
+        277,
+        697
+      ],
+      "scale": 2.0
+    },
+    {
+      "image": "64c74297d3bd.png",
+      "frame": 377,
+      "time_s": 6.285999528524282,
+      "offset_px": [
+        270,
+        694
+      ],
+      "scale": 2.0
+    },
+    {
+      "image": "4fe09126ccde.png",
+      "frame": 387,
+      "time_s": 6.4527369165487976,
+      "offset_px": [
+        273,
+        697
+      ],
+      "scale": 2.0
+    },
+    {
+      "image": "c2ccf42914bf.png",
+      "frame": 449,
+      "time_s": 7.486508722300802,
+      "offset_px": [
+        260,
+        682
+      ],
+      "scale": 2.0
+    },
+    {
+      "image": "ba1a9ee2a214.png",
+      "frame": 496,
+      "time_s": 8.27017444601603,
+      "offset_px": [
+        268,
+        690
+      ],
+      "scale": 2.0
+    }
+  ],
+  "note": "Blind: neither the suit nor the detector is shown. Repeated crops measure the annotator's repeatability."
+}

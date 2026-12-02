@@ -1,0 +1,35 @@
+1
+00:00:00,000 --> 00:00:02,900
+The office will move to the third floor
+
+2
+00:00:03,000 --> 00:00:05,900
+next month. Everyone must pack their desk by
+
+3
+00:00:06,000 --> 00:00:08,900
+Friday evening. The movers will arrive on Saturday
+
+4
+00:00:09,000 --> 00:00:11,900
+at eight. Laptops should be taken home over
+
+5
+00:00:12,000 --> 00:00:14,900
+the weekend. The new floor has two meeting
+
+6
+00:00:15,000 --> 00:00:17,900
+rooms and a kitchen. Work will start again
+
+7
+00:00:18,000 --> 00:00:20,900
+in the new office on Monday. The river
+
+8
+00:00:21,000 --> 00:00:23,900
+rises quickly during the monsoon. Last year the
+
+9
+00:00:24,000 --> 00:00:26,900
+water reached the market in just three hours.

@@ -36,6 +36,15 @@ export const api = {
   analysisFile: (jobId, name, download = false) => `${BASE}/analyses/${encodeURIComponent(jobId)}/files/${encodeURIComponent(name)}${download ? '?download=true' : ''}`,
   health: () => request('/health'),
 
+  transcriptReadiness: () => request('/transcript-equivalence/readiness'),
+  createTranscriptComparison: (subtitle, audio) => {
+    const form = new FormData()
+    form.append('subtitle', subtitle)
+    form.append('audio', audio)
+    return request('/transcript-equivalence', { method: 'POST', body: form })
+  },
+  transcriptStatus: (jobId, signal) => request(`/transcript-equivalence/${encodeURIComponent(jobId)}`, { signal }),
+
   listSigns: ({ q = '', limit = 200 } = {}) =>
     request(`/signs?limit=${limit}${q ? `&q=${encodeURIComponent(q)}` : ''}`),
 
