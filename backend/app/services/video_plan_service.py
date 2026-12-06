@@ -20,6 +20,7 @@ from app.services.compose_service import PLAYABLE_STATUSES, ComposeError, compos
 from app.services.function_words import letter_gloss, match_phrases, may_fingerspell, plan_function_words
 from app.services.live_motion_service import library_version
 from app.services.live_translate_service import _aliases, alias_lookup
+from app.services.play_order_csv import PLAN_KIND as CSV_PLAN_KIND, SIGN_ITEMS, pause_ms, unit_rows
 from app.services.plurals import load_plural_rules, plural_issue, resolve_plural
 from app.services.subtitle_service import TranslationUnit
 from app.services.translate_service import Interpretation, PlaylistItem, interpret, load_registry
@@ -270,6 +271,9 @@ def prepare_plan(plan_id: str) -> None:
             return
         plan.status = "processing"
         session.commit()
+        if any(unit_rows(unit.source_cue_ids) for unit in plan.units):
+            _prepare_play_order(session, plan)
+            return
         try:
             for unit in plan.units:
                 if _stopping.is_set():
@@ -342,6 +346,175 @@ def prepare_plan(plan_id: str) -> None:
         session.commit()
 
 
+CSV_STATUS = "csv-order"
+CSV_PAUSE_STATUS = "csv-pause"
+CSV_BLOCKED_STATUS = "csv-blocked"
+
+
+def _canonical_by_gloss(session: Session) -> dict[str, SignClip]:
+    recordings = session.scalars(
+        select(SignClip).join(Gloss).where(SignClip.is_canonical.is_(True))
+        .order_by(SignClip.created_at.desc(), SignClip.id.desc())
+    ).all()
+    by_gloss: dict[str, SignClip] = {}
+    for clip in recordings:
+        by_gloss.setdefault(clip.gloss.name, clip)
+    return by_gloss
+
+
+def _resolve_play_order_gloss(gloss: str, by_gloss: dict[str, SignClip],
+                              folded: dict[str, list[str]]) -> SignClip | None:
+    """Exact gloss name, else the single library gloss differing only in letter case. Never a
+    similar sign, plural, alias or fingerspelling: the CSV has already made those decisions."""
+    if gloss in by_gloss:
+        return by_gloss[gloss]
+    names = folded.get(gloss.casefold(), [])
+    return by_gloss[names[0]] if len(names) == 1 else None
+
+
+def _step_list(rows: list[dict]) -> str:
+    return ", ".join(f"step {row['step']} {row['gloss']}" for row in rows)
+
+
+def _prepare_play_order(session: Session, plan: VideoPlan) -> None:
+    """Prepare a CSV play-order plan: exact order, no interpretation, nothing silently dropped.
+
+    Every gloss is resolved before anything is composed. If any sign or letter step has no
+    canonical recording, the plan fails at once naming each step, and nothing is played: a
+    sequence missing steps is not the sequence the CSV describes. Otherwise each sign chunk is
+    composed in order (committed as it finishes, so playback can begin early), opening with a
+    transition from the previous chunk's final sign so chunk boundaries stay continuous.
+    """
+    try:
+        by_gloss = _canonical_by_gloss(session)
+        folded: dict[str, list[str]] = {}
+        for name in by_gloss:
+            folded.setdefault(name.casefold(), []).append(name)
+
+        resolved: dict[int, list[tuple[dict, SignClip]]] = {}
+        missing: list[dict] = []
+        for unit in plan.units:
+            rows = unit_rows(unit.source_cue_ids)
+            unit.glosses = [row["gloss"] for row in rows if row["item"] in SIGN_ITEMS]
+            if rows[0]["item"] not in SIGN_ITEMS:
+                continue
+            found, unit_missing = [], []
+            for row in rows:
+                clip = _resolve_play_order_gloss(row["gloss"], by_gloss, folded)
+                if clip is None:
+                    unit_missing.append(row)
+                else:
+                    found.append((row, clip))
+            resolved[unit.id] = found
+            if unit_missing:
+                missing.extend(unit_missing)
+                unit.status = "unsupported"
+                unit.issues = [{
+                    "code": "csv-missing-recording",
+                    "steps": [row["step"] for row in unit_missing],
+                    "sourceWords": [f"{row['gloss']} (step {row['step']})" for row in unit_missing],
+                    "message": "No canonical library recording for " + _step_list(unit_missing) + ".",
+                }]
+
+        if missing:
+            for unit in plan.units:
+                if unit.status == "unsupported":
+                    continue
+                unit.status = CSV_BLOCKED_STATUS
+                unit.issues = [{"code": "csv-blocked", "message":
+                                "Not prepared: the CSV sequence has missing recordings."}]
+            plan.unsupported_units = sum(unit.status == "unsupported" for unit in plan.units)
+            plan.status = "failed"
+            plan.error = (
+                f"CSV playback blocked: {len(missing)} sign step(s) have no canonical recording, "
+                "so the sequence was not played. Missing: " + _step_list(missing[:20])
+                + (f" (+{len(missing) - 20} more)" if len(missing) > 20 else "") + "."
+            )
+            plan.finished_at = dt.datetime.now(dt.UTC)
+            session.commit()
+            return
+        session.commit()
+
+        previous: tuple[str, SignClip] | None = None
+        for unit in plan.units:
+            if _stopping.is_set():
+                raise PreparationStopped(INTERRUPTED_ERROR)
+            rows = unit_rows(unit.source_cue_ids)
+            if rows[0]["item"] not in SIGN_ITEMS:
+                unit.status = CSV_PAUSE_STATUS
+                unit.issues = []
+                session.commit()
+                continue
+            ordered = [(row["gloss"], clip) for row, clip in resolved[unit.id]]
+            unit.fingerspelled_words = list(dict.fromkeys(
+                row["word"] or row["gloss"] for row, _ in resolved[unit.id] if row["item"] == "letter"))
+            issues = [{"code": "csv-play-order", "message":
+                       "Signed exactly in the order given by the CSV; not interpreted by Signora's "
+                       "caption policy."}]
+            mismatched = [
+                f"step {row['step']} {row['gloss']}: CSV names {row['filename']}, canonical "
+                f"recording is {Path(clip.source_csv).name}"
+                for row, clip in resolved[unit.id]
+                if row.get("filename")
+                and row["filename"].casefold() != Path(clip.source_csv).name.casefold()
+            ]
+            if mismatched:
+                issues.append({"code": "csv-recording-mismatch", "details": mismatched, "message":
+                               "Played the canonical recording, which differs from the CSV's "
+                               "filename: " + "; ".join(mismatched) + "."})
+            unreviewed = list(dict.fromkeys(
+                gloss for gloss, clip in ordered
+                if not (clip.qc or {}).get("phases", {}).get("reviewed")))
+            if unreviewed:
+                issues.append({"code": "detected-phase-playback", "glosses": unreviewed, "message":
+                               "Used an automatically detected Sign interval for: "
+                               + ", ".join(unreviewed) + "."})
+            try:
+                composition, _warnings = compose_caption_sequence(ordered, lead_in=previous, csv_transitions=True)
+                payload = composition.to_payload()
+                unit.motion_path = str(_artifact_path(payload, [clip for _, clip in ordered],
+                                                      plan.library_version))
+                unit.motion_duration_ms = int(round(payload["frameCount"] / payload["fps"] * 1000))
+                unit.status = CSV_STATUS
+            except ComposeError as exc:
+                unit.status = "motion-rejected"
+                unit.motion_path = ""
+                issues.append({"code": "motion-rejected", "message": str(exc),
+                               "steps": [row["step"] for row in rows]})
+            unit.issues = issues
+            previous = ordered[-1]
+            session.commit()
+
+        sign_units = [unit for unit in plan.units if unit.status != CSV_PAUSE_STATUS]
+        playable = [unit for unit in sign_units if unit.motion_path]
+        plan.signed_units = len(playable)
+        plan.fingerspelled_units = sum(bool(unit.fingerspelled_words) for unit in playable)
+        plan.function_only_units = 0
+        plan.unsupported_units = len(sign_units) - len(playable)
+        plan.coverage = round(100 * len(playable) / len(sign_units), 1) if sign_units else 100.0
+        plan.status = "ready"
+    except Exception as exc:  # keep background failures visible to the client
+        plan.status = "failed"
+        plan.error = str(exc)
+    plan.finished_at = dt.datetime.now(dt.UTC)
+    session.commit()
+
+
+def _csv_unit(unit: VideoPlanUnit) -> dict | None:
+    rows = unit_rows(unit.source_cue_ids)
+    if rows is None:
+        return None
+    kind = "signs" if rows[0]["item"] in SIGN_ITEMS else "pause"
+    return {
+        # An added fingerspelling hold has no CSV step of its own.
+        "kind": kind, "steps": [row["step"] for row in rows if row["step"] is not None],
+        "items": [row["item"] for row in rows],
+        "motionType": ("fingerspelling" if rows[0]["item"] == "letter" else "sign") if kind == "signs" else None,
+        "pauseMs": pause_ms(rows) if kind == "pause" else 0,
+        "added": any(row.get("added") for row in rows),
+    }
+
+
 def serialize_plan(plan: VideoPlan, session: Session) -> dict:
     stale = (
         plan.policy_version != policy_version()
@@ -349,8 +522,10 @@ def serialize_plan(plan: VideoPlan, session: Session) -> dict:
         or plan.motion_algorithm_version != ALGORITHM_VERSION
         or plan.library_version != library_version(session)
     )
+    csv_units = {unit.id: _csv_unit(unit) for unit in plan.units}
     return {
         "id": plan.id, "status": plan.status, "youtubeVideoId": plan.youtube_video_id,
+        "kind": CSV_PLAN_KIND if any(csv_units.values()) else "captions",
         "language": plan.language, "stale": stale, "error": plan.error,
         "coverage": {
             "percent": plan.coverage, "totalUnits": plan.total_units,
@@ -366,7 +541,10 @@ def serialize_plan(plan: VideoPlan, session: Session) -> dict:
             "text": unit.source_text, "normalizedText": unit.normalized_text,
             "status": unit.status, "glosses": unit.glosses,
             "fingerspelledWords": unit.fingerspelled_words, "issues": unit.issues,
-            "sourceCueIds": unit.source_cue_ids, "motionDurationMs": unit.motion_duration_ms,
+            # A CSV unit's ids are its step numbers; its rows are summarised under "csv".
+            "sourceCueIds": csv_units[unit.id]["steps"] if csv_units[unit.id] else unit.source_cue_ids,
+            "motionDurationMs": unit.motion_duration_ms,
+            **({"csv": csv_units[unit.id]} if csv_units[unit.id] else {}),
             "motionAvailable": bool(unit.motion_path),
             "motionUrl": f"/api/v1/video-plans/{plan.id}/units/{unit.id}/motion" if unit.motion_path else None,
         } for unit in plan.units],

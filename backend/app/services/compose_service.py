@@ -264,7 +264,8 @@ PLAYABLE_STATUSES = frozenset({
 
 
 def _linear_transition(
-    before: LandmarkTake, after: LandmarkTake, fps: float,
+    before: LandmarkTake, after: LandmarkTake, fps: float, *, duration: float = HOLD_SECONDS,
+    eased: bool = False,
 ) -> LandmarkTake:
     """Create a short, deterministic bridge for caption playback.
 
@@ -275,8 +276,10 @@ def _linear_transition(
     playback coordinate system; interpolating a handful of frames avoids a one-frame pose jump while
     retaining the author-reviewed sign itself untouched.
     """
-    frames = max(2, int(round(HOLD_SECONDS * fps)))
+    frames = max(2, int(round(duration * fps)))
     weights = np.linspace(0.0, 1.0, frames + 2, dtype=np.float64)[1:-1]
+    if eased:
+        weights = weights * weights * (3.0 - 2.0 * weights)
 
     def between(left: np.ndarray, right: np.ndarray) -> np.ndarray:
         shape = (frames,) + (1,) * left.ndim
@@ -292,7 +295,10 @@ def _linear_transition(
     )
 
 
-def compose_caption_sequence(clips: list[tuple[str, SignClip]]) -> tuple[Composition, list[str]]:
+def compose_caption_sequence(
+    clips: list[tuple[str, SignClip]], lead_in: tuple[str, SignClip] | None = None,
+    *, csv_transitions: bool = False,
+) -> tuple[Composition, list[str]]:
     """Build a prompt, timestamp-faithful track for one subtitle caption.
 
     This path is intentionally separate from :func:`compose_playable`.  It preserves each
@@ -300,12 +306,17 @@ def compose_caption_sequence(clips: list[tuple[str, SignClip]]) -> tuple[Composi
     signs.  Unlike the authoring composer it never performs an unbounded seam search, which lets
     units become ready while the YouTube video is playing.  The payload is explicitly labelled
     ``caption-linear`` so it is never mistaken for a quality-optimised sentence blend.
+
+    ``lead_in`` names the sign performed immediately before this track when the two are one
+    continuous sequence split into chunks (a CSV play order).  The track then opens with the same
+    bounded transition, starting on the exact final frame of that sign's Sign interval - the pose
+    the avatar is holding when this chunk starts - so a chunk boundary never jumps.
     """
     if not clips:
         raise ComposeError("a caption needs at least one sign with a recording")
 
     raw: list[tuple[str, LandmarkTake]] = []
-    for gloss, clip in clips:
+    for gloss, clip in ([lead_in] if lead_in else []) + list(clips):
         path = landmark_path(clip)
         if not path.exists():
             raise ComposeError(f"{gloss} has no landmark frames; re-ingest the capture for that sign")
@@ -326,23 +337,30 @@ def compose_caption_sequence(clips: list[tuple[str, SignClip]]) -> tuple[Composi
         # For reviewed takes this is exactly the hand-authored Sign range.  For a legacy take,
         # find_phases supplies the conservative detected span instead of silently dropping it.
         signed.append((gloss, slice_frames(track, phases.stroke_start, phases.stroke_end)))
+    previous: tuple[str, LandmarkTake] | None = None
+    if lead_in:
+        previous, signed, raw = signed[0], signed[1:], raw[1:]
 
     pieces: list[LandmarkTake] = []
     segments: list[Segment] = []
     seams: list[dict] = []
     cursor = 0
     for index, (gloss, track) in enumerate(signed):
-        if index:
-            transition = _linear_transition(signed[index - 1][1], track, expected_fps)
+        before = signed[index - 1] if index else previous
+        if before is not None:
+            # The same bounded bridge whether `before` ended this track's previous sign or the
+            # previous chunk (whose final frame is the pose the avatar is holding).
+            transition = _linear_transition(before[1], track, expected_fps,
+                duration=0.18 if csv_transitions else HOLD_SECONDS, eased=csv_transitions)
             pieces.append(transition)
             seams.append({
-                "fromGloss": signed[index - 1][0], "toGloss": gloss,
-                "fromFrame": cursor - 1, "toFrame": cursor + transition.frame_count,
+                "fromGloss": before[0], "toGloss": gloss,
+                "fromFrame": cursor - 1 if index else None, "toFrame": cursor + transition.frame_count,
                 "mode": "caption-linear", "passed": True,
                 "durationMs": int(round(transition.duration * 1000)),
             })
             segments.append(Segment("", cursor, cursor + transition.frame_count,
-                                    "transition", "caption-linear"))
+                                    "transition", "caption-linear" if index else "csv-lead-in"))
             cursor += transition.frame_count
         pieces.append(track)
         segments.append(Segment(gloss, cursor, cursor + track.frame_count, "sign",

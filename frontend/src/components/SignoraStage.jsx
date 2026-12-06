@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Unity, useUnityContext } from 'react-unity-webgl'
 import SignoraPlayer from '../unity/SignoraPlayer'
+import { createSignsure } from '../unity/signsureApi'
 import { api } from '../api/client'
 
 // The build shipped in SignoraAvatarTracking/WebBuild, symlinked into public/unity.
@@ -13,7 +14,7 @@ const BUILD = '/unity/Build/WebBuild'
  * jslib calls - `SignoraUnityReady` and `SignoraCalibrationState` - rather than react-unity-webgl's
  * event system, so those are wired up here directly.
  */
-export default function SignoraStage({ onSignStart, onIdle, onStatus }) {
+export default function SignoraStage({ onSignStart, onIdle, onStatus, onEntryStart, onEntryEnd }) {
   const { unityProvider, sendMessage, isLoaded, loadingProgression } = useUnityContext({
     loaderUrl: `${BUILD}.loader.js`,
     dataUrl: `${BUILD}.data`,
@@ -26,8 +27,8 @@ export default function SignoraStage({ onSignStart, onIdle, onStatus }) {
   const handlers = useRef({})
 
   useEffect(() => {
-    handlers.current = { onSignStart, onIdle, onStatus }
-  }, [onSignStart, onIdle, onStatus])
+    handlers.current = { onSignStart, onIdle, onStatus, onEntryStart, onEntryEnd }
+  }, [onSignStart, onIdle, onStatus, onEntryStart, onEntryEnd])
 
   const report = useCallback((next) => {
     setStatus(next)
@@ -56,26 +57,12 @@ export default function SignoraStage({ onSignStart, onIdle, onStatus }) {
     playerRef.current = player
     player.onSignStart = (gloss, occurrence) => handlers.current.onSignStart?.(gloss, occurrence)
     player.onFinished = () => handlers.current.onIdle?.()
+    player.onEntryStart = (entry) => handlers.current.onEntryStart?.(entry)
+    player.onEntryEnd = (entry) => handlers.current.onEntryEnd?.(entry)
     player.onCalibrated = (state) => report(`calibrated:${state}`)
     player.onCalibrationFailed = (message) => report(`error:${message}`)
 
-    window.signsure = {
-      calibrate: (payload) => {
-        player.setCalibrationPose(payload)
-        player.calibrate()
-      },
-      play: (track) => player.play(track),
-      enqueue: (track, sequence, tag) => player.enqueue(track, sequence, tag),
-      cancelQueued: (tag) => player.cancelQueued(tag),
-      queuedDurationMs: () => player.queuedDurationMs(),
-      clear: () => player.clear(),
-      pause: () => player.pause(),
-      resume: () => player.resume(),
-      resetToIdle: () => player.resetToIdle(),
-      setPlaybackRate: (rate) => player.setPlaybackRate(rate),
-      isCalibrated: () => player.calibrated,
-      isPlaying: () => Boolean(player.track),
-    }
+    window.signsure = createSignsure(player)
 
     // Calibrate here rather than from the app shell: the player only exists once Unity has
     // loaded, and the runtime's ready callback can fire before an outside effect would see it.

@@ -1,5 +1,6 @@
-import { assertPayloadShape, buildFrame } from './canonicalFrame.js'
+import { ARKIT_BLENDSHAPES, assertPayloadShape, buildFrame } from './canonicalFrame.js'
 import { faceForward, facingReference } from './facing.js'
+import { assertPackedShape, isPackedMotion, samplePacked } from './packedMotion.js'
 
 const RUNTIME_OBJECT = 'SignoraTrackingRuntime'
 
@@ -52,6 +53,14 @@ export default class SignoraPlayer {
     this.activeMarker = -1
     this.externalPlaybackRate = 1
     this.motionPlaybackRate = 1
+    // Speed per class of queued entry (e.g. { sign: 2.5, fingerspelling: 1 }). An entry enqueued
+    // with a `rateClass` plays at that class's speed instead of `externalPlaybackRate`, so chunks
+    // of different kinds can sit in one queue and each keep its own speed. A hold is never scaled.
+    this.classRates = {}
+    this.entryRate = 1
+    this.currentEntry = null
+    this.onEntryStart = null
+    this.onEntryEnd = null
   }
 
   /** A single pose held during calibration; becomes the avatar's zero. */
@@ -154,9 +163,23 @@ export default class SignoraPlayer {
     this.enqueue(payload)
   }
 
-  /** Append a validated motion chunk without restarting the current avatar stream. */
-  enqueue(payload, sequence = null, tag = null) {
-    assertPayloadShape(payload)
+  /**
+   * Append a validated motion chunk without restarting the current avatar stream.
+   *
+   * `options.rateClass` plays the chunk at `classRates[rateClass]`; `options.entryId` names it in
+   * `onEntryStart` / `onEntryEnd`, which fire as it starts and ends on screen. A chunk may be
+   * packed (see packedMotion.js) or nested.
+   */
+  enqueue(payload, sequence = null, tag = null, { rateClass = null, entryId = null } = {}) {
+    if (isPackedMotion(payload)) {
+      assertPackedShape(payload)
+      if (payload.faceBlendshapeNames !== undefined
+          && payload.faceBlendshapeNames.some((name, index) => name !== ARKIT_BLENDSHAPES[index])) {
+        throw new Error('Landmark payload is unusable: faceBlendshapeNames must use the canonical ARKit order')
+      }
+    } else {
+      assertPayloadShape(payload)
+    }
     // A rest-pose fallback and a reviewed recording's labelled settle are validated tracks too;
     // anything else (including "rejected") failed transition validation.
     if (payload.blendQuality && !['direct', 'neutral-fallback', 'reviewed-direct', 'caption-linear'].includes(payload.blendQuality.status)) {
@@ -166,7 +189,27 @@ export default class SignoraPlayer {
       throw new Error('Avatar calibration must complete before playback starts.')
     }
     if (payload.neutral) this.setIdlePose(payload.neutral)
-    const entry = { payload, sequence, tag }
+    this.#push({ payload, sequence, tag, rateClass, entryId })
+  }
+
+  /**
+   * Queue a hold: the avatar keeps the pose it has reached for `durationMs` of unpaused wall-clock
+   * time, then the next queued entry starts in the same animation frame. Never scaled by any
+   * playback rate, so a 0.5 s hold is 0.5 s at every signing speed.
+   */
+  enqueueHold(durationMs, sequence = null, tag = null, { entryId = null } = {}) {
+    const holdMs = Number(durationMs)
+    if (!Number.isFinite(holdMs) || holdMs <= 0) throw new Error(`Invalid hold duration ${durationMs}.`)
+    if (!this.calibrated) {
+      throw new Error('Avatar calibration must complete before playback starts.')
+    }
+    // Expressed as a track of `holdMs` frames at 1000 fps so every duration, pause and handoff
+    // calculation treats it exactly like motion.
+    this.#push({ payload: { hold: true, holdMs, fps: 1000, frameCount: holdMs, segments: [] }, sequence, tag,
+      rateClass: null, entryId, hold: true })
+  }
+
+  #push(entry) {
     if (this.track) {
       this.queue.push(entry)
     } else {
@@ -175,9 +218,54 @@ export default class SignoraPlayer {
     this.#ensureLoop()
   }
 
+  /** The speed an entry plays at, before any per-motion timing (`motionPlaybackRate`). */
+  #rateFor(entry) {
+    if (entry?.hold) return 1
+    if (entry?.rateClass) {
+      const rate = Number(this.classRates[entry.rateClass])
+      return Number.isFinite(rate) && rate > 0 ? rate : 1
+    }
+    return this.externalPlaybackRate
+  }
+
+  /** Change the current entry's speed without moving its current position. */
+  #retime(entryRate) {
+    const now = performance.now()
+    if (this.track && this.pausedAt === null) {
+      const elapsedSourceSeconds = Math.max(0, now - this.startedAt) / 1000 * this.playbackRate
+      this.entryRate = entryRate
+      this.playbackRate = this.motionPlaybackRate * this.entryRate
+      this.startedAt = now - elapsedSourceSeconds / this.playbackRate * 1000
+      return
+    }
+    if (this.track && this.pausedAt !== null) {
+      const elapsedSourceSeconds = Math.max(0, this.pausedAt - this.startedAt) / 1000 * this.playbackRate
+      this.entryRate = entryRate
+      this.playbackRate = this.motionPlaybackRate * this.entryRate
+      this.startedAt = this.pausedAt - elapsedSourceSeconds / this.playbackRate * 1000
+      return
+    }
+    this.entryRate = entryRate
+    this.playbackRate = this.motionPlaybackRate * this.entryRate
+  }
+
+  /** Speeds for queued entries by class. Takes effect immediately for the entry on screen. */
+  setRateClasses(rates) {
+    const next = { ...this.classRates }
+    for (const [name, value] of Object.entries(rates ?? {})) {
+      const rate = Number(value)
+      if (Number.isFinite(rate) && rate > 0) next[name] = rate
+    }
+    this.classRates = next
+    if (this.currentEntry?.rateClass) this.#retime(this.#rateFor(this.currentEntry))
+    return { ...this.classRates }
+  }
+
   #startEntry(entry, startedAt) {
+    this.currentEntry = entry
     this.track = entry.payload
-    this.faceBlendshapeNames = entry.payload.faceBlendshapeNames ?? []
+    // A hold keeps streaming the previous pose, face included, so it keeps its channel names.
+    if (!entry.hold) this.faceBlendshapeNames = entry.payload.faceBlendshapeNames ?? []
     this.currentSequence = entry.sequence
     this.currentTag = entry.tag
     const durationMs = entry.payload.frameCount / entry.payload.fps * 1000
@@ -190,7 +278,8 @@ export default class SignoraPlayer {
       : entry.tag === 'live-motion' && Number.isFinite(targetMs) && targetMs > 0
         ? Math.max(1, Math.min(1.5, entry.payload.maxPlaybackRate ?? 1,
           Math.max(durationMs / Math.max(targetMs, 250), 1 + upcomingMs / 5000))) : 1
-    this.playbackRate = this.motionPlaybackRate * this.externalPlaybackRate
+    this.entryRate = this.#rateFor(entry)
+    this.playbackRate = this.motionPlaybackRate * this.entryRate
     this.segments = entry.payload.segments ?? []
     this.segmentIndex = -1
     this.reportedSigns.clear()
@@ -206,7 +295,8 @@ export default class SignoraPlayer {
     if (document.hidden) this.pauseReasons.add('visibility')
     this.pausedAt = this.pauseReasons.size ? startedAt : null
     this.#watchVisibility()
-    this.frameIndex = 0
+    if (!entry.hold) this.frameIndex = 0
+    if (entry.entryId != null) this.onEntryStart?.({ entryId: entry.entryId, sequence: entry.sequence, tag: entry.tag })
   }
 
   cancelQueued(tag) {
@@ -254,20 +344,15 @@ export default class SignoraPlayer {
     this.#setPaused('media', false)
   }
 
-  /** Keep wall-clock avatar speed aligned with the video's user-selected playback speed. */
+  /**
+   * Keep wall-clock avatar speed aligned with the video's user-selected playback speed. Entries
+   * queued with a rate class or as a hold keep their own speed.
+   */
   setPlaybackRate(rate) {
     const next = Number(rate)
     if (!Number.isFinite(next) || next <= 0) return
-    const now = performance.now()
-    if (this.track && this.pausedAt === null) {
-      const elapsedSourceSeconds = Math.max(0, now - this.startedAt) / 1000 * this.playbackRate
-      this.externalPlaybackRate = next
-      this.playbackRate = this.motionPlaybackRate * this.externalPlaybackRate
-      this.startedAt = now - elapsedSourceSeconds / this.playbackRate * 1000
-      return
-    }
     this.externalPlaybackRate = next
-    this.playbackRate = this.motionPlaybackRate * this.externalPlaybackRate
+    if (!this.track || (!this.currentEntry?.hold && !this.currentEntry?.rateClass)) this.#retime(next)
   }
 
   resetToIdle() {
@@ -280,6 +365,7 @@ export default class SignoraPlayer {
     this.pausedAt = null
     this.pauseReasons.clear()
     this.track = null
+    this.currentEntry = null
     this.queue = []
     this.segments = []
     this.segmentIndex = -1
@@ -339,6 +425,7 @@ export default class SignoraPlayer {
 
   /** Linear blend between the two frames bracketing a time, so playback is not quantised to rAF. */
   #sample(time) {
+    if (isPackedMotion(this.track)) return samplePacked(this.track, time)
     const { pose, leftHand, rightHand, faceBlendshapes, frameCount, fps } = this.track
     const exact = Math.max(time * fps, 0)
     const i = Math.min(Math.floor(exact), frameCount - 1)
@@ -387,6 +474,12 @@ export default class SignoraPlayer {
     while (this.track) {
       const elapsed = ((this.pausedAt ?? now) - this.startedAt) / 1000 * this.playbackRate
       const duration = this.track.frameCount / this.track.fps
+      if (elapsed < duration && this.track.hold) {
+        // Holding still: keep streaming the pose already reached, so Unity never goes stale.
+        const resting = this.lastPose ?? this.idlePose ?? this.calibrationPose
+        this.#emit(resting.pose, resting.leftHand, resting.rightHand, resting.faceBlendshapes, 'playing')
+        return
+      }
       if (elapsed < duration) {
         const frame = this.#sample(elapsed)
         this.frameIndex = frame.index
@@ -395,17 +488,22 @@ export default class SignoraPlayer {
         this.#emit(frame.pose, frame.leftHand, frame.rightHand, frame.faceBlendshapes, 'playing')
         return
       }
-      const final = this.#sample((this.track.frameCount - 1) / this.track.fps)
-      this.#announce(this.track.frameCount - 1)
-      this.lastPose = final
-      this.frameIndex = final.index
+      if (!this.track.hold) {
+        const final = this.#sample((this.track.frameCount - 1) / this.track.fps)
+        this.#announce(this.track.frameCount - 1)
+        this.lastPose = final
+        this.frameIndex = final.index
+      }
       const spilloverMs = Math.max(elapsed - duration, 0) * 1000 / this.playbackRate
+      const ended = this.currentEntry
+      if (ended?.entryId != null) this.onEntryEnd?.({ entryId: ended.entryId, sequence: ended.sequence, tag: ended.tag })
       const next = this.queue.shift()
       if (next) {
         this.#startEntry(next, now - spilloverMs)
         continue
       }
       this.track = null
+      this.currentEntry = null
       this.segments = []
       this.segmentIndex = -1
       this.currentSequence = null

@@ -13,6 +13,9 @@ from app.core.config import settings
 from app.core.db import get_session
 from app.models import VideoPlan, VideoPlanUnit
 from app.services.subtitle_service import MAX_SUBTITLE_BYTES, SubtitleError, build_translation_units, parse_subtitles
+from app.services.play_order_csv import (
+    build_play_order_units, is_play_order_filename, parse_play_order, plan_hash,
+)
 from app.services.video_plan_service import create_plan, serialize_plan, start_preparation
 
 router = APIRouter(tags=["video signing"])
@@ -57,11 +60,17 @@ async def post_video_plan(
     try:
         video_id = youtube_video_id(youtube_url)
         payload = await subtitle.read(MAX_SUBTITLE_BYTES + 1)
-        cues = parse_subtitles(subtitle.filename or "subtitles.srt", payload)
-        units = build_translation_units(cues)
+        if is_play_order_filename(subtitle.filename):
+            # An explicit sign order: never run through caption interpretation (see play_order_csv).
+            units = build_play_order_units(parse_play_order(payload))
+            subtitle_hash = plan_hash(payload)
+        else:
+            cues = parse_subtitles(subtitle.filename or "subtitles.srt", payload)
+            units = build_translation_units(cues)
+            subtitle_hash = hashlib.sha256(payload).hexdigest()
     except (ValueError, SubtitleError) as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
-    plan, reused = create_plan(session, video_id, hashlib.sha256(payload).hexdigest(), units)
+    plan, reused = create_plan(session, video_id, subtitle_hash, units)
     if not reused:
         # Not a request background task: those hold up server shutdown until they finish.
         start_preparation(plan.id)

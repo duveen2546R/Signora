@@ -48,6 +48,15 @@ export const DEFAULTS = {
    */
   playbackMode: 'play-together',
 
+  /**
+   * Avatar speed for a CSV play-order sequence (multiplies the recorded signing speed; the
+   * 0.5 s word pauses are never scaled). 1 = natural speed. 2.5 was chosen for the lesson 6
+   * test (measured: 7:16 for the full 502-step CSV). The overlay's Sign speed menu overrides it
+   * and saves the choice.
+   */
+  csvSpeed: 2.5,
+  csvFingerspellingSpeed: 1,
+
   /** Scheduler policy used by 'play-together'. */
   overrunPolicy: 'continue',
 

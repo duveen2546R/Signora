@@ -15,6 +15,7 @@
 
 import { DEFAULTS, loadConfig } from './src/config.js'
 import { loadBundledSubtitle } from './src/captions/bundled.js'
+import { encodePackedMotion, packMotion } from './vendor/packedMotion.js'
 
 async function apiBase() {
   const config = await loadConfig()
@@ -48,8 +49,10 @@ async function createVideoPlan({ youtubeUrl, vtt, filename = 'captions.vtt' }) {
   const base = await apiBase()
   const form = new FormData()
   form.append('youtube_url', youtubeUrl)
-  // The backend picks its SRT or WebVTT parser from the filename's extension.
-  const type = filename.toLowerCase().endsWith('.srt') ? 'application/x-subrip' : 'text/vtt'
+  // The backend picks its SRT, WebVTT or CSV play-order parser from the filename's extension.
+  const lower = filename.toLowerCase()
+  const type = lower.endsWith('.srt') ? 'application/x-subrip'
+    : lower.endsWith('.csv') ? 'text/csv' : 'text/vtt'
   form.append('subtitle', new Blob([vtt], { type }), filename)
   const response = await fetch(`${base}/video-plans`, { method: 'POST', body: form })
   if (!response.ok) throw new Error(await readError(response))
@@ -80,6 +83,16 @@ async function getUnitMotion(motionUrl) {
 }
 
 /**
+ * One unit's composed motion, packed into flat float32 channels and base64-encoded for the
+ * JSON-only runtime messaging channel. Doing the parse and pack here, in the worker, keeps that
+ * work off the YouTube page's main thread; the content script only decodes the channels and hands
+ * them to the avatar iframe as transferable buffers (see vendor/packedMotion.js for why).
+ */
+async function getPackedUnitMotion(motionUrl) {
+  return encodePackedMotion(packMotion(await getUnitMotion(motionUrl)))
+}
+
+/**
  * The bundled lesson SRT for a known playlist video, or null. Read through the extension's own
  * URLs, which the service worker may fetch without web_accessible_resources; the content script
  * running on youtube.com has no access to these files or to the user's filesystem.
@@ -99,7 +112,9 @@ function getBundledSubtitle({ videoId }) {
   return loadBundledSubtitle(videoId, readExtensionText)
 }
 
-const HANDLERS = { health, createVideoPlan, getVideoPlan, getUnitMotion, getBundledSubtitle }
+const HANDLERS = {
+  health, createVideoPlan, getVideoPlan, getUnitMotion, getPackedUnitMotion, getBundledSubtitle,
+}
 
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   const handler = message && HANDLERS[message.type]

@@ -8,7 +8,9 @@
  *   vendor/YouTubeSignScheduler.js
  *   src/media/youtube-media.js
  *   src/avatar/adapter.js
+ *   vendor/packedMotion.js
  *   src/avatar/unity-iframe.js
+ *   src/plan/csv-sequence.js
  *   src/overlay/overlay.js
  *   src/plan/progressive.js
  *   src/main.js
@@ -81,6 +83,15 @@ const DEFAULTS = {
    *                     resumed when the sign finishes.
    */
   playbackMode: 'play-together',
+
+  /**
+   * Avatar speed for a CSV play-order sequence (multiplies the recorded signing speed; the
+   * 0.5 s word pauses are never scaled). 1 = natural speed. 2.5 was chosen for the lesson 6
+   * test (measured: 7:16 for the full 502-step CSV). The overlay's Sign speed menu overrides it
+   * and saves the choice.
+   */
+  csvSpeed: 2.5,
+  csvFingerspellingSpeed: 1,
 
   /** Scheduler policy used by 'play-together'. */
   overrunPolicy: 'continue',
@@ -1626,6 +1637,236 @@ class MockAvatarAdapter extends AvatarAdapter {
   __x.MockAvatarAdapter = MockAvatarAdapter;
 });
 
+__def("vendor/packedMotion.js", function (__x, __req) {
+/**
+ * Packed landmark motion: the same track as a composed motion payload, with each channel stored
+ * as one flat Float32Array instead of nested `[frame][landmark][xyz]` arrays.
+ *
+ * Why it exists: a composed chunk is a few hundred thousand tiny JS arrays. Handing that to the
+ * avatar iframe with `postMessage` structured-clones every one of them on the iframe's main thread
+ * (measured: ~45 ms for a 20 s chunk, ~190 ms for a 65 s one, before GC), and that thread is the
+ * one streaming frames to Unity. Unity blends to its bind pose once its newest frame is 0.2 s
+ * old, so a long enough clone shows up as a frozen avatar followed by a T-pose flash. Flat typed
+ * arrays clone as a single memory copy (or move, with a transfer list), so a chunk can be queued
+ * on the avatar while another is playing without disturbing it.
+ *
+ * The samples are bit-for-bit the recorded values rounded to float32 (about 7 significant digits),
+ * so the motion itself is unchanged.
+ *
+ * Shared by the Signora frontend (SignoraPlayer) and, through extension/tools/sync-vendor.mjs, the
+ * Chrome extension's service worker and content script. Framework-free and DOM-free.
+ */
+
+const PACKED_MOTION_VERSION = 1
+
+// Channel name in a composed payload -> [field in a packed payload, values per frame].
+const CHANNELS = [
+  ['pose', 'poseData', 33 * 3],
+  ['leftHand', 'leftHandData', 21 * 3],
+  ['rightHand', 'rightHandData', 21 * 3],
+]
+const FACE = ['faceBlendshapes', 'faceData', 52]
+
+function isPackedMotion(payload) {
+  return Boolean(payload) && payload.packed === PACKED_MOTION_VERSION
+}
+
+function flatten(frames, width, frameCount) {
+  const out = new Float32Array(frameCount * width)
+  let k = 0
+  for (let f = 0; f < frameCount; f += 1) {
+    const frame = frames[f]
+    for (let p = 0; p < frame.length; p += 1) {
+      const point = frame[p]
+      if (typeof point === 'number') {
+        out[k] = point
+        k += 1
+      } else {
+        out[k] = point[0]
+        out[k + 1] = point[1]
+        out[k + 2] = point[2]
+        k += 3
+      }
+    }
+  }
+  if (k !== out.length) throw new Error(`Cannot pack motion: expected ${out.length} values, found ${k}.`)
+  return out
+}
+
+/**
+ * Pack a composed motion payload. Everything other than the landmark channels (segments,
+ * blendQuality, timing hints, a neutral pose, ...) is carried across unchanged.
+ */
+function packMotion(motion) {
+  if (isPackedMotion(motion)) return motion
+  const frameCount = Number(motion?.frameCount)
+  if (!Number.isInteger(frameCount) || frameCount < 1) throw new Error('Cannot pack motion: invalid frameCount.')
+  const packed = { ...motion, packed: PACKED_MOTION_VERSION }
+  for (const [name, field, width] of CHANNELS) {
+    if (!Array.isArray(motion[name]) || motion[name].length !== frameCount) {
+      throw new Error(`Cannot pack motion: ${name} does not have ${frameCount} frames.`)
+    }
+    packed[field] = flatten(motion[name], width, frameCount)
+    delete packed[name]
+  }
+  const [faceName, faceField, faceWidth] = FACE
+  if (Array.isArray(motion[faceName])) {
+    packed[faceField] = flatten(motion[faceName], faceWidth, frameCount)
+  }
+  delete packed[faceName]
+  return packed
+}
+
+/** The ArrayBuffers of a packed motion, for a postMessage transfer list. */
+function packedBuffers(packed) {
+  return [...CHANNELS.map(([, field]) => field), FACE[1]]
+    .map((field) => packed[field]?.buffer)
+    .filter((buffer) => buffer instanceof ArrayBuffer)
+}
+
+function toBase64(floats) {
+  const bytes = new Uint8Array(floats.buffer, floats.byteOffset, floats.byteLength)
+  if (typeof bytes.toBase64 === 'function') return bytes.toBase64()
+  let binary = ''
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    binary += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000))
+  }
+  return btoa(binary)
+}
+
+function fromBase64(text) {
+  let bytes
+  if (typeof Uint8Array.fromBase64 === 'function') {
+    bytes = Uint8Array.fromBase64(text)
+  } else {
+    const binary = atob(text)
+    bytes = new Uint8Array(binary.length)
+    for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i)
+  }
+  // A fresh, aligned buffer of exactly this channel, so it can be transferred on its own.
+  return new Float32Array(bytes.buffer, bytes.byteOffset, bytes.byteLength / 4)
+}
+
+/**
+ * JSON-safe form of a packed motion (each channel as base64 text), for channels that only carry
+ * JSON such as chrome.runtime messaging between the extension's service worker and content script.
+ */
+function encodePackedMotion(packed) {
+  const encoded = { ...packed, encoding: 'base64-f32le' }
+  for (const field of [...CHANNELS.map(([, f]) => f), FACE[1]]) {
+    if (packed[field]) encoded[field] = toBase64(packed[field])
+  }
+  return encoded
+}
+
+function decodePackedMotion(encoded) {
+  if (!encoded || encoded.packed !== PACKED_MOTION_VERSION || encoded.encoding !== 'base64-f32le') {
+    throw new Error('Not an encoded packed motion.')
+  }
+  const packed = { ...encoded }
+  delete packed.encoding
+  for (const field of [...CHANNELS.map(([, f]) => f), FACE[1]]) {
+    if (typeof encoded[field] === 'string') packed[field] = fromBase64(encoded[field])
+  }
+  return packed
+}
+
+/** The packed counterpart of canonicalFrame.assertPayloadShape: same rules, flat storage. */
+function assertPackedShape(packed) {
+  const problems = []
+  const frameCount = packed?.frameCount
+  if (!Number.isInteger(frameCount) || frameCount < 1) problems.push('invalid frameCount')
+  if (!Number.isFinite(packed?.fps) || !(packed.fps > 0)) problems.push(`invalid fps ${packed?.fps}`)
+  const checkChannel = (field, width, range = null) => {
+    const data = packed?.[field]
+    if (!(data instanceof Float32Array) || data.length !== frameCount * width) {
+      problems.push(`${field} must hold ${frameCount} frames of ${width} values`)
+      return
+    }
+    for (let i = 0; i < data.length; i += 1) {
+      const value = data[i]
+      if (!Number.isFinite(value) || (range && (value < range[0] || value > range[1]))) {
+        problems.push(`${field} contains invalid values`)
+        return
+      }
+    }
+  }
+  for (const [, field, width] of CHANNELS) checkChannel(field, width)
+  if (packed?.faceData !== undefined || packed?.faceBlendshapeNames !== undefined) {
+    if (!Array.isArray(packed?.faceBlendshapeNames) || packed.faceBlendshapeNames.length !== FACE[2]) {
+      problems.push(`faceBlendshapeNames must list ${FACE[2]} channels`)
+    }
+    checkChannel(FACE[1], FACE[2], [0, 1])
+  }
+  if (packed?.segments) {
+    let cursor = 0
+    for (const segment of packed.segments) {
+      if (!Number.isInteger(segment.startFrame) || !Number.isInteger(segment.endFrame)
+          || segment.startFrame !== cursor || segment.endFrame <= segment.startFrame) problems.push('invalid segment coverage')
+      cursor = segment.endFrame
+    }
+    if (cursor !== frameCount) problems.push('segments do not cover the full track')
+  }
+  if (problems.length) throw new Error(`Landmark payload is unusable: ${[...new Set(problems)].join('; ')}`)
+}
+
+function points(data, width, i, j, f) {
+  const count = width / 3
+  const a = i * width
+  const b = j * width
+  const out = new Array(count)
+  for (let p = 0; p < count; p += 1) {
+    const x = a + p * 3
+    const y = b + p * 3
+    out[p] = f <= 0 || i === j
+      ? [data[x], data[x + 1], data[x + 2]]
+      : [
+          data[x] + (data[y] - data[x]) * f,
+          data[x + 1] + (data[y + 1] - data[x + 1]) * f,
+          data[x + 2] + (data[y + 2] - data[x + 2]) * f,
+        ]
+  }
+  return out
+}
+
+function scalars(data, width, i, j, f) {
+  const out = new Array(width)
+  for (let k = 0; k < width; k += 1) {
+    const a = data[i * width + k]
+    out[k] = f <= 0 || i === j ? a : a + (data[j * width + k] - a) * f
+  }
+  return out
+}
+
+/**
+ * The pose at `time` seconds, linearly blended between the two bracketing frames - the same
+ * result SignoraPlayer's sampler gives for the nested form of this track.
+ */
+function samplePacked(packed, time) {
+  const { frameCount, fps } = packed
+  const exact = Math.max(time * fps, 0)
+  const i = Math.min(Math.floor(exact), frameCount - 1)
+  const j = Math.min(i + 1, frameCount - 1)
+  const f = exact - i
+  return {
+    index: i,
+    pose: points(packed.poseData, CHANNELS[0][2], i, j, f),
+    leftHand: points(packed.leftHandData, CHANNELS[1][2], i, j, f),
+    rightHand: points(packed.rightHandData, CHANNELS[2][2], i, j, f),
+    faceBlendshapes: packed.faceData ? scalars(packed.faceData, FACE[2], i, j, f) : null,
+  }
+}
+
+  __x.PACKED_MOTION_VERSION = PACKED_MOTION_VERSION;
+  __x.isPackedMotion = isPackedMotion;
+  __x.packMotion = packMotion;
+  __x.packedBuffers = packedBuffers;
+  __x.encodePackedMotion = encodePackedMotion;
+  __x.decodePackedMotion = decodePackedMotion;
+  __x.assertPackedShape = assertPackedShape;
+  __x.samplePacked = samplePacked;
+});
+
 __def("src/avatar/unity-iframe.js", function (__x, __req) {
 /**
  * Unity WebGL avatar adapter, driven through an iframe + postMessage.
@@ -1647,16 +1888,23 @@ __def("src/avatar/unity-iframe.js", function (__x, __req) {
  * Protocol, extension -> host page:
  *   { signora: 'cmd', id, method: 'play'|'pause'|'resume'|'clear'|'resetToIdle'
  *                            |'setPlaybackRate'|'seek'|'isPlaying'|'ping', args: [...] }
+ *   Queue commands (only when the host's `capabilities` ack reports them - see supportsQueue):
+ *     'enqueueEntry' [motion, { entryId, rateClass }]   motion may be packed (vendor/packedMotion.js);
+ *                                                        its buffers are transferred, not copied
+ *     'enqueueHold'  [durationMs, { entryId }]           a rate-independent hold
+ *     'setRateClasses' [{ sign, fingerspelling }]        speed per entry class
  * Host page -> extension:
  *   { signora: 'ready' }                       once window.signsure is calibrated
  *   { signora: 'ack', id, value }              result of a command
  *   { signora: 'event', name: 'finished', playId }  playback drained (SignoraPlayer.onFinished);
  *                                              `playId` is the id of the 'play' command it ends
  *   { signora: 'event', name: 'sign', gloss, occurrenceIndex }
+ *   { signora: 'event', name: 'entry-start'|'entry-end', entryId }   a queued entry on screen
  */
 
 const { AvatarAdapter } = __req("src/avatar/adapter.js");
 const { log, warn } = __req("src/config.js");
+const { isPackedMotion, packMotion, packedBuffers } = __req("vendor/packedMotion.js");
 
 const READY_TIMEOUT_MS = 60000
 
@@ -1683,6 +1931,10 @@ class UnityIframeAvatarAdapter extends AvatarAdapter {
     // Id of the 'play' command now on screen: a `finished` event for an earlier one is stale.
     this.playId = null
     this.lastError = null
+    // Set from the host's `capabilities` reply once it is ready. False for an older host page,
+    // which then gets the one-motion-at-a-time 'play' protocol.
+    this.queueSupported = false
+    this.entryListeners = new Set()
 
     this.onMessage = this.onMessage.bind(this)
   }
@@ -1721,7 +1973,12 @@ class UnityIframeAvatarAdapter extends AvatarAdapter {
     })
 
     this.mount.appendChild(frame)
-    return this.readyPromise
+    await this.readyPromise
+    const capabilities = await this.#send('capabilities', [], { expectAck: true })
+    this.queueSupported = Boolean(capabilities?.queue && capabilities?.packed && capabilities?.holds
+      && capabilities?.rateClasses)
+    log('unity host capabilities', capabilities)
+    return this
   }
 
   onMessage(event) {
@@ -1737,6 +1994,7 @@ class UnityIframeAvatarAdapter extends AvatarAdapter {
       const entry = this.pending.get(data.id)
       if (entry) {
         this.pending.delete(data.id)
+        clearTimeout(entry.timer)
         entry.resolve(entry.raw ? data : data.value)
       }
       return
@@ -1752,6 +2010,9 @@ class UnityIframeAvatarAdapter extends AvatarAdapter {
       } else if (data.name === 'sign') {
         this.activeGloss = data.gloss ?? null
         this.#emit('sign')
+      } else if (data.name === 'entry-start' || data.name === 'entry-end') {
+        const phase = data.name === 'entry-start' ? 'start' : 'end'
+        for (const listener of [...this.entryListeners]) listener(phase, data.entryId)
       }
     }
   }
@@ -1772,7 +2033,7 @@ class UnityIframeAvatarAdapter extends AvatarAdapter {
     })
   }
 
-  #send(method, args = [], { expectAck = false, raw = false, onId = null } = {}) {
+  #send(method, args = [], { expectAck = false, raw = false, onId = null, transfer = [] } = {}) {
     if (!this.frame?.contentWindow) {
       warn('unity frame is not mounted; dropping', method)
       return expectAck ? Promise.resolve(undefined) : undefined
@@ -1782,16 +2043,69 @@ class UnityIframeAvatarAdapter extends AvatarAdapter {
     onId?.(id)
     const message = { signora: 'cmd', id, method, args }
     if (!expectAck) {
-      this.frame.contentWindow.postMessage(message, this.origin)
+      this.frame.contentWindow.postMessage(message, this.origin, transfer)
       return undefined
     }
     return new Promise((resolve) => {
-      this.pending.set(id, { resolve, raw })
-      this.frame.contentWindow.postMessage(message, this.origin)
-      setTimeout(() => {
+      const timer = setTimeout(() => {
         if (this.pending.delete(id)) resolve(undefined)
       }, 2000)
+      this.pending.set(id, { resolve, raw, timer })
+      this.frame.contentWindow.postMessage(message, this.origin, transfer)
     })
+  }
+
+  // --- queue protocol (gap-free sequences) ----------------------------------------------------
+
+  /** True when the host page can queue entries ahead (and so play them with no handoff gap). */
+  supportsQueue() {
+    return this.queueSupported
+  }
+
+  /** `listener(phase: 'start'|'end', entryId)` for every queued entry; returns an unsubscribe. */
+  onEntry(listener) {
+    this.entryListeners.add(listener)
+    return () => this.entryListeners.delete(listener)
+  }
+
+  /** Resolve `{ ok: true }` once the host accepted a queued entry, else `{ ok: false, error }`. */
+  async #queued(method, args, transfer) {
+    const ack = await this.#send(method, args, { expectAck: true, raw: true, transfer })
+    if (ack?.error) return { ok: false, error: ack.error }
+    if (!ack?.value?.queued) return { ok: false, error: 'the avatar page did not confirm the queued motion' }
+    return { ok: true }
+  }
+
+  /**
+   * Queue one motion chunk behind whatever the avatar is performing. A packed motion's channel
+   * buffers are moved to the iframe (they are unusable here afterwards); a nested motion is packed
+   * first, so the iframe never has to clone hundreds of thousands of small arrays mid-sign.
+   */
+  enqueueEntry(motion, { entryId, rateClass = null } = {}) {
+    const packed = isPackedMotion(motion) ? motion : packMotion(motion)
+    this.playing = true
+    return this.#queued('enqueueEntry', [packed, { entryId, rateClass }], packedBuffers(packed))
+  }
+
+  /** Queue a hold of `durationMs` (never scaled by any speed). */
+  enqueueHold(durationMs, { entryId } = {}) {
+    this.playing = true
+    return this.#queued('enqueueHold', [durationMs, { entryId }], [])
+  }
+
+  /** Speed for each class of queued entry, e.g. `{ sign: 2.5, fingerspelling: 1 }`. */
+  setRateClasses(rates) {
+    this.#send('setRateClasses', [rates])
+  }
+
+  /**
+   * Freeze or continue the whole queue, including a hold or the instant between two entries
+   * (`pause()` only acts while a 'play' motion is known to be running).
+   */
+  setQueuePaused(paused) {
+    this.paused = Boolean(paused)
+    this.#send(this.paused ? 'pause' : 'resume')
+    this.#emit(this.paused ? 'pause' : 'resume')
   }
 
   play(motion) {
@@ -1881,6 +2195,9 @@ class UnityIframeAvatarAdapter extends AvatarAdapter {
   }
 
   destroy() {
+    for (const entry of this.pending.values()) clearTimeout(entry.timer)
+    this.pending.clear()
+    this.entryListeners.clear()
     window.removeEventListener('message', this.onMessage)
     this.frame?.remove()
     this.frame = null
@@ -1888,6 +2205,811 @@ class UnityIframeAvatarAdapter extends AvatarAdapter {
 }
 
   __x.UnityIframeAvatarAdapter = UnityIframeAvatarAdapter;
+});
+
+__def("src/plan/csv-sequence.js", function (__x, __req) {
+/**
+ * Ordered playback of a CSV play-order plan (backend/app/services/play_order_csv.py).
+ *
+ * A CSV plan is a reviewer's exact signing script, not captions: it is played step by step in
+ * file order, never against the video's clock. So it deliberately does not use
+ * YouTubeSignScheduler. Its rules:
+ *
+ *   - Units play strictly in ordinal order. Nothing is skipped, reordered or substituted: a unit
+ *     still composing is waited for, and one the backend could not prepare (a missing recording,
+ *     a rejected composition) blocks the sequence with a visible reason.
+ *   - A pause unit holds the avatar for its `pauseMs` of wall-clock time (0.5 s for a word pause,
+ *     0 ms for a phrase pause). The chosen signing speed scales motion only, never a pause.
+ *   - Play together only: the video is never paused or seeked for the avatar. When the avatar
+ *     falls behind it keeps going, in order, including after the video has ended.
+ *   - The viewer can pause and resume it; a YouTube pause freezes it too (until the video ends),
+ *     and an advertisement freezes it.
+ *   - Only the current chunk and a small look-ahead are held in memory.
+ *
+ * Two ways of driving the avatar, chosen by what the adapter supports:
+ *
+ *   - Queue (the Unity host page, `adapter.supportsQueue()`): chunks and the 0.5 s fingerspelling
+ *     holds are queued on the avatar ahead of time, in order, and the avatar hands from one to the
+ *     next inside a single animation frame. Nothing waits for a `finished` round trip, so a chunk
+ *     boundary is not a pause. Each chunk carries its speed class ('sign' or 'fingerspelling'),
+ *     holds are never scaled, and the avatar reports each entry starting and ending; those events
+ *     are what move the sequence (and the overlay) forward.
+ *   - Play-on-finish (any other adapter, e.g. the mock): `play` one chunk, wait for it to finish,
+ *     time holds here, then `play` the next.
+ *
+ * Framework-free with injectable clock and timers, so it is testable in plain Node.
+ */
+
+const CSV_PLAN_KIND = 'csv-play-order'
+
+let playerCount = 0
+const CSV_SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 2.75, 3]
+
+const BLOCKING_STATUSES = new Set(['unsupported', 'motion-rejected', 'csv-blocked'])
+
+function isCsvPlan(plan) {
+  return plan?.kind === CSV_PLAN_KIND
+}
+
+/** Plan units in play order, with what each one does. */
+function csvItems(units) {
+  return [...(units ?? [])]
+    .filter((unit) => unit.csv)
+    .sort((a, b) => a.ordinal - b.ordinal)
+    .map((unit) => ({
+      unit,
+      kind: unit.csv.kind === 'pause' ? 'pause' : 'signs',
+      pauseMs: unit.csv.kind === 'pause' ? Math.max(0, Number(unit.csv.pauseMs) || 0) : 0,
+    }))
+}
+
+/** Units that stop the sequence, with the backend's own explanation for each. */
+function csvBlockers(units) {
+  return (units ?? [])
+    .filter((unit) => unit.csv && BLOCKING_STATUSES.has(unit.status))
+    .sort((a, b) => a.ordinal - b.ordinal)
+    .map((unit) => {
+      const issue = (unit.issues ?? []).find((entry) => entry.code !== 'csv-play-order') ?? {}
+      return {
+        unitId: unit.id,
+        status: unit.status,
+        steps: unit.csv.steps ?? [],
+        message: issue.message || `Steps ${(unit.csv.steps ?? []).join(', ')} cannot be played (${unit.status}).`,
+      }
+    })
+}
+
+/**
+ * Expected sequence length at `speed`: composed motion scales with speed, pauses do not.
+ * `speedFor(targetMs)` is the speed that fits the sequence into `targetMs`, or null when the
+ * pauses alone exceed it. Until every chunk is composed the figures cover only those that are
+ * (`complete: false`).
+ */
+function csvEstimate(units, speed = 1, fingerspellingSpeed = speed) {
+  const items = csvItems(units)
+  const signs = items.filter((item) => item.kind === 'signs')
+  const composed = signs.filter((item) => item.unit.motionAvailable)
+  const motionMs = composed.reduce((total, item) => total + (Number(item.unit.motionDurationMs) || 0), 0)
+  const pauseMs = items.reduce((total, item) => total + item.pauseMs, 0)
+  const rate = Number(speed) > 0 ? Number(speed) : 1
+  const letterRate = Number(fingerspellingSpeed) > 0 ? Number(fingerspellingSpeed) : rate
+  const letterMs = composed.filter((item) => item.unit.csv.motionType === 'fingerspelling')
+    .reduce((total, item) => total + (Number(item.unit.motionDurationMs) || 0), 0)
+  const scaledMotionMs = (motionMs - letterMs) / rate + letterMs / letterRate
+  return {
+    signUnits: signs.length,
+    composedUnits: composed.length,
+    complete: signs.length > 0 && composed.length === signs.length,
+    motionMs,
+    pauseMs,
+    scaledMotionMs,
+    totalMs: scaledMotionMs + pauseMs,
+    speedFor(targetMs) {
+      const available = targetMs - pauseMs
+      return available > 0 ? motionMs / available : null
+    },
+  }
+}
+
+function formatDuration(ms) {
+  const total = Math.max(0, Math.round(Number(ms) / 1000))
+  const minutes = Math.floor(total / 60)
+  return `${minutes}:${String(total % 60).padStart(2, '0')}`
+}
+
+class CsvSequencePlayer {
+  constructor({
+    adapter, loadMotion, onChange = () => {}, speed = 1, fingerspellingSpeed = speed, prefetch = 2, tickMs = 40,
+    queueAhead = 2, stallMs = 5000,
+    now = () => performance.now(),
+    setInterval: startInterval = (fn, ms) => setInterval(fn, ms),
+    clearInterval: stopInterval = (id) => clearInterval(id),
+    setTimeout: startTimeout = (fn, ms) => setTimeout(fn, ms),
+    clearTimeout: stopTimeout = (id) => clearTimeout(id),
+  }) {
+    this.adapter = adapter
+    this.loadMotion = loadMotion
+    this.onChange = onChange
+    this.speed = Number(speed) > 0 ? Number(speed) : 1
+    this.fingerspellingSpeed = Number(fingerspellingSpeed) > 0 ? Number(fingerspellingSpeed) : 1
+    this.prefetchCount = prefetch
+    this.tickMs = tickMs
+    this.now = now
+    this.timers = { startInterval, stopInterval, startTimeout, stopTimeout }
+
+    this.units = []
+    this.items = []
+    this.planStatus = 'pending'
+    this.index = 0
+    this.current = null
+    this.started = false
+    this.finished = false
+    this.stopped = false
+    this.blocked = null
+    this.error = null
+    this.pauseReasons = new Set()
+    this.cache = new Map()
+    this.generation = 0
+    this.interval = null
+    this.pauseTimer = null
+    this.ticking = false
+    this.retick = false
+    // Unpaused time since the first step started: the sequence's measured running length.
+    this.activeMs = 0
+    this.lastTickAt = null
+    this.timeline = []
+
+    // Queue mode (see the module comment).
+    this.queueMode = Boolean(adapter?.supportsQueue?.())
+    // Sign chunks queued on the avatar beyond the one on screen.
+    this.queueAhead = queueAhead
+    // How long past an entry's expected end the avatar may go silent before that is an error.
+    this.stallMs = stallMs
+    // Prefixes every entry id, so an event left over from another sequence is never mistaken for
+    // one of ours.
+    this.token = `csv${++playerCount}-${Math.round(this.now())}`
+    // Next item to queue on the avatar.
+    this.sent = 0
+    // An enqueue awaiting the avatar's acknowledgement; items are queued strictly one at a time.
+    this.sending = false
+    // entryId -> item index, for every entry queued and not yet finished on screen.
+    this.outstanding = new Map()
+    // The first item that could not be queued (download or avatar refusal): { index, message }.
+    this.failure = null
+    this.lastAvatarEventMs = 0
+    this.offEntry = null
+    if (this.queueMode) {
+      this.offEntry = adapter.onEntry((phase, entryId) => this.#onEntry(phase, entryId))
+      adapter.setRateClasses?.(this.#rateClasses())
+    }
+  }
+
+  // --- inputs --------------------------------------------------------------------------------
+
+  setUnits(units, planStatus = this.planStatus) {
+    this.units = units ?? []
+    this.items = csvItems(this.units)
+    this.planStatus = planStatus
+    this.tick()
+  }
+
+  /** Start ticking. Signing itself begins when the video plays or the viewer presses resume. */
+  begin() {
+    if (this.stopped || this.interval !== null) return
+    this.lastTickAt = this.now()
+    this.interval = this.timers.startInterval(() => this.tick(), this.tickMs)
+    this.tick()
+  }
+
+  videoPlaying() {
+    this.#markStarted()
+    this.#setPaused('video', false)
+  }
+
+  /** A viewer pause freezes the avatar, except once the video has ended. */
+  videoPaused({ ended = false } = {}) {
+    if (ended) return this.videoEnded()
+    if (this.started) this.#setPaused('video', true)
+  }
+
+  /** The video finishing never stops the sequence: the rest is signed after it. */
+  videoEnded() {
+    this.#setPaused('video', false)
+  }
+
+  /** Overlay Pause. */
+  pauseByUser() {
+    if (!this.started) return
+    this.#setPaused('user', true)
+  }
+
+  /** Overlay Resume (or Start): signs now, even if the video is paused or has ended. */
+  resumeByUser() {
+    this.#markStarted()
+    this.pauseReasons.delete('video')
+    this.#setPaused('user', false)
+  }
+
+  #markStarted() {
+    if (this.started) return
+    this.started = true
+    this.lastTickAt = this.now()
+  }
+
+  toggleByUser() {
+    if (this.isPaused() || !this.started) this.resumeByUser()
+    else this.pauseByUser()
+  }
+
+  /** YouTube advertisement on screen. */
+  setExternalPause(paused) {
+    this.#setPaused('ad', Boolean(paused))
+  }
+
+  setSpeed(speed) {
+    const value = Number(speed)
+    if (!Number.isFinite(value) || value <= 0) return
+    this.speed = value
+    if (this.queueMode) this.adapter.setRateClasses?.(this.#rateClasses())
+    else if (this.current?.kind === 'motion' && this.current.unit.csv.motionType !== 'fingerspelling') this.adapter?.setPlaybackRate?.(value)
+    this.#emit()
+  }
+
+  setFingerspellingSpeed(speed) {
+    const value = Number(speed)
+    if (!Number.isFinite(value) || value <= 0) return
+    this.fingerspellingSpeed = value
+    if (this.queueMode) this.adapter.setRateClasses?.(this.#rateClasses())
+    else if (this.current?.kind === 'motion' && this.current.unit.csv.motionType === 'fingerspelling') this.adapter?.setPlaybackRate?.(value)
+    this.#emit()
+  }
+
+  /** Signing pauses while the avatar is out of view, as the avatar itself does. */
+  setHidden(hidden) {
+    this.#setPaused('hidden', Boolean(hidden))
+  }
+
+  #rateClasses() {
+    return { sign: this.speed, fingerspelling: this.fingerspellingSpeed }
+  }
+
+  /** The speed class a sign chunk plays at. */
+  static rateClassOf(unit) {
+    return unit?.csv?.motionType === 'fingerspelling' ? 'fingerspelling' : 'sign'
+  }
+
+  /**
+   * The avatar refused or failed the chunk it was given. Stop here, naming the steps, rather than
+   * letting its `isPlaying() === false` be mistaken for a completed chunk and skipping it.
+   */
+  failCurrent(message = 'the avatar could not play it') {
+    // In queue mode a refusal arrives on the enqueue's own acknowledgement instead.
+    if (this.queueMode || this.stopped || this.error || this.current?.kind !== 'motion') return
+    this.error = `Steps ${this.current.unit.csv.steps.join(', ')} were not signed: ${message}`
+    this.current = null
+    this.adapter?.resetToIdle?.()
+    this.#emit()
+  }
+
+  /** The adapter reported its motion finished: advance now rather than on the next tick. */
+  notify() {
+    Promise.resolve().then(() => this.tick())
+  }
+
+  /** Stop for good: used when the plan is replaced, the file changes or the session ends. */
+  stop() {
+    if (this.stopped) return
+    this.stopped = true
+    this.generation += 1
+    if (this.interval !== null) this.timers.stopInterval(this.interval)
+    this.interval = null
+    this.#clearPauseTimer()
+    this.cache.clear()
+    this.current = null
+    this.offEntry?.()
+    this.offEntry = null
+    this.outstanding.clear()
+    // Queue mode drops everything queued but keeps the pose reached rather than snapping away.
+    if (this.queueMode) this.adapter?.clear?.()
+    else this.adapter?.resetToIdle?.()
+  }
+
+  // --- state ---------------------------------------------------------------------------------
+
+  isPaused() {
+    return this.started && this.pauseReasons.size > 0
+  }
+
+  get state() {
+    if (this.stopped) return 'stopped'
+    if (this.error) return 'error'
+    if (this.blocked) return 'blocked'
+    if (this.finished) return 'finished'
+    if (this.planStatus !== 'ready') return 'buffering'
+    if (!this.started) return 'waiting-to-start'
+    if (this.isPaused()) return 'paused'
+    if (this.current?.kind === 'motion') return 'signing'
+    if (this.current?.kind === 'pause') return 'pause-hold'
+    return 'buffering'
+  }
+
+  snapshot() {
+    const item = this.items[Math.min(this.index, this.items.length - 1)] ?? null
+    // An added fingerspelling hold has no step number, so take the largest step present.
+    const lastStep = this.items.reduce((max, entry) => Math.max(max, ...(entry.unit.csv.steps ?? [])), 0)
+    return {
+      state: this.state,
+      index: this.index,
+      itemCount: this.items.length,
+      unit: item?.unit ?? null,
+      kind: item?.kind ?? null,
+      steps: item?.unit.csv.steps ?? [],
+      stepTotal: lastStep,
+      speed: this.speed,
+      fingerspellingSpeed: this.fingerspellingSpeed,
+      activeMs: this.activeMs,
+      pauseReasons: [...this.pauseReasons],
+      blocked: this.blocked,
+      // Chunks ahead that will stop the sequence when it reaches them.
+      upcomingBlockers: csvBlockers(this.units),
+      error: this.error,
+      cachedMotions: this.cache.size,
+      mode: this.queueMode ? 'queue' : 'play-on-finish',
+      queuedEntries: this.outstanding.size,
+      estimate: csvEstimate(this.units, this.speed, this.fingerspellingSpeed),
+    }
+  }
+
+  // --- the sequence --------------------------------------------------------------------------
+
+  tick() {
+    if (this.stopped) return
+    if (this.ticking) { this.retick = true; return }
+    this.ticking = true
+    try {
+      do {
+        this.retick = false
+        this.#step()
+      } while (this.retick && !this.stopped)
+    } finally {
+      this.ticking = false
+    }
+    this.#emit()
+  }
+
+  #step() {
+    const at = this.now()
+    const elapsed = this.lastTickAt === null ? 0 : Math.max(0, at - this.lastTickAt)
+    this.lastTickAt = at
+
+    // Known before signing starts (missing recordings are found before anything is composed):
+    // nothing plays. Found later (a chunk the backend could not compose): everything before it
+    // still plays in order, and the sequence stops at that chunk rather than skipping it.
+    const blockers = csvBlockers(this.units)
+    const reached = this.items[this.index]?.unit.id
+    if (blockers.length && (!this.started || this.blocked
+        || (!this.current && blockers.some((blocker) => blocker.unitId === reached)))) {
+      if (!this.blocked) {
+        this.blocked = blockers
+        this.current = null
+        this.#clearPauseTimer()
+        if (this.queueMode) this.adapter?.clear?.()
+        else this.adapter?.resetToIdle?.()
+      } else {
+        this.blocked = blockers
+      }
+      return
+    }
+    if (this.error || this.finished || !this.started) {
+      this.#prefetch()
+      return
+    }
+    // Waiting for composition up front prevents repeatedly catching the backend at a sentence
+    // boundary. Motion files are still fetched with bounded look-ahead to limit memory use.
+    if (this.planStatus !== 'ready') {
+      this.#prefetch()
+      return
+    }
+    if (this.isPaused()) {
+      this.#prefetch()
+      return
+    }
+    this.activeMs += elapsed
+
+    if (this.queueMode) {
+      this.#stepQueued()
+      this.#prefetch()
+      return
+    }
+
+    for (let guard = 0; guard <= this.items.length; guard += 1) {
+      if (this.current?.kind === 'motion') {
+        if (this.adapter.isPlaying()) break
+        this.#finishCurrent()
+        continue
+      }
+      if (this.current?.kind === 'pause') {
+        if (this.activeMs < this.current.endsAtMs) break
+        this.#clearPauseTimer()
+        this.#finishCurrent()
+        continue
+      }
+
+      const item = this.items[this.index]
+      if (!item) {
+        if (this.items.length) {
+          this.finished = true
+          this.finishedAtMs = this.activeMs
+        }
+        break
+      }
+      if (item.kind === 'pause') {
+        this.#beginItem(item, 'pause')
+        this.current.endsAtMs = this.activeMs + item.pauseMs
+        if (item.pauseMs > 0) {
+          // Wake exactly when the hold is over instead of up to one tick late.
+          this.pauseTimer = this.timers.startTimeout(() => { this.pauseTimer = null; this.tick() }, item.pauseMs)
+        }
+        continue
+      }
+
+      const entry = this.cache.get(item.unit.id)
+      if (item.unit.motionAvailable && !entry) {
+        this.#load(item.unit)
+        break
+      }
+      if (entry?.status === 'error') {
+        this.error = `Steps ${item.unit.csv.steps.join(', ')} could not be loaded: ${entry.error}`
+        this.adapter?.resetToIdle?.()
+        break
+      }
+      if (entry?.status !== 'ready') break // still composing or downloading: wait, in order
+      this.cache.delete(item.unit.id)
+      try {
+        this.adapter.setPlaybackRate?.(item.unit.csv.motionType === 'fingerspelling' ? this.fingerspellingSpeed : this.speed)
+        this.adapter.play(entry.motion)
+      } catch (error) {
+        this.error = `Steps ${item.unit.csv.steps.join(', ')} could not be played: ${error.message}`
+        break
+      }
+      this.#beginItem(item, 'motion')
+      break
+    }
+    this.#prefetch()
+  }
+
+  #beginItem(item, kind) {
+    this.current = { kind, unit: item.unit }
+    this.timeline.push({ ordinal: item.unit.ordinal, kind, startMs: this.activeMs, endMs: null })
+  }
+
+  #finishCurrent() {
+    const entry = this.timeline.at(-1)
+    if (entry && entry.endMs === null) entry.endMs = this.activeMs
+    this.current = null
+    this.index += 1
+  }
+
+  #load(unit) {
+    const generation = this.generation
+    const entry = { status: 'loading', motion: null, error: null }
+    this.cache.set(unit.id, entry)
+    Promise.resolve()
+      .then(() => this.loadMotion(unit))
+      .then((motion) => { entry.status = 'ready'; entry.motion = motion })
+      .catch((error) => { entry.status = 'error'; entry.error = error?.message || String(error) })
+      .then(() => { if (generation === this.generation) this.tick() })
+  }
+
+  // --- queue mode ------------------------------------------------------------------------------
+
+  #stepQueued() {
+    if (this.outstanding.size === 0 && !this.sending && this.index < this.sent) {
+      // Nothing left on the avatar: 0 ms pause markers already passed over count as reached, so a
+      // blocked chunk right after one is recognised (by #step's blocker check) on the next pass.
+      this.#passTo(this.sent)
+      this.retick = true
+    }
+    if (this.failure && this.outstanding.size === 0 && !this.sending && this.sent >= this.failure.index) {
+      // Everything before the failed chunk has now been performed: stop here, never skip it.
+      this.#passTo(this.failure.index)
+      this.error = this.failure.message
+      this.current = null
+      this.adapter?.clear?.()
+      return
+    }
+    if (this.outstanding.size && this.#stalled()) {
+      const item = this.items[this.index]
+      this.error = `Steps ${(item?.unit.csv.steps ?? []).join(', ') || '(hold)'} were not signed: `
+        + 'the avatar stopped reporting progress.'
+      this.current = null
+      this.outstanding.clear()
+      this.adapter?.clear?.()
+      return
+    }
+    this.#sendAhead()
+    if (!this.sending && !this.failure && this.outstanding.size === 0 && this.sent >= this.items.length
+        && this.items.length) {
+      this.#passTo(this.items.length)
+      this.current = null
+      this.finished = true
+      this.finishedAtMs = this.activeMs
+    }
+  }
+
+  /** True when the avatar has been silent well past the end of the entry it should be showing. */
+  #stalled() {
+    const silentMs = this.activeMs - this.lastAvatarEventMs
+    const item = this.current ? this.items[this.index] : null
+    let expectedMs = 0
+    if (item?.kind === 'pause') expectedMs = item.pauseMs
+    else if (item) {
+      const rate = CsvSequencePlayer.rateClassOf(item.unit) === 'fingerspelling' ? this.fingerspellingSpeed : this.speed
+      expectedMs = (Number(item.unit.motionDurationMs) || 0) / rate
+    }
+    return silentMs > expectedMs * 1.5 + this.stallMs
+  }
+
+  /** Queue items on the avatar, in order, up to the look-ahead. */
+  #sendAhead() {
+    while (!this.sending && !this.failure && this.sent < this.items.length) {
+      const index = this.sent
+      const item = this.items[index]
+      if (BLOCKING_STATUSES.has(item.unit.status)) return // reached by #step's blocker check
+      if (item.kind === 'pause' && item.pauseMs <= 0) {
+        // A pause marker that holds nothing: no entry at all, so no gap.
+        this.sent += 1
+        continue
+      }
+      if (item.kind === 'signs') {
+        const queuedSigns = [...this.outstanding.values()].filter((i) => this.items[i]?.kind === 'signs').length
+        if (queuedSigns > this.queueAhead) return
+        const entry = this.cache.get(item.unit.id)
+        if (item.unit.motionAvailable && !entry) { this.#load(item.unit); return }
+        if (entry?.status === 'error') {
+          this.failure = { index, message: `Steps ${item.unit.csv.steps.join(', ')} could not be loaded: ${entry.error}` }
+          return
+        }
+        if (entry?.status !== 'ready') return // still composing or downloading: wait, in order
+        this.cache.delete(item.unit.id)
+        this.#enqueue(index, (options) => this.adapter.enqueueEntry(entry.motion,
+          { ...options, rateClass: CsvSequencePlayer.rateClassOf(item.unit) }))
+      } else {
+        this.#enqueue(index, (options) => this.adapter.enqueueHold(item.pauseMs, options))
+      }
+    }
+  }
+
+  #enqueue(index, send) {
+    const item = this.items[index]
+    const entryId = `${this.token}:${index}`
+    if (this.outstanding.size === 0) this.lastAvatarEventMs = this.activeMs
+    // Registered before sending: the avatar can report the entry starting before it acknowledges.
+    this.outstanding.set(entryId, index)
+    this.sent = index + 1
+    this.sending = true
+    const generation = this.generation
+    const refuse = (message) => {
+      if (generation !== this.generation || this.stopped) return
+      this.sending = false
+      this.outstanding.delete(entryId)
+      this.sent = Math.min(this.sent, index)
+      this.failure = {
+        index,
+        message: item.kind === 'pause'
+          ? `The hold before step ${item.unit.csv.steps[0] ?? '?'} was not performed: ${message}`
+          : `Steps ${item.unit.csv.steps.join(', ')} were not signed: ${message}`,
+      }
+      this.tick()
+    }
+    let reply
+    try {
+      reply = send({ entryId })
+    } catch (error) {
+      refuse(error?.message || String(error))
+      return
+    }
+    Promise.resolve(reply).then((result) => {
+      if (generation !== this.generation || this.stopped) return
+      if (!result?.ok) { refuse(result?.error || 'the avatar did not accept it'); return }
+      this.sending = false
+      this.tick()
+    }, (error) => refuse(error?.message || String(error)))
+  }
+
+  /** The avatar started or finished one queued entry. */
+  #onEntry(phase, entryId) {
+    if (this.stopped || !this.outstanding.has(entryId)) return // not ours, or no longer wanted
+    const index = this.outstanding.get(entryId)
+    this.#settle()
+    this.lastAvatarEventMs = this.activeMs
+    const item = this.items[index]
+    const kind = item.kind === 'pause' ? 'pause' : 'motion'
+    if (phase === 'start') {
+      this.#passTo(index)
+      this.current = { kind, unit: item.unit, entryId }
+      this.timeline.push({ ordinal: item.unit.ordinal, kind, startMs: this.activeMs, endMs: null })
+    } else {
+      this.outstanding.delete(entryId)
+      const record = this.timeline.findLast((entry) => entry.ordinal === item.unit.ordinal && entry.endMs === null)
+      if (record) record.endMs = this.activeMs
+      this.index = Math.max(this.index, index + 1)
+      // The next queued entry starts in this same avatar frame; show it rather than flickering
+      // "buffering" until its own start event arrives.
+      const next = Math.min(...this.outstanding.values())
+      this.current = Number.isFinite(next)
+        ? { kind: this.items[next].kind === 'pause' ? 'pause' : 'motion', unit: this.items[next].unit, predicted: true }
+        : null
+    }
+    this.tick()
+  }
+
+  /** Move the on-screen position to `index`, logging any 0 ms pause markers passed on the way. */
+  #passTo(index) {
+    for (let i = this.index; i < index && i < this.items.length; i += 1) {
+      const item = this.items[i]
+      if (item.kind === 'pause' && item.pauseMs <= 0) {
+        this.timeline.push({ ordinal: item.unit.ordinal, kind: 'pause', startMs: this.activeMs, endMs: this.activeMs })
+      }
+    }
+    this.index = Math.max(this.index, index)
+  }
+
+  /** Fold running time up to now into activeMs. */
+  #settle() {
+    const at = this.now()
+    if (this.started && !this.isPaused() && !this.finished && this.lastTickAt !== null) {
+      this.activeMs += Math.max(0, at - this.lastTickAt)
+    }
+    this.lastTickAt = at
+  }
+
+  /** Keep the next few composed chunks downloaded; drop anything already passed. */
+  #prefetch() {
+    const upcoming = []
+    // Queue mode downloads ahead of what has been queued on the avatar, not of what is on screen.
+    const from = this.queueMode ? this.sent : this.index
+    for (let i = from; i < this.items.length && upcoming.length < this.prefetchCount + 1; i += 1) {
+      const item = this.items[i]
+      if (item.kind !== 'signs') continue
+      if (!this.queueMode && this.current?.kind === 'motion' && this.current.unit === item.unit) continue
+      upcoming.push(item.unit)
+    }
+    const keep = new Set(upcoming.map((unit) => unit.id))
+    for (const id of this.cache.keys()) if (!keep.has(id)) this.cache.delete(id)
+    for (const unit of upcoming) {
+      if (unit.motionAvailable && !this.cache.has(unit.id)) this.#load(unit)
+    }
+  }
+
+  #setPaused(reason, paused) {
+    const before = this.isPaused()
+    if (paused) this.pauseReasons.add(reason)
+    else this.pauseReasons.delete(reason)
+    const after = this.isPaused()
+    if (before !== after) {
+      // Settle elapsed running time at the moment of the change, so a pause hold is frozen
+      // exactly where it was and never counts paused time.
+      const at = this.now()
+      if (!before && this.lastTickAt !== null && this.started && !this.finished) {
+        this.activeMs += Math.max(0, at - this.lastTickAt)
+      }
+      this.lastTickAt = at
+      if (this.queueMode) {
+        // Freezes the avatar's whole queue: mid-sign, mid-hold, or between two entries.
+        this.adapter.setQueuePaused?.(after)
+      } else if (this.current?.kind === 'motion') {
+        if (after) this.adapter.pause?.()
+        else this.adapter.resume?.()
+      }
+      if (!this.queueMode && this.current?.kind === 'pause') {
+        this.#clearPauseTimer()
+        if (!after) {
+          const remaining = Math.max(0, this.current.endsAtMs - this.activeMs)
+          this.pauseTimer = this.timers.startTimeout(() => { this.pauseTimer = null; this.tick() }, remaining)
+        }
+      }
+    }
+    this.tick()
+  }
+
+  #clearPauseTimer() {
+    if (this.pauseTimer !== null) this.timers.stopTimeout(this.pauseTimer)
+    this.pauseTimer = null
+  }
+
+  #emit() {
+    try {
+      this.onChange(this.snapshot())
+    } catch {
+      // A display error must never stop the sequence.
+    }
+  }
+}
+
+const CSV_STATUS = {
+  'waiting-to-start': 'csv-waiting',
+  signing: 'csv-signing',
+  'pause-hold': 'csv-pause-hold',
+  buffering: 'csv-buffering',
+  paused: 'csv-paused',
+  finished: 'csv-finished',
+  blocked: 'csv-blocked',
+  error: 'csv-error',
+  stopped: 'idle',
+}
+
+function stepsText(steps, total) {
+  if (!steps?.length) return ''
+  const first = steps[0]
+  const last = steps.at(-1)
+  return `${first === last ? `Step ${first}` : `Steps ${first}–${last}`} of ${total}`
+}
+
+/**
+ * Overlay text for one CSV player snapshot. Pure, so every state's wording is testable. Speed is
+ * only ever described here, never chosen: the estimate says what the viewer's own choice gives.
+ * Natural recorded speed (1×) is the default, so an interpreter sees the signs as recorded.
+ */
+function describeCsv(snapshot) {
+  const { state, unit, kind, steps, stepTotal, index, itemCount, activeMs, estimate } = snapshot
+  const speed = Number(snapshot.speed) || 1
+  const fingerspellingSpeed = Number(snapshot.fingerspellingSpeed) || speed
+  const status = CSV_STATUS[state] ?? 'idle'
+
+  let progressText
+  if (state === 'finished') {
+    progressText = `All ${stepTotal} steps signed in ${formatDuration(activeMs)} at ${speed.toFixed(2)}× normal, ${fingerspellingSpeed.toFixed(2)}× fingerspelling`
+  } else {
+    // A pause unit's text says what it is for, e.g. "Hold 0.5 s after NOUN fingerspelling (...)".
+    const where = kind === 'pause'
+      ? unit?.text || (unit?.csv?.pauseMs ? `Hold ${(unit.csv.pauseMs / 1000).toFixed(1)} s` : 'No hold')
+      : stepsText(steps, stepTotal)
+    progressText = [where, itemCount ? `chunk ${Math.min(index + 1, itemCount)}/${itemCount}` : '',
+      `elapsed ${formatDuration(activeMs)}`].filter(Boolean).join(' · ')
+  }
+
+  const partial = estimate.complete ? '' : ` (${estimate.composedUnits}/${estimate.signUnits} chunks composed so far)`
+  const estimateText = estimate.composedUnits
+    ? `Estimated length at ${speed.toFixed(2)}× normal, ${fingerspellingSpeed.toFixed(2)}× fingerspelling: ${formatDuration(estimate.totalMs)} = signing `
+      + `${formatDuration(estimate.scaledMotionMs)} + pauses ${(estimate.pauseMs / 1000).toFixed(1)} s${partial}.`
+      + (speed > 1 || fingerspellingSpeed > 1 ? ' Faster than recorded speed: check that signs stay readable.' : '')
+    : 'Estimate appears once the first chunk is composed.'
+
+  const blockers = state === 'blocked' ? snapshot.blocked ?? [] : snapshot.upcomingBlockers ?? []
+  let detail = ''
+  if (state === 'error') detail = snapshot.error
+  else if (blockers.length) {
+    detail = `${state === 'blocked' ? 'CSV playback blocked' : 'The sequence will stop at'}: `
+      + blockers.map((blocker) => blocker.message).join(' ')
+  }
+
+  return {
+    status,
+    caption: unit && kind === 'signs' ? unit.text || '' : '',
+    glosses: unit && kind === 'signs' ? unit.glosses || [] : [],
+    fingerspelledWords: unit && kind === 'signs' ? unit.fingerspelledWords || [] : [],
+    detail,
+    csv: {
+      progressText,
+      toggleLabel: state === 'waiting-to-start' ? 'Start signing' : state === 'paused' ? 'Resume signing' : 'Pause signing',
+      toggleDisabled: ['finished', 'blocked', 'error', 'stopped'].includes(state),
+      speed,
+      fingerspellingSpeed,
+      estimateText,
+    },
+  }
+}
+
+  __x.CSV_PLAN_KIND = CSV_PLAN_KIND;
+  __x.CSV_SPEEDS = CSV_SPEEDS;
+  __x.isCsvPlan = isCsvPlan;
+  __x.csvItems = csvItems;
+  __x.csvBlockers = csvBlockers;
+  __x.csvEstimate = csvEstimate;
+  __x.formatDuration = formatDuration;
+  __x.CsvSequencePlayer = CsvSequencePlayer;
+  __x.describeCsv = describeCsv;
 });
 
 __def("src/overlay/overlay.js", function (__x, __req) {
@@ -1899,6 +3021,8 @@ __def("src/overlay/overlay.js", function (__x, __req) {
  * progress bar or the right-hand control cluster; `pointer-events` is enabled only on the panel
  * itself, so clicks anywhere else still reach the page.
  */
+
+const { CSV_SPEEDS } = __req("src/plan/csv-sequence.js");
 
 const STATUS_TEXT = {
   idle: 'Idle',
@@ -1919,6 +3043,14 @@ const STATUS_TEXT = {
   advertisement: 'Advertisement — signing paused',
   'buffering-signs': 'Buffering next signs…',
   ended: 'Finished',
+  'csv-waiting': 'CSV sequence ready — press play',
+  'csv-signing': 'Signing CSV sequence',
+  'csv-pause-hold': 'CSV pause',
+  'csv-buffering': 'Buffering next CSV signs…',
+  'csv-paused': 'CSV signing paused',
+  'csv-finished': 'CSV sequence finished',
+  'csv-blocked': 'CSV playback blocked',
+  'csv-error': 'CSV playback stopped',
 }
 
 const MODE_TEXT = {
@@ -1945,6 +3077,9 @@ function subtitleSourceText(source) {
   if (!source) return ''
   if (source.kind === 'bundled') return `Using bundled lesson subtitle: ${source.title}`
   if (source.kind === 'youtube') return 'Using YouTube captions'
+  if (source.kind === 'manual' && /\.csv$/i.test(source.name || '')) {
+    return `Using CSV play order: ${source.name} (exact order, not interpreted)`
+  }
   if (source.kind === 'manual') return 'Using manually selected subtitle file'
   return ''
 }
@@ -1958,6 +3093,13 @@ const STATUS_KIND = {
   'sync-buffering': 'warn',
   'sync-resumed': 'good',
   'signing-behind': 'warn',
+  'csv-signing': 'good',
+  'csv-pause-hold': 'good',
+  'csv-waiting': 'good',
+  'csv-buffering': 'warn',
+  'csv-paused': 'warn',
+  'csv-blocked': 'bad',
+  'csv-error': 'bad',
   'buffering-signs': 'warn',
   advertisement: 'warn',
   paused: 'warn',
@@ -1992,8 +3134,13 @@ function playbackStatus({
 }
 
 class Overlay {
-  constructor({ onRetry, onPickSubtitle, onDownloadCaptions, onToggleEnabled, onChangeMode } = {}) {
+  constructor({
+    onRetry, onPickSubtitle, onDownloadCaptions, onToggleEnabled, onChangeMode, onCsvToggle, onCsvSpeed, onCsvFingerspellingSpeed,
+  } = {}) {
     this.onRetry = onRetry
+    this.onCsvToggle = onCsvToggle
+    this.onCsvSpeed = onCsvSpeed
+    this.onCsvFingerspellingSpeed = onCsvFingerspellingSpeed
     this.onChangeMode = onChangeMode
     this.onPickSubtitle = onPickSubtitle
     this.onDownloadCaptions = onDownloadCaptions
@@ -2006,6 +3153,8 @@ class Overlay {
       progress: 0, rate: 1, coverage: null, unsupported: [], avatarMount: null,
       playbackMode: 'play-together', modePending: false, fingerspelledWords: [], unitStatus: null,
       subtitleSource: null, subtitleError: '',
+      // CSV play-order controls, or null for caption playback (see describeCsv in csv-sequence.js).
+      csv: null,
     }
   }
 
@@ -2092,6 +3241,13 @@ class Overlay {
         .modenote { font-size: 11px; color: #a1a1aa; }
         .notice { font-size: 11.5px; color: #93c5fd; }
         .source { font-size: 11.5px; color: #a7f3d0; }
+        .csv { display: grid; gap: 5px; }
+        .csv[hidden] { display: none; }
+        .csvrow { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 11.5px; color: #e4e4e7; }
+        .csvnote { font-size: 11px; color: #a1a1aa; }
+        select { font: inherit; font-size: 11.5px; color: #e4e4e7; background: #27272a;
+                 border: 1px solid rgba(255,255,255,0.16); border-radius: 7px; padding: 3px 6px; }
+        button:disabled { opacity: .45; cursor: default; }
       </style>
       <div class="panel">
         <div class="head" part="head">
@@ -2114,6 +3270,20 @@ class Overlay {
             <div class="glosses" id="glosses"><span class="muted">—</span></div>
           </div>
           <div class="notice" id="notice" hidden></div>
+          <div class="csv" id="csv" hidden>
+            <div class="label">CSV play order</div>
+            <div class="csvrow" id="csv-progress"></div>
+            <div class="csvrow">
+              <button id="csv-toggle" class="primary">Start signing</button>
+              <label>Normal sign speed
+                <select id="csv-speed">${CSV_SPEEDS.map((speed) => `<option value="${speed}">${speed.toFixed(2)}×</option>`).join('')}</select>
+              </label>
+              <label>Fingerspelling speed
+                <select id="csv-fingerspelling-speed">${CSV_SPEEDS.map((speed) => `<option value="${speed}">${speed.toFixed(2)}×</option>`).join('')}</select>
+              </label>
+            </div>
+            <div class="csvnote" id="csv-estimate"></div>
+          </div>
           <div>
             <div class="label" id="modelabel">Playback mode</div>
             <div class="modes" role="group" aria-labelledby="modelabel">
@@ -2128,7 +3298,7 @@ class Overlay {
           <div class="detail" id="detail" hidden></div>
           <div class="actions">
             <button id="retry" class="primary">Retry</button>
-            <button id="pick">Load subtitle file…</button>
+            <button id="pick">Load subtitle / CSV file…</button>
             <button id="download">Download captions</button>
           </div>
         </div>
@@ -2142,15 +3312,28 @@ class Overlay {
       retry: $('retry'), pick: $('pick'), download: $('download'),
       modechip: $('modechip'), notice: $('notice'), modenote: $('modenote'),
       source: $('source'), suberror: $('suberror'),
+      csv: $('csv'), csvProgress: $('csv-progress'), csvToggle: $('csv-toggle'),
+      csvSpeed: $('csv-speed'), csvEstimate: $('csv-estimate'),
+      csvFingerspellingSpeed: $('csv-fingerspelling-speed'),
       modeButtons: [$('mode-together'), $('mode-sync')],
     }
     $('status').parentElement.addEventListener('click', () => this.toggle())
     this.el.retry.addEventListener('click', (e) => { e.stopPropagation(); this.onRetry?.() })
     this.el.pick.addEventListener('click', (e) => { e.stopPropagation(); this.onPickSubtitle?.() })
     this.el.download.addEventListener('click', (e) => { e.stopPropagation(); this.onDownloadCaptions?.() })
+    this.el.csvToggle.addEventListener('click', (e) => { e.stopPropagation(); this.onCsvToggle?.() })
+    this.el.csvSpeed.addEventListener('change', (e) => {
+      e.stopPropagation()
+      this.onCsvSpeed?.(Number(this.el.csvSpeed.value))
+    })
+    this.el.csvFingerspellingSpeed.addEventListener('change', (e) => {
+      e.stopPropagation()
+      this.onCsvFingerspellingSpeed?.(Number(this.el.csvFingerspellingSpeed.value))
+    })
     for (const button of this.el.modeButtons) {
       button.addEventListener('click', (e) => {
         e.stopPropagation()
+        if (this.state.csv) return // a CSV sequence always plays together with the video
         this.update({ playbackMode: button.dataset.mode })
         this.onChangeMode?.(button.dataset.mode)
       })
@@ -2210,8 +3393,20 @@ class Overlay {
     this.el.modechip.textContent = MODE_TEXT[mode]
     for (const button of this.el.modeButtons) {
       button.setAttribute('aria-pressed', String(button.dataset.mode === mode))
+      button.disabled = Boolean(s.csv)
     }
-    this.el.modenote.textContent = s.modePending ? 'applies after the current sign' : ''
+    this.el.modenote.textContent = s.csv ? 'CSV sequences always use Play together'
+      : s.modePending ? 'applies after the current sign' : ''
+
+    this.el.csv.hidden = !s.csv
+    if (s.csv) {
+      this.el.csvProgress.textContent = s.csv.progressText || ''
+      this.el.csvToggle.textContent = s.csv.toggleLabel || 'Pause signing'
+      this.el.csvToggle.disabled = Boolean(s.csv.toggleDisabled)
+      if (this.root?.activeElement !== this.el.csvSpeed) this.el.csvSpeed.value = String(s.csv.speed ?? 1)
+      if (this.root?.activeElement !== this.el.csvFingerspellingSpeed) this.el.csvFingerspellingSpeed.value = String(s.csv.fingerspellingSpeed ?? 1)
+      this.el.csvEstimate.textContent = s.csv.estimateText || ''
+    }
 
     const source = subtitleSourceText(s.subtitleSource)
     this.el.source.hidden = !source
@@ -2447,7 +3642,9 @@ const { Overlay, playbackStatus } = __req("src/overlay/overlay.js");
 const {
   describeReadiness, diffNewlyReady, isPlanTerminal, progressSummary, summarizeIssues, toScheduleUnits,
 } = __req("src/plan/progressive.js");
+const { CsvSequencePlayer, describeCsv, isCsvPlan } = __req("src/plan/csv-sequence.js");
 const YouTubeSignScheduler = __req("vendor/YouTubeSignScheduler.js").default; const { YT_STATE } = __req("vendor/YouTubeSignScheduler.js");
+const { decodePackedMotion } = __req("vendor/packedMotion.js");
 
 /** Promise-wrapped chrome.runtime.sendMessage; rejects with the worker's error text. */
 function callBackground(type, payload) {
@@ -2489,7 +3686,11 @@ class SignoraSession {
     this.overlay = null
     this.bridge = null
     this.scheduler = null
+    // Plays a CSV play-order plan in exact step order instead of the caption scheduler.
+    this.csvPlayer = null
     this.adapter = null
+    // An adapter still loading (Unity can take up to a minute), so teardown can discard it.
+    this.pendingAdapter = null
     this.media = null
     this.video = null
     this.planId = null
@@ -2519,6 +3720,9 @@ class SignoraSession {
       onPickSubtitle: () => this.pickSubtitleFile(),
       onDownloadCaptions: () => this.downloadCaptions(),
       onChangeMode: (mode) => this.setPlaybackMode(mode),
+      onCsvToggle: () => { this.csvPlayer?.toggleByUser(); this.paintStatus() },
+      onCsvSpeed: (speed) => this.setCsvSpeed(speed),
+      onCsvFingerspellingSpeed: (speed) => this.setCsvFingerspellingSpeed(speed),
     }).mount(settings.overlayExpanded)
     this.overlay.update({
       adapterName: settings.avatarAdapter,
@@ -2674,10 +3878,14 @@ class SignoraSession {
     this.readyIds = new Set()
     this.planStatusValue = plan.status
 
-    await this.attachScheduler(plan)
+    const csv = isCsvPlan(plan)
+    const attached = csv ? await this.attachCsvPlayer(plan, generation) : await this.attachScheduler(plan, generation)
+    if (!attached) return { ok: true } // superseded while the avatar loaded
     this.overlay.update({
       status: 'buffering-signs',
-      detail: `Preparing the first signs… (${plan.units.length} caption units total)`,
+      detail: csv
+        ? `Preparing the entire CSV sequence before signing… (${plan.units.length} units)`
+        : `Preparing the first signs… (${plan.units.length} caption units total)`,
     })
     this.pollPlanProgress(plan.id)
     return { ok: true }
@@ -2700,7 +3908,8 @@ class SignoraSession {
       } catch (error) {
         this.overlay.update({ detail: `Lost contact with the backend while composing: ${error.message}` })
         // Units still composing will never arrive: stop waiting for them, so 'sync-pause' does
-        // not hold the video at a boundary forever.
+        // not hold the video at a boundary forever. (A CSV sequence simply waits, in order, at
+        // the first chunk that has not arrived - it is never skipped.)
         this.scheduler?.updateUnits(toScheduleUnits(this.allUnits, this.planStatusValue, { settled: true }))
         return
       }
@@ -2708,6 +3917,12 @@ class SignoraSession {
 
       this.allUnits = plan.units
       this.planStatusValue = plan.status
+      if (this.csvPlayer) {
+        this.csvPlayer.setUnits(plan.units, plan.status)
+        if (this.reportCsvProgress(plan)) return
+        await sleep(interval)
+        continue
+      }
 
       const { newlyReady, readyIds } = diffNewlyReady(plan.units, this.readyIds)
       this.readyIds = readyIds
@@ -2751,20 +3966,31 @@ class SignoraSession {
 
   // --- scheduling --------------------------------------------------------------------------
 
-  async attachScheduler(plan) {
+  /**
+   * Create and load the configured avatar adapter (Unity, falling back visibly to the mock).
+   * Resolves false, with the adapter discarded, when a newer caption or CSV choice superseded
+   * this plan while the avatar was loading - so a replaced file can never attach a stale player.
+   */
+  async loadAdapter(plan, generation) {
     const settings = config()
     // Which adapter is *actually* in use, which is not the configured one if Unity failed and we
     // fell back. The overlay's mock view is driven off this, not off the config.
     this.adapterKind = settings.avatarAdapter === 'unity' ? 'unity' : 'mock'
+    const current = () => !this.destroyed && generation === this.sourceGeneration
 
     const onState = (state) => {
+      if (!current()) return
       const patch = {
         progress: state.progress ?? 0,
         activeGloss: state.activeGloss,
-        rate: this.media?.getPlaybackRate?.() ?? state.rate ?? 1,
+        rate: this.csvPlayer ? this.csvPlayer.speed : this.media?.getPlaybackRate?.() ?? state.rate ?? 1,
       }
       if (state.reason === 'error') patch.detail = `The avatar could not play this sign: ${state.error}`
       this.overlay.update(patch)
+      // A CSV sequence advances the moment a chunk finishes, not on its next tick. An avatar that
+      // refused a chunk stops the sequence there: it must not read as "finished" and be skipped.
+      if (state.reason === 'error') this.csvPlayer?.failCurrent(state.error)
+      else if (state.reason === 'finished') this.csvPlayer?.notify()
       // The status line itself is painted from the scheduler's state (paintStatus), so a sign
       // starting never claims "Signing" over a hold or buffering state.
       if (this.adapterKind === 'mock') {
@@ -2774,32 +4000,127 @@ class SignoraSession {
       }
     }
 
+    let adapter
     if (settings.avatarAdapter === 'unity') {
-      this.adapter = new UnityIframeAvatarAdapter({
+      adapter = new UnityIframeAvatarAdapter({
         hostUrl: settings.unityHostUrl, mount: this.overlay.avatarMount(), onState,
       })
+      this.pendingAdapter = adapter
       try {
-        await this.adapter.loadPlan(plan)
+        await adapter.loadPlan(plan)
       } catch (error) {
+        adapter.destroy?.()
+        if (!current()) return false
         warn('Unity avatar unavailable, falling back to the mock adapter:', error.message)
         this.overlay.update({
           detail: `Unity avatar unavailable (${error.message}) — using the mock adapter.`,
           adapterName: 'mock (unity failed)',
         })
-        this.adapter.destroy?.()
         this.adapterKind = 'mock'
-        this.adapter = new MockAvatarAdapter({ onState })
-        await this.adapter.loadPlan(plan)
+        adapter = new MockAvatarAdapter({ onState })
+        await adapter.loadPlan(plan)
         // Unity's iframe may have been mounted before it failed; reclaim the view.
         const mount = this.overlay.avatarMount()
         if (mount) mount.innerHTML = ''
         this.overlay.renderMock({ activeGloss: null, playing: false, paused: false })
       }
     } else {
-      this.adapter = new MockAvatarAdapter({ onState })
-      await this.adapter.loadPlan(plan)
+      adapter = new MockAvatarAdapter({ onState })
+      await adapter.loadPlan(plan)
       this.overlay.renderMock({ activeGloss: null, playing: false, paused: false })
     }
+    if (this.pendingAdapter === adapter) this.pendingAdapter = null
+    if (!current()) {
+      adapter.destroy?.()
+      return false
+    }
+    this.adapter = adapter
+    return true
+  }
+
+  /**
+   * CSV play order: a CsvSequencePlayer walks the units in step order. Always Play together -
+   * the video is never paused or seeked for it - and it starts when the video plays (or the
+   * viewer presses Start signing in the overlay).
+   */
+  async attachCsvPlayer(plan, generation = this.sourceGeneration) {
+    if (!await this.loadAdapter(plan, generation)) return false
+    const speed = Number(config().csvSpeed) > 0 ? Number(config().csvSpeed) : 1
+    const fingerspellingSpeed = Number(config().csvFingerspellingSpeed) > 0 ? Number(config().csvFingerspellingSpeed) : 1
+    // With a queueing avatar (the Unity host page) chunks are queued ahead and handed off inside
+    // one avatar frame. They are fetched packed: the service worker parses and packs them, so
+    // neither this page nor the avatar iframe pays for parsing or cloning nested landmark arrays.
+    const queue = Boolean(this.adapter.supportsQueue?.())
+    log('CSV playback mode:', queue ? 'queued ahead' : 'play on finish')
+    this.csvPlayer = new CsvSequencePlayer({
+      adapter: this.adapter,
+      loadMotion: queue
+        ? (unit) => callBackground('getPackedUnitMotion', unit.motionUrl).then(decodePackedMotion)
+        : (unit) => callBackground('getUnitMotion', unit.motionUrl),
+      speed,
+      fingerspellingSpeed,
+    })
+    this.adapter.setPlaybackRate(speed)
+    this.overlay.update({ playbackMode: 'play-together', rate: speed })
+    this.bindVideoEvents()
+    this.syncAdvertisementState()
+    // The avatar stops streaming while the tab is hidden; the sequence's clock must stop with it.
+    if (typeof document !== 'undefined') {
+      const onVisibility = () => this.csvPlayer?.setHidden(document.hidden)
+      document.addEventListener('visibilitychange', onVisibility)
+      this.listeners.push(() => document.removeEventListener('visibilitychange', onVisibility))
+      this.csvPlayer.setHidden(document.hidden)
+    }
+    this.csvPlayer.setUnits(plan.units, plan.status)
+    this.csvPlayer.begin()
+    if (!this.video.paused && !this.video.ended) this.csvPlayer.videoPlaying()
+    this.uiTimer = setInterval(() => {
+      this.syncAdvertisementState()
+      this.paintStatus()
+    }, 250)
+    return true
+  }
+
+  /** Overlay speed choice for a CSV sequence. Saved, applied immediately, never automatic. */
+  async setCsvSpeed(speed) {
+    const value = Number(speed)
+    if (!Number.isFinite(value) || value <= 0) return
+    await saveConfig({ csvSpeed: value })
+    this.csvPlayer?.setSpeed(value)
+    this.overlay.update({ rate: value })
+    this.paintStatus()
+  }
+
+  async setCsvFingerspellingSpeed(speed) {
+    const value = Number(speed)
+    if (!Number.isFinite(value) || value <= 0) return
+    await saveConfig({ csvFingerspellingSpeed: value })
+    this.csvPlayer?.setFingerspellingSpeed(value)
+    this.paintStatus()
+  }
+
+  /** Overlay summary for one polled CSV plan; true once the plan is terminal. */
+  reportCsvProgress(plan) {
+    const chunks = plan.units.filter((unit) => unit.csv?.kind === 'signs')
+    const composed = chunks.filter((unit) => unit.motionAvailable).length
+    const { notSigned } = summarizeIssues(plan.units)
+    this.unsupported = notSigned
+    this.overlay.update({ coverage: plan.coverage, unsupported: notSigned, fallbackUnits: 0 })
+    if (plan.status === 'failed') {
+      this.overlay.update({ status: 'plan-failed', detail: plan.error || 'The CSV plan failed.' })
+      return true
+    }
+    if (isPlanTerminal(plan.status)) {
+      this.overlay.update({ detail: `${composed}/${chunks.length} CSV sign chunks composed.` })
+      return true
+    }
+    this.overlay.update({ detail: `Preparing before playback… ${composed}/${chunks.length} sign chunks ready` })
+    return false
+  }
+
+  async attachScheduler(plan, generation = this.sourceGeneration) {
+    const settings = config()
+    if (!await this.loadAdapter(plan, generation)) return false
 
     // The scheduler is used exactly as the Watch page uses it; `loadMotion` routes through the
     // service worker. It is given every unit at once, those still composing marked
@@ -2841,6 +4162,7 @@ class SignoraSession {
       this.syncAdvertisementState()
       this.paintStatus()
     }, 250)
+    return true
   }
 
   /** Freeze the lesson avatar whenever YouTube swaps its stream for an advertisement. */
@@ -2849,6 +4171,7 @@ class SignoraSession {
     if (showing === this.adShowing) return
     this.adShowing = showing
     this.scheduler?.setExternalPause(showing)
+    this.csvPlayer?.setExternalPause(showing)
     log(showing ? 'advertisement started — signing paused' : 'advertisement ended — signing resumed')
   }
 
@@ -2858,6 +4181,12 @@ class SignoraSession {
    */
   async setPlaybackMode(mode) {
     if (!PLAYBACK_MODES[mode]) return
+    if (this.csvPlayer) {
+      // A CSV sequence is never synchronised by pausing the video; the saved mode still applies
+      // to subtitle files.
+      this.overlay.update({ playbackMode: 'play-together' })
+      return
+    }
     const settings = await saveConfig({ playbackMode: mode })
     this.scheduler?.setOverrunPolicy(overrunPolicyFor(settings))
     this.overlay.update({ playbackMode: mode })
@@ -2872,6 +4201,15 @@ class SignoraSession {
 
     for (const name of WATCHED_EVENTS) {
       add(this.video, name, () => {
+        if (this.csvPlayer) {
+          // CSV order is independent of the video clock: seeking, buffering and speed changes
+          // never move or re-time it. Only play/pause/end matter, and the end never stops it.
+          if (name === 'playing') this.csvPlayer.videoPlaying()
+          else if (name === 'pause') this.csvPlayer.videoPaused({ ended: this.video.ended })
+          else if (name === 'ended') this.csvPlayer.videoEnded()
+          else if (name === 'ratechange') this.overlay.update({ rate: this.csvPlayer.speed })
+          return
+        }
         // Browsers can emit pause at natural end as well as ended. Treat that pause as
         // end-of-video so queued signing can continue instead of freezing.
         if (name === 'pause' && this.video.ended) {
@@ -2926,6 +4264,10 @@ class SignoraSession {
    * "buffering" instead of showing nothing.
    */
   paintStatus() {
+    if (this.csvPlayer && this.adapter) {
+      this.paintCsvStatus()
+      return
+    }
     if (!this.scheduler || !this.adapter) return
     if (this.adShowing) {
       this.overlay.update({
@@ -2983,6 +4325,36 @@ class SignoraSession {
     }
   }
 
+  /** Overlay state for a CSV sequence: which steps are being signed, not which caption is due. */
+  paintCsvStatus() {
+    if (this.adShowing) {
+      this.overlay.update({
+        status: 'advertisement', caption: 'Advertisement — signing paused', glosses: [],
+        activeGloss: null, unitStatus: null, fingerspelledWords: [],
+      })
+      return
+    }
+    const snapshot = this.csvPlayer.snapshot()
+    const view = describeCsv(snapshot)
+    const avatar = this.adapter.snapshot?.() ?? {}
+    const patch = {
+      status: view.status, caption: view.caption, glosses: view.glosses,
+      fingerspelledWords: view.fingerspelledWords, unitStatus: null, csv: view.csv,
+      rate: snapshot.speed, modePending: false,
+      progress: snapshot.itemCount ? Math.min(1, snapshot.index / snapshot.itemCount) : 0,
+      activeGloss: snapshot.state === 'signing' ? avatar.activeGloss ?? null : null,
+    }
+    // A plan that failed for any reason other than missing recordings still has to say so.
+    if (this.planStatusValue === 'failed' && !['blocked', 'error'].includes(snapshot.state)) {
+      patch.status = 'plan-failed'
+    }
+    if (view.detail) patch.detail = view.detail
+    this.overlay.update(patch)
+    if (this.adapterKind === 'mock') {
+      this.overlay.renderMock({ activeGloss: avatar.activeGloss, playing: avatar.playing, paused: avatar.paused })
+    }
+  }
+
   // --- manual fallback ---------------------------------------------------------------------
 
   /**
@@ -2993,7 +4365,7 @@ class SignoraSession {
   pickSubtitleFile() {
     const input = document.createElement('input')
     input.type = 'file'
-    input.accept = '.vtt,.srt,text/vtt,application/x-subrip'
+    input.accept = '.vtt,.srt,.csv,text/vtt,application/x-subrip,text/csv'
     input.style.display = 'none'
     input.addEventListener('change', async () => {
       const file = input.files?.[0]
@@ -3001,19 +4373,23 @@ class SignoraSession {
       if (!file) return
       try {
         const text = await file.text()
-        // A .srt/.vtt goes to the backend unchanged; a JSON3/XML dump is converted first.
+        const csv = /\.csv$/i.test(file.name)
+        // A .srt/.vtt goes to the backend unchanged; a JSON3/XML dump is converted first. A CSV
+        // play order is sent byte-for-byte: its rows are the exact signing sequence.
         const trimmed = text.trimStart()
-        const vtt = (trimmed.startsWith('{') || trimmed.startsWith('<'))
+        const vtt = !csv && (trimmed.startsWith('{') || trimmed.startsWith('<'))
           ? timedTextToVtt(text).vtt
           : text
+        // Stops any running sequence or scheduler before the new file is even sent.
         this.teardownScheduler()
-        this.manualSubtitle = { videoId: this.videoId, name: file.name, text: vtt, filename: 'captions.vtt' }
+        const filename = csv ? 'play-order.csv' : 'captions.vtt'
+        this.manualSubtitle = { videoId: this.videoId, name: file.name, text: vtt, filename }
         this.overlay.update({
           subtitleSource: { kind: 'manual', name: file.name },
           subtitleError: '',
           detail: `Using local file ${file.name}`,
         })
-        await this.buildPlan(vtt)
+        await this.buildPlan(vtt, { filename })
       } catch (error) {
         this.overlay.update({ status: 'plan-failed', detail: error.message })
       }
@@ -3031,6 +4407,12 @@ class SignoraSession {
     if (this.uiTimer) { clearInterval(this.uiTimer); this.uiTimer = null }
     this.scheduler?.stop()
     this.scheduler = null
+    // Stops the CSV sequence for good: no further chunk, pause timer or late download can act.
+    this.csvPlayer?.stop()
+    this.csvPlayer = null
+    this.pendingAdapter?.destroy?.()
+    this.pendingAdapter = null
+    this.overlay?.update({ csv: null })
     this.adapter?.destroy?.()
     this.adapter?.clear?.()
     this.adapter = null
@@ -3062,11 +4444,12 @@ class SignoraSession {
    */
   downloadCaptions() {
     if (!this.lastVtt) return
-    const blob = new Blob([this.lastVtt], { type: 'text/vtt' })
+    const csv = /\.csv$/i.test(this.manualSubtitle?.filename || '') && this.manualSubtitle?.text === this.lastVtt
+    const blob = new Blob([this.lastVtt], { type: csv ? 'text/csv' : 'text/vtt' })
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
-    link.download = `${this.videoId || 'captions'}.vtt`
+    link.download = `${this.videoId || 'captions'}.${csv ? 'csv' : 'vtt'}`
     document.documentElement.appendChild(link)
     link.click()
     link.remove()

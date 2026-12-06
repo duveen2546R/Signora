@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react'
 import SignoraStage from '../components/SignoraStage'
 import {
-  finishedEvent, handleCommand, isTrustedMessageEvent, nextPlayId, readyEvent, resolveParentOrigin,
-  signEvent,
+  entryEvent, finishedEvent, handleCommand, isTrustedMessageEvent, nextPlayId, readyEvent,
+  resolveParentOrigin, signEvent,
 } from '../unity/avatarHostBridge'
 
 /**
@@ -56,6 +56,12 @@ export default function AvatarHost() {
         }}
         onIdle={() => {
           window.parent?.postMessage(finishedEvent(playIdRef.current), trustedOriginRef.current)
+        }}
+        onEntryStart={(entry) => {
+          window.parent?.postMessage(entryEvent('start', entry), trustedOriginRef.current)
+        }}
+        onEntryEnd={(entry) => {
+          window.parent?.postMessage(entryEvent('end', entry), trustedOriginRef.current)
         }}
       />
     </div>

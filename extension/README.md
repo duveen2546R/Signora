@@ -390,6 +390,38 @@ A ready-made file for the acceptance video is not checked in, because fabricatin
 real video is exactly what the task forbids. To make one from the real audio, use any local
 transcription tool and save it as `.srt`.
 
+### CSV play order (an exact sign sequence)
+
+**Load subtitle / CSV file…** also accepts a `.csv` play order: a reviewer's exact signing script,
+one row per step (`step, subtitle, start, end, item, gloss, word, source_text`, optional
+`filename`). The overlay then shows *Using CSV play order: name.csv (exact order, not
+interpreted)*. Unlike a caption file, its text is never interpreted:
+
+- Rows play strictly in `step` order (steps must be 1, 2, 3, …; a gap or shuffled row is rejected).
+  Each `sign`/`letter` row plays the canonical library recording of its gloss: exact name, or the
+  one gloss differing only in letter case. A `filename` that differs from the canonical recording
+  is reported on the unit, but the canonical recording still plays.
+- `pause-word` holds the avatar for 0.5 s; `pause-phrase` is kept as a step but holds for 0 ms.
+- If any gloss has no canonical recording, the plan fails before anything is composed. The overlay
+  names every missing step and nothing plays. Nothing is skipped or substituted.
+- Always **Play together**: the video is never paused or seeked for the avatar (the mode toggle is
+  disabled). Signing starts when the video plays, or with **Start signing**. A YouTube pause or an
+  ad freezes it. Seeking or changing the video's speed does not affect it. When the avatar falls
+  behind, it keeps going in order, including after the video ends. **Pause/Resume signing**
+  controls it at any time.
+- **Sign speed** defaults to 2.5× (chosen for the lesson 6 test; 1× is natural recorded speed).
+  The overlay menu (1×–3×, saved) changes it at any time. Speed scales the signing only, never
+  the pauses, and the overlay shows the estimated length at the chosen speed.
+- Picking another file, Retry, or navigating away stops the running sequence: no further chunk,
+  pause or late download can play.
+
+The backend splits the sequence into bounded units (`backend/app/services/play_order_csv.py`).
+Each pause is its own unit, and sign runs are split at pauses, at subtitle changes and after 12
+signs. Each chunk opens with a short transition from the previous chunk's final pose. So no payload
+holds a whole lesson, and playback starts as soon as the first chunk is composed.
+`extension/src/plan/csv-sequence.js` plays the chunks in order, keeping only the current chunk and
+two ahead in memory.
+
 ### Bundled lesson subtitles for the grammar playlist
 
 The 24 lessons of the playlist

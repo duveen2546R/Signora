@@ -22,6 +22,12 @@ export const VENDORED = [
     from: resolve(repoRoot, 'frontend/src/video/YouTubeSignScheduler.js'),
     to: resolve(repoRoot, 'extension/vendor/YouTubeSignScheduler.js'),
   },
+  {
+    // The packed motion format shared by the service worker, the content script and the avatar
+    // host page; one definition, so both ends of the iframe bridge always agree on it.
+    from: resolve(repoRoot, 'frontend/src/unity/packedMotion.js'),
+    to: resolve(repoRoot, 'extension/vendor/packedMotion.js'),
+  },
 ]
 
 const check = process.argv.includes('--check')

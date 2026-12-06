@@ -10,6 +10,9 @@
  *                       { signora: 'ready' }                      (once the avatar is calibrated)
  *                       { signora: 'event', name: 'finished', playId } (SignoraPlayer.onFinished)
  *                       { signora: 'event', name: 'sign', gloss, occurrenceIndex }
+ *                       { signora: 'event', name: 'entry-start' | 'entry-end', entryId }
+ *                         (one queued entry - see `enqueueEntry` / `enqueueHold` - began or
+ *                         finished on screen; entries hand off in the same animation frame)
  *
  * Kept framework-free and DOM-free so it is testable in plain Node: `handleCommand` takes a
  * message and a `window.signsure`-shaped object and returns the reply to send, with no side
@@ -17,13 +20,13 @@
  */
 
 /**
- * `window.signsure` (installed by `SignoraStage.jsx`) exposes exactly: calibrate, play, enqueue,
- * cancelQueued, queuedDurationMs, clear, pause, resume, resetToIdle, isCalibrated, isPlaying.
- * `setPlaybackRate` and `seek` are not among them - `SignoraPlayer` derives its rate internally
- * from `payload.liveTiming.targetDurationMs` and has no intra-track seek. Rather than fabricate
- * new avatar behaviour here, those two commands are acknowledged as a harmless no-op: playback
- * itself stays correct, only YouTube's speed control and seek-synced trimming go unhonoured by
- * the real avatar until SignoraPlayer grows them.
+ * `window.signsure` (installed by `SignoraStage.jsx`) exposes: calibrate, play, enqueue,
+ * cancelQueued, queuedDurationMs, clear, pause, resume, resetToIdle, setPlaybackRate,
+ * isCalibrated, isPlaying, and the queue API used for gap-free CSV playback: enqueueEntry,
+ * enqueueHold, setRateClasses, capabilities. `seek` is not among them - `SignoraPlayer` has no
+ * intra-track seek. A command naming a method that does not exist is acknowledged with
+ * `value: undefined` and no effect, so the extension can tell an older host page (whose
+ * `capabilities` ack is empty) from one that supports the queue.
  */
 export function handleCommand(message, signsure) {
   if (!message || message.signora !== 'cmd') return null
@@ -41,6 +44,11 @@ export function handleCommand(message, signsure) {
     return { signora: 'ack', id, value: undefined, error: String((error && error.message) || error) }
   }
   return { signora: 'ack', id, value }
+}
+
+/** `SignoraPlayer`'s onEntryStart / onEntryEnd -> the event naming that queued entry. */
+export function entryEvent(phase, entry) {
+  return { signora: 'event', name: phase === 'start' ? 'entry-start' : 'entry-end', entryId: entry?.entryId ?? null }
 }
 
 /** `SignoraStage`'s `onSignStart` -> the `sign` event the extension's adapter expects. */

@@ -26,7 +26,9 @@ import { Overlay, playbackStatus } from './overlay/overlay.js'
 import {
   describeReadiness, diffNewlyReady, isPlanTerminal, progressSummary, summarizeIssues, toScheduleUnits,
 } from './plan/progressive.js'
+import { CsvSequencePlayer, describeCsv, isCsvPlan } from './plan/csv-sequence.js'
 import YouTubeSignScheduler, { YT_STATE } from '../vendor/YouTubeSignScheduler.js'
+import { decodePackedMotion } from '../vendor/packedMotion.js'
 
 /** Promise-wrapped chrome.runtime.sendMessage; rejects with the worker's error text. */
 function callBackground(type, payload) {
@@ -68,7 +70,11 @@ export class SignoraSession {
     this.overlay = null
     this.bridge = null
     this.scheduler = null
+    // Plays a CSV play-order plan in exact step order instead of the caption scheduler.
+    this.csvPlayer = null
     this.adapter = null
+    // An adapter still loading (Unity can take up to a minute), so teardown can discard it.
+    this.pendingAdapter = null
     this.media = null
     this.video = null
     this.planId = null
@@ -98,6 +104,9 @@ export class SignoraSession {
       onPickSubtitle: () => this.pickSubtitleFile(),
       onDownloadCaptions: () => this.downloadCaptions(),
       onChangeMode: (mode) => this.setPlaybackMode(mode),
+      onCsvToggle: () => { this.csvPlayer?.toggleByUser(); this.paintStatus() },
+      onCsvSpeed: (speed) => this.setCsvSpeed(speed),
+      onCsvFingerspellingSpeed: (speed) => this.setCsvFingerspellingSpeed(speed),
     }).mount(settings.overlayExpanded)
     this.overlay.update({
       adapterName: settings.avatarAdapter,
@@ -253,10 +262,14 @@ export class SignoraSession {
     this.readyIds = new Set()
     this.planStatusValue = plan.status
 
-    await this.attachScheduler(plan)
+    const csv = isCsvPlan(plan)
+    const attached = csv ? await this.attachCsvPlayer(plan, generation) : await this.attachScheduler(plan, generation)
+    if (!attached) return { ok: true } // superseded while the avatar loaded
     this.overlay.update({
       status: 'buffering-signs',
-      detail: `Preparing the first signs… (${plan.units.length} caption units total)`,
+      detail: csv
+        ? `Preparing the entire CSV sequence before signing… (${plan.units.length} units)`
+        : `Preparing the first signs… (${plan.units.length} caption units total)`,
     })
     this.pollPlanProgress(plan.id)
     return { ok: true }
@@ -279,7 +292,8 @@ export class SignoraSession {
       } catch (error) {
         this.overlay.update({ detail: `Lost contact with the backend while composing: ${error.message}` })
         // Units still composing will never arrive: stop waiting for them, so 'sync-pause' does
-        // not hold the video at a boundary forever.
+        // not hold the video at a boundary forever. (A CSV sequence simply waits, in order, at
+        // the first chunk that has not arrived - it is never skipped.)
         this.scheduler?.updateUnits(toScheduleUnits(this.allUnits, this.planStatusValue, { settled: true }))
         return
       }
@@ -287,6 +301,12 @@ export class SignoraSession {
 
       this.allUnits = plan.units
       this.planStatusValue = plan.status
+      if (this.csvPlayer) {
+        this.csvPlayer.setUnits(plan.units, plan.status)
+        if (this.reportCsvProgress(plan)) return
+        await sleep(interval)
+        continue
+      }
 
       const { newlyReady, readyIds } = diffNewlyReady(plan.units, this.readyIds)
       this.readyIds = readyIds
@@ -330,20 +350,31 @@ export class SignoraSession {
 
   // --- scheduling --------------------------------------------------------------------------
 
-  async attachScheduler(plan) {
+  /**
+   * Create and load the configured avatar adapter (Unity, falling back visibly to the mock).
+   * Resolves false, with the adapter discarded, when a newer caption or CSV choice superseded
+   * this plan while the avatar was loading - so a replaced file can never attach a stale player.
+   */
+  async loadAdapter(plan, generation) {
     const settings = config()
     // Which adapter is *actually* in use, which is not the configured one if Unity failed and we
     // fell back. The overlay's mock view is driven off this, not off the config.
     this.adapterKind = settings.avatarAdapter === 'unity' ? 'unity' : 'mock'
+    const current = () => !this.destroyed && generation === this.sourceGeneration
 
     const onState = (state) => {
+      if (!current()) return
       const patch = {
         progress: state.progress ?? 0,
         activeGloss: state.activeGloss,
-        rate: this.media?.getPlaybackRate?.() ?? state.rate ?? 1,
+        rate: this.csvPlayer ? this.csvPlayer.speed : this.media?.getPlaybackRate?.() ?? state.rate ?? 1,
       }
       if (state.reason === 'error') patch.detail = `The avatar could not play this sign: ${state.error}`
       this.overlay.update(patch)
+      // A CSV sequence advances the moment a chunk finishes, not on its next tick. An avatar that
+      // refused a chunk stops the sequence there: it must not read as "finished" and be skipped.
+      if (state.reason === 'error') this.csvPlayer?.failCurrent(state.error)
+      else if (state.reason === 'finished') this.csvPlayer?.notify()
       // The status line itself is painted from the scheduler's state (paintStatus), so a sign
       // starting never claims "Signing" over a hold or buffering state.
       if (this.adapterKind === 'mock') {
@@ -353,32 +384,127 @@ export class SignoraSession {
       }
     }
 
+    let adapter
     if (settings.avatarAdapter === 'unity') {
-      this.adapter = new UnityIframeAvatarAdapter({
+      adapter = new UnityIframeAvatarAdapter({
         hostUrl: settings.unityHostUrl, mount: this.overlay.avatarMount(), onState,
       })
+      this.pendingAdapter = adapter
       try {
-        await this.adapter.loadPlan(plan)
+        await adapter.loadPlan(plan)
       } catch (error) {
+        adapter.destroy?.()
+        if (!current()) return false
         warn('Unity avatar unavailable, falling back to the mock adapter:', error.message)
         this.overlay.update({
           detail: `Unity avatar unavailable (${error.message}) — using the mock adapter.`,
           adapterName: 'mock (unity failed)',
         })
-        this.adapter.destroy?.()
         this.adapterKind = 'mock'
-        this.adapter = new MockAvatarAdapter({ onState })
-        await this.adapter.loadPlan(plan)
+        adapter = new MockAvatarAdapter({ onState })
+        await adapter.loadPlan(plan)
         // Unity's iframe may have been mounted before it failed; reclaim the view.
         const mount = this.overlay.avatarMount()
         if (mount) mount.innerHTML = ''
         this.overlay.renderMock({ activeGloss: null, playing: false, paused: false })
       }
     } else {
-      this.adapter = new MockAvatarAdapter({ onState })
-      await this.adapter.loadPlan(plan)
+      adapter = new MockAvatarAdapter({ onState })
+      await adapter.loadPlan(plan)
       this.overlay.renderMock({ activeGloss: null, playing: false, paused: false })
     }
+    if (this.pendingAdapter === adapter) this.pendingAdapter = null
+    if (!current()) {
+      adapter.destroy?.()
+      return false
+    }
+    this.adapter = adapter
+    return true
+  }
+
+  /**
+   * CSV play order: a CsvSequencePlayer walks the units in step order. Always Play together -
+   * the video is never paused or seeked for it - and it starts when the video plays (or the
+   * viewer presses Start signing in the overlay).
+   */
+  async attachCsvPlayer(plan, generation = this.sourceGeneration) {
+    if (!await this.loadAdapter(plan, generation)) return false
+    const speed = Number(config().csvSpeed) > 0 ? Number(config().csvSpeed) : 1
+    const fingerspellingSpeed = Number(config().csvFingerspellingSpeed) > 0 ? Number(config().csvFingerspellingSpeed) : 1
+    // With a queueing avatar (the Unity host page) chunks are queued ahead and handed off inside
+    // one avatar frame. They are fetched packed: the service worker parses and packs them, so
+    // neither this page nor the avatar iframe pays for parsing or cloning nested landmark arrays.
+    const queue = Boolean(this.adapter.supportsQueue?.())
+    log('CSV playback mode:', queue ? 'queued ahead' : 'play on finish')
+    this.csvPlayer = new CsvSequencePlayer({
+      adapter: this.adapter,
+      loadMotion: queue
+        ? (unit) => callBackground('getPackedUnitMotion', unit.motionUrl).then(decodePackedMotion)
+        : (unit) => callBackground('getUnitMotion', unit.motionUrl),
+      speed,
+      fingerspellingSpeed,
+    })
+    this.adapter.setPlaybackRate(speed)
+    this.overlay.update({ playbackMode: 'play-together', rate: speed })
+    this.bindVideoEvents()
+    this.syncAdvertisementState()
+    // The avatar stops streaming while the tab is hidden; the sequence's clock must stop with it.
+    if (typeof document !== 'undefined') {
+      const onVisibility = () => this.csvPlayer?.setHidden(document.hidden)
+      document.addEventListener('visibilitychange', onVisibility)
+      this.listeners.push(() => document.removeEventListener('visibilitychange', onVisibility))
+      this.csvPlayer.setHidden(document.hidden)
+    }
+    this.csvPlayer.setUnits(plan.units, plan.status)
+    this.csvPlayer.begin()
+    if (!this.video.paused && !this.video.ended) this.csvPlayer.videoPlaying()
+    this.uiTimer = setInterval(() => {
+      this.syncAdvertisementState()
+      this.paintStatus()
+    }, 250)
+    return true
+  }
+
+  /** Overlay speed choice for a CSV sequence. Saved, applied immediately, never automatic. */
+  async setCsvSpeed(speed) {
+    const value = Number(speed)
+    if (!Number.isFinite(value) || value <= 0) return
+    await saveConfig({ csvSpeed: value })
+    this.csvPlayer?.setSpeed(value)
+    this.overlay.update({ rate: value })
+    this.paintStatus()
+  }
+
+  async setCsvFingerspellingSpeed(speed) {
+    const value = Number(speed)
+    if (!Number.isFinite(value) || value <= 0) return
+    await saveConfig({ csvFingerspellingSpeed: value })
+    this.csvPlayer?.setFingerspellingSpeed(value)
+    this.paintStatus()
+  }
+
+  /** Overlay summary for one polled CSV plan; true once the plan is terminal. */
+  reportCsvProgress(plan) {
+    const chunks = plan.units.filter((unit) => unit.csv?.kind === 'signs')
+    const composed = chunks.filter((unit) => unit.motionAvailable).length
+    const { notSigned } = summarizeIssues(plan.units)
+    this.unsupported = notSigned
+    this.overlay.update({ coverage: plan.coverage, unsupported: notSigned, fallbackUnits: 0 })
+    if (plan.status === 'failed') {
+      this.overlay.update({ status: 'plan-failed', detail: plan.error || 'The CSV plan failed.' })
+      return true
+    }
+    if (isPlanTerminal(plan.status)) {
+      this.overlay.update({ detail: `${composed}/${chunks.length} CSV sign chunks composed.` })
+      return true
+    }
+    this.overlay.update({ detail: `Preparing before playback… ${composed}/${chunks.length} sign chunks ready` })
+    return false
+  }
+
+  async attachScheduler(plan, generation = this.sourceGeneration) {
+    const settings = config()
+    if (!await this.loadAdapter(plan, generation)) return false
 
     // The scheduler is used exactly as the Watch page uses it; `loadMotion` routes through the
     // service worker. It is given every unit at once, those still composing marked
@@ -420,6 +546,7 @@ export class SignoraSession {
       this.syncAdvertisementState()
       this.paintStatus()
     }, 250)
+    return true
   }
 
   /** Freeze the lesson avatar whenever YouTube swaps its stream for an advertisement. */
@@ -428,6 +555,7 @@ export class SignoraSession {
     if (showing === this.adShowing) return
     this.adShowing = showing
     this.scheduler?.setExternalPause(showing)
+    this.csvPlayer?.setExternalPause(showing)
     log(showing ? 'advertisement started — signing paused' : 'advertisement ended — signing resumed')
   }
 
@@ -437,6 +565,12 @@ export class SignoraSession {
    */
   async setPlaybackMode(mode) {
     if (!PLAYBACK_MODES[mode]) return
+    if (this.csvPlayer) {
+      // A CSV sequence is never synchronised by pausing the video; the saved mode still applies
+      // to subtitle files.
+      this.overlay.update({ playbackMode: 'play-together' })
+      return
+    }
     const settings = await saveConfig({ playbackMode: mode })
     this.scheduler?.setOverrunPolicy(overrunPolicyFor(settings))
     this.overlay.update({ playbackMode: mode })
@@ -451,6 +585,15 @@ export class SignoraSession {
 
     for (const name of WATCHED_EVENTS) {
       add(this.video, name, () => {
+        if (this.csvPlayer) {
+          // CSV order is independent of the video clock: seeking, buffering and speed changes
+          // never move or re-time it. Only play/pause/end matter, and the end never stops it.
+          if (name === 'playing') this.csvPlayer.videoPlaying()
+          else if (name === 'pause') this.csvPlayer.videoPaused({ ended: this.video.ended })
+          else if (name === 'ended') this.csvPlayer.videoEnded()
+          else if (name === 'ratechange') this.overlay.update({ rate: this.csvPlayer.speed })
+          return
+        }
         // Browsers can emit pause at natural end as well as ended. Treat that pause as
         // end-of-video so queued signing can continue instead of freezing.
         if (name === 'pause' && this.video.ended) {
@@ -505,6 +648,10 @@ export class SignoraSession {
    * "buffering" instead of showing nothing.
    */
   paintStatus() {
+    if (this.csvPlayer && this.adapter) {
+      this.paintCsvStatus()
+      return
+    }
     if (!this.scheduler || !this.adapter) return
     if (this.adShowing) {
       this.overlay.update({
@@ -562,6 +709,36 @@ export class SignoraSession {
     }
   }
 
+  /** Overlay state for a CSV sequence: which steps are being signed, not which caption is due. */
+  paintCsvStatus() {
+    if (this.adShowing) {
+      this.overlay.update({
+        status: 'advertisement', caption: 'Advertisement — signing paused', glosses: [],
+        activeGloss: null, unitStatus: null, fingerspelledWords: [],
+      })
+      return
+    }
+    const snapshot = this.csvPlayer.snapshot()
+    const view = describeCsv(snapshot)
+    const avatar = this.adapter.snapshot?.() ?? {}
+    const patch = {
+      status: view.status, caption: view.caption, glosses: view.glosses,
+      fingerspelledWords: view.fingerspelledWords, unitStatus: null, csv: view.csv,
+      rate: snapshot.speed, modePending: false,
+      progress: snapshot.itemCount ? Math.min(1, snapshot.index / snapshot.itemCount) : 0,
+      activeGloss: snapshot.state === 'signing' ? avatar.activeGloss ?? null : null,
+    }
+    // A plan that failed for any reason other than missing recordings still has to say so.
+    if (this.planStatusValue === 'failed' && !['blocked', 'error'].includes(snapshot.state)) {
+      patch.status = 'plan-failed'
+    }
+    if (view.detail) patch.detail = view.detail
+    this.overlay.update(patch)
+    if (this.adapterKind === 'mock') {
+      this.overlay.renderMock({ activeGloss: avatar.activeGloss, playing: avatar.playing, paused: avatar.paused })
+    }
+  }
+
   // --- manual fallback ---------------------------------------------------------------------
 
   /**
@@ -572,7 +749,7 @@ export class SignoraSession {
   pickSubtitleFile() {
     const input = document.createElement('input')
     input.type = 'file'
-    input.accept = '.vtt,.srt,text/vtt,application/x-subrip'
+    input.accept = '.vtt,.srt,.csv,text/vtt,application/x-subrip,text/csv'
     input.style.display = 'none'
     input.addEventListener('change', async () => {
       const file = input.files?.[0]
@@ -580,19 +757,23 @@ export class SignoraSession {
       if (!file) return
       try {
         const text = await file.text()
-        // A .srt/.vtt goes to the backend unchanged; a JSON3/XML dump is converted first.
+        const csv = /\.csv$/i.test(file.name)
+        // A .srt/.vtt goes to the backend unchanged; a JSON3/XML dump is converted first. A CSV
+        // play order is sent byte-for-byte: its rows are the exact signing sequence.
         const trimmed = text.trimStart()
-        const vtt = (trimmed.startsWith('{') || trimmed.startsWith('<'))
+        const vtt = !csv && (trimmed.startsWith('{') || trimmed.startsWith('<'))
           ? timedTextToVtt(text).vtt
           : text
+        // Stops any running sequence or scheduler before the new file is even sent.
         this.teardownScheduler()
-        this.manualSubtitle = { videoId: this.videoId, name: file.name, text: vtt, filename: 'captions.vtt' }
+        const filename = csv ? 'play-order.csv' : 'captions.vtt'
+        this.manualSubtitle = { videoId: this.videoId, name: file.name, text: vtt, filename }
         this.overlay.update({
           subtitleSource: { kind: 'manual', name: file.name },
           subtitleError: '',
           detail: `Using local file ${file.name}`,
         })
-        await this.buildPlan(vtt)
+        await this.buildPlan(vtt, { filename })
       } catch (error) {
         this.overlay.update({ status: 'plan-failed', detail: error.message })
       }
@@ -610,6 +791,12 @@ export class SignoraSession {
     if (this.uiTimer) { clearInterval(this.uiTimer); this.uiTimer = null }
     this.scheduler?.stop()
     this.scheduler = null
+    // Stops the CSV sequence for good: no further chunk, pause timer or late download can act.
+    this.csvPlayer?.stop()
+    this.csvPlayer = null
+    this.pendingAdapter?.destroy?.()
+    this.pendingAdapter = null
+    this.overlay?.update({ csv: null })
     this.adapter?.destroy?.()
     this.adapter?.clear?.()
     this.adapter = null
@@ -641,11 +828,12 @@ export class SignoraSession {
    */
   downloadCaptions() {
     if (!this.lastVtt) return
-    const blob = new Blob([this.lastVtt], { type: 'text/vtt' })
+    const csv = /\.csv$/i.test(this.manualSubtitle?.filename || '') && this.manualSubtitle?.text === this.lastVtt
+    const blob = new Blob([this.lastVtt], { type: csv ? 'text/csv' : 'text/vtt' })
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
-    link.download = `${this.videoId || 'captions'}.vtt`
+    link.download = `${this.videoId || 'captions'}.${csv ? 'csv' : 'vtt'}`
     document.documentElement.appendChild(link)
     link.click()
     link.remove()

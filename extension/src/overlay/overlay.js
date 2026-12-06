@@ -7,6 +7,8 @@
  * itself, so clicks anywhere else still reach the page.
  */
 
+import { CSV_SPEEDS } from '../plan/csv-sequence.js'
+
 const STATUS_TEXT = {
   idle: 'Idle',
   'checking-backend': 'Checking Signora backend…',
@@ -26,6 +28,14 @@ const STATUS_TEXT = {
   advertisement: 'Advertisement — signing paused',
   'buffering-signs': 'Buffering next signs…',
   ended: 'Finished',
+  'csv-waiting': 'CSV sequence ready — press play',
+  'csv-signing': 'Signing CSV sequence',
+  'csv-pause-hold': 'CSV pause',
+  'csv-buffering': 'Buffering next CSV signs…',
+  'csv-paused': 'CSV signing paused',
+  'csv-finished': 'CSV sequence finished',
+  'csv-blocked': 'CSV playback blocked',
+  'csv-error': 'CSV playback stopped',
 }
 
 export const MODE_TEXT = {
@@ -52,6 +62,9 @@ export function subtitleSourceText(source) {
   if (!source) return ''
   if (source.kind === 'bundled') return `Using bundled lesson subtitle: ${source.title}`
   if (source.kind === 'youtube') return 'Using YouTube captions'
+  if (source.kind === 'manual' && /\.csv$/i.test(source.name || '')) {
+    return `Using CSV play order: ${source.name} (exact order, not interpreted)`
+  }
   if (source.kind === 'manual') return 'Using manually selected subtitle file'
   return ''
 }
@@ -65,6 +78,13 @@ const STATUS_KIND = {
   'sync-buffering': 'warn',
   'sync-resumed': 'good',
   'signing-behind': 'warn',
+  'csv-signing': 'good',
+  'csv-pause-hold': 'good',
+  'csv-waiting': 'good',
+  'csv-buffering': 'warn',
+  'csv-paused': 'warn',
+  'csv-blocked': 'bad',
+  'csv-error': 'bad',
   'buffering-signs': 'warn',
   advertisement: 'warn',
   paused: 'warn',
@@ -99,8 +119,13 @@ export function playbackStatus({
 }
 
 export class Overlay {
-  constructor({ onRetry, onPickSubtitle, onDownloadCaptions, onToggleEnabled, onChangeMode } = {}) {
+  constructor({
+    onRetry, onPickSubtitle, onDownloadCaptions, onToggleEnabled, onChangeMode, onCsvToggle, onCsvSpeed, onCsvFingerspellingSpeed,
+  } = {}) {
     this.onRetry = onRetry
+    this.onCsvToggle = onCsvToggle
+    this.onCsvSpeed = onCsvSpeed
+    this.onCsvFingerspellingSpeed = onCsvFingerspellingSpeed
     this.onChangeMode = onChangeMode
     this.onPickSubtitle = onPickSubtitle
     this.onDownloadCaptions = onDownloadCaptions
@@ -113,6 +138,8 @@ export class Overlay {
       progress: 0, rate: 1, coverage: null, unsupported: [], avatarMount: null,
       playbackMode: 'play-together', modePending: false, fingerspelledWords: [], unitStatus: null,
       subtitleSource: null, subtitleError: '',
+      // CSV play-order controls, or null for caption playback (see describeCsv in csv-sequence.js).
+      csv: null,
     }
   }
 
@@ -199,6 +226,13 @@ export class Overlay {
         .modenote { font-size: 11px; color: #a1a1aa; }
         .notice { font-size: 11.5px; color: #93c5fd; }
         .source { font-size: 11.5px; color: #a7f3d0; }
+        .csv { display: grid; gap: 5px; }
+        .csv[hidden] { display: none; }
+        .csvrow { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 11.5px; color: #e4e4e7; }
+        .csvnote { font-size: 11px; color: #a1a1aa; }
+        select { font: inherit; font-size: 11.5px; color: #e4e4e7; background: #27272a;
+                 border: 1px solid rgba(255,255,255,0.16); border-radius: 7px; padding: 3px 6px; }
+        button:disabled { opacity: .45; cursor: default; }
       </style>
       <div class="panel">
         <div class="head" part="head">
@@ -221,6 +255,20 @@ export class Overlay {
             <div class="glosses" id="glosses"><span class="muted">—</span></div>
           </div>
           <div class="notice" id="notice" hidden></div>
+          <div class="csv" id="csv" hidden>
+            <div class="label">CSV play order</div>
+            <div class="csvrow" id="csv-progress"></div>
+            <div class="csvrow">
+              <button id="csv-toggle" class="primary">Start signing</button>
+              <label>Normal sign speed
+                <select id="csv-speed">${CSV_SPEEDS.map((speed) => `<option value="${speed}">${speed.toFixed(2)}×</option>`).join('')}</select>
+              </label>
+              <label>Fingerspelling speed
+                <select id="csv-fingerspelling-speed">${CSV_SPEEDS.map((speed) => `<option value="${speed}">${speed.toFixed(2)}×</option>`).join('')}</select>
+              </label>
+            </div>
+            <div class="csvnote" id="csv-estimate"></div>
+          </div>
           <div>
             <div class="label" id="modelabel">Playback mode</div>
             <div class="modes" role="group" aria-labelledby="modelabel">
@@ -235,7 +283,7 @@ export class Overlay {
           <div class="detail" id="detail" hidden></div>
           <div class="actions">
             <button id="retry" class="primary">Retry</button>
-            <button id="pick">Load subtitle file…</button>
+            <button id="pick">Load subtitle / CSV file…</button>
             <button id="download">Download captions</button>
           </div>
         </div>
@@ -249,15 +297,28 @@ export class Overlay {
       retry: $('retry'), pick: $('pick'), download: $('download'),
       modechip: $('modechip'), notice: $('notice'), modenote: $('modenote'),
       source: $('source'), suberror: $('suberror'),
+      csv: $('csv'), csvProgress: $('csv-progress'), csvToggle: $('csv-toggle'),
+      csvSpeed: $('csv-speed'), csvEstimate: $('csv-estimate'),
+      csvFingerspellingSpeed: $('csv-fingerspelling-speed'),
       modeButtons: [$('mode-together'), $('mode-sync')],
     }
     $('status').parentElement.addEventListener('click', () => this.toggle())
     this.el.retry.addEventListener('click', (e) => { e.stopPropagation(); this.onRetry?.() })
     this.el.pick.addEventListener('click', (e) => { e.stopPropagation(); this.onPickSubtitle?.() })
     this.el.download.addEventListener('click', (e) => { e.stopPropagation(); this.onDownloadCaptions?.() })
+    this.el.csvToggle.addEventListener('click', (e) => { e.stopPropagation(); this.onCsvToggle?.() })
+    this.el.csvSpeed.addEventListener('change', (e) => {
+      e.stopPropagation()
+      this.onCsvSpeed?.(Number(this.el.csvSpeed.value))
+    })
+    this.el.csvFingerspellingSpeed.addEventListener('change', (e) => {
+      e.stopPropagation()
+      this.onCsvFingerspellingSpeed?.(Number(this.el.csvFingerspellingSpeed.value))
+    })
     for (const button of this.el.modeButtons) {
       button.addEventListener('click', (e) => {
         e.stopPropagation()
+        if (this.state.csv) return // a CSV sequence always plays together with the video
         this.update({ playbackMode: button.dataset.mode })
         this.onChangeMode?.(button.dataset.mode)
       })
@@ -317,8 +378,20 @@ export class Overlay {
     this.el.modechip.textContent = MODE_TEXT[mode]
     for (const button of this.el.modeButtons) {
       button.setAttribute('aria-pressed', String(button.dataset.mode === mode))
+      button.disabled = Boolean(s.csv)
     }
-    this.el.modenote.textContent = s.modePending ? 'applies after the current sign' : ''
+    this.el.modenote.textContent = s.csv ? 'CSV sequences always use Play together'
+      : s.modePending ? 'applies after the current sign' : ''
+
+    this.el.csv.hidden = !s.csv
+    if (s.csv) {
+      this.el.csvProgress.textContent = s.csv.progressText || ''
+      this.el.csvToggle.textContent = s.csv.toggleLabel || 'Pause signing'
+      this.el.csvToggle.disabled = Boolean(s.csv.toggleDisabled)
+      if (this.root?.activeElement !== this.el.csvSpeed) this.el.csvSpeed.value = String(s.csv.speed ?? 1)
+      if (this.root?.activeElement !== this.el.csvFingerspellingSpeed) this.el.csvFingerspellingSpeed.value = String(s.csv.fingerspellingSpeed ?? 1)
+      this.el.csvEstimate.textContent = s.csv.estimateText || ''
+    }
 
     const source = subtitleSourceText(s.subtitleSource)
     this.el.source.hidden = !source

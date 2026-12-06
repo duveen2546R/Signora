@@ -18,16 +18,23 @@
  * Protocol, extension -> host page:
  *   { signora: 'cmd', id, method: 'play'|'pause'|'resume'|'clear'|'resetToIdle'
  *                            |'setPlaybackRate'|'seek'|'isPlaying'|'ping', args: [...] }
+ *   Queue commands (only when the host's `capabilities` ack reports them - see supportsQueue):
+ *     'enqueueEntry' [motion, { entryId, rateClass }]   motion may be packed (vendor/packedMotion.js);
+ *                                                        its buffers are transferred, not copied
+ *     'enqueueHold'  [durationMs, { entryId }]           a rate-independent hold
+ *     'setRateClasses' [{ sign, fingerspelling }]        speed per entry class
  * Host page -> extension:
  *   { signora: 'ready' }                       once window.signsure is calibrated
  *   { signora: 'ack', id, value }              result of a command
  *   { signora: 'event', name: 'finished', playId }  playback drained (SignoraPlayer.onFinished);
  *                                              `playId` is the id of the 'play' command it ends
  *   { signora: 'event', name: 'sign', gloss, occurrenceIndex }
+ *   { signora: 'event', name: 'entry-start'|'entry-end', entryId }   a queued entry on screen
  */
 
 import { AvatarAdapter } from './adapter.js'
 import { log, warn } from '../config.js'
+import { isPackedMotion, packMotion, packedBuffers } from '../../vendor/packedMotion.js'
 
 const READY_TIMEOUT_MS = 60000
 
@@ -54,6 +61,10 @@ export class UnityIframeAvatarAdapter extends AvatarAdapter {
     // Id of the 'play' command now on screen: a `finished` event for an earlier one is stale.
     this.playId = null
     this.lastError = null
+    // Set from the host's `capabilities` reply once it is ready. False for an older host page,
+    // which then gets the one-motion-at-a-time 'play' protocol.
+    this.queueSupported = false
+    this.entryListeners = new Set()
 
     this.onMessage = this.onMessage.bind(this)
   }
@@ -92,7 +103,12 @@ export class UnityIframeAvatarAdapter extends AvatarAdapter {
     })
 
     this.mount.appendChild(frame)
-    return this.readyPromise
+    await this.readyPromise
+    const capabilities = await this.#send('capabilities', [], { expectAck: true })
+    this.queueSupported = Boolean(capabilities?.queue && capabilities?.packed && capabilities?.holds
+      && capabilities?.rateClasses)
+    log('unity host capabilities', capabilities)
+    return this
   }
 
   onMessage(event) {
@@ -108,6 +124,7 @@ export class UnityIframeAvatarAdapter extends AvatarAdapter {
       const entry = this.pending.get(data.id)
       if (entry) {
         this.pending.delete(data.id)
+        clearTimeout(entry.timer)
         entry.resolve(entry.raw ? data : data.value)
       }
       return
@@ -123,6 +140,9 @@ export class UnityIframeAvatarAdapter extends AvatarAdapter {
       } else if (data.name === 'sign') {
         this.activeGloss = data.gloss ?? null
         this.#emit('sign')
+      } else if (data.name === 'entry-start' || data.name === 'entry-end') {
+        const phase = data.name === 'entry-start' ? 'start' : 'end'
+        for (const listener of [...this.entryListeners]) listener(phase, data.entryId)
       }
     }
   }
@@ -143,7 +163,7 @@ export class UnityIframeAvatarAdapter extends AvatarAdapter {
     })
   }
 
-  #send(method, args = [], { expectAck = false, raw = false, onId = null } = {}) {
+  #send(method, args = [], { expectAck = false, raw = false, onId = null, transfer = [] } = {}) {
     if (!this.frame?.contentWindow) {
       warn('unity frame is not mounted; dropping', method)
       return expectAck ? Promise.resolve(undefined) : undefined
@@ -153,16 +173,69 @@ export class UnityIframeAvatarAdapter extends AvatarAdapter {
     onId?.(id)
     const message = { signora: 'cmd', id, method, args }
     if (!expectAck) {
-      this.frame.contentWindow.postMessage(message, this.origin)
+      this.frame.contentWindow.postMessage(message, this.origin, transfer)
       return undefined
     }
     return new Promise((resolve) => {
-      this.pending.set(id, { resolve, raw })
-      this.frame.contentWindow.postMessage(message, this.origin)
-      setTimeout(() => {
+      const timer = setTimeout(() => {
         if (this.pending.delete(id)) resolve(undefined)
       }, 2000)
+      this.pending.set(id, { resolve, raw, timer })
+      this.frame.contentWindow.postMessage(message, this.origin, transfer)
     })
+  }
+
+  // --- queue protocol (gap-free sequences) ----------------------------------------------------
+
+  /** True when the host page can queue entries ahead (and so play them with no handoff gap). */
+  supportsQueue() {
+    return this.queueSupported
+  }
+
+  /** `listener(phase: 'start'|'end', entryId)` for every queued entry; returns an unsubscribe. */
+  onEntry(listener) {
+    this.entryListeners.add(listener)
+    return () => this.entryListeners.delete(listener)
+  }
+
+  /** Resolve `{ ok: true }` once the host accepted a queued entry, else `{ ok: false, error }`. */
+  async #queued(method, args, transfer) {
+    const ack = await this.#send(method, args, { expectAck: true, raw: true, transfer })
+    if (ack?.error) return { ok: false, error: ack.error }
+    if (!ack?.value?.queued) return { ok: false, error: 'the avatar page did not confirm the queued motion' }
+    return { ok: true }
+  }
+
+  /**
+   * Queue one motion chunk behind whatever the avatar is performing. A packed motion's channel
+   * buffers are moved to the iframe (they are unusable here afterwards); a nested motion is packed
+   * first, so the iframe never has to clone hundreds of thousands of small arrays mid-sign.
+   */
+  enqueueEntry(motion, { entryId, rateClass = null } = {}) {
+    const packed = isPackedMotion(motion) ? motion : packMotion(motion)
+    this.playing = true
+    return this.#queued('enqueueEntry', [packed, { entryId, rateClass }], packedBuffers(packed))
+  }
+
+  /** Queue a hold of `durationMs` (never scaled by any speed). */
+  enqueueHold(durationMs, { entryId } = {}) {
+    this.playing = true
+    return this.#queued('enqueueHold', [durationMs, { entryId }], [])
+  }
+
+  /** Speed for each class of queued entry, e.g. `{ sign: 2.5, fingerspelling: 1 }`. */
+  setRateClasses(rates) {
+    this.#send('setRateClasses', [rates])
+  }
+
+  /**
+   * Freeze or continue the whole queue, including a hold or the instant between two entries
+   * (`pause()` only acts while a 'play' motion is known to be running).
+   */
+  setQueuePaused(paused) {
+    this.paused = Boolean(paused)
+    this.#send(this.paused ? 'pause' : 'resume')
+    this.#emit(this.paused ? 'pause' : 'resume')
   }
 
   play(motion) {
@@ -252,6 +325,9 @@ export class UnityIframeAvatarAdapter extends AvatarAdapter {
   }
 
   destroy() {
+    for (const entry of this.pending.values()) clearTimeout(entry.timer)
+    this.pending.clear()
+    this.entryListeners.clear()
     window.removeEventListener('message', this.onMessage)
     this.frame?.remove()
     this.frame = null
