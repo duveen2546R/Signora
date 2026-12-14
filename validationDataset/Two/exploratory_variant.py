@@ -69,6 +69,7 @@ if cache.exists() and not (output / "pose-cache").exists():
 report = job.run_single_take(
     root / "2_Front.mp4", root / "2_Side.mp4", root / "2_Validation_New_4_mixamo.fbx", output,
     progress=lambda message: None, bone_lengths=__import__("os").environ.get("BONES") == "1",
+    position_offset=__import__("os").environ.get("POSITION") == "1",  # 4. POSITION=1: shoulder offset rule
 )
 d = report["diagnostics"]
 print("EXPLORATORY:", report["decision"], "| confirmed", report["sequence"]["confirmed"], "| stopped", report["sequence"]["stopped_at"])

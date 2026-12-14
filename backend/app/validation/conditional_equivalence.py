@@ -64,6 +64,7 @@ from .orientation import (
     MAX_MASKED_FRACTION, MEASURES, MIN_HOLD_FRAMES, ORIENTATION_JOINTS, orientation_errors, right_handed,
 )
 from .scoring import PHASE
+from .joint_offsets import apply_position_offsets, position_offsets
 from .skeleton import ARM_CHAINS, constrain_arms
 
 SCOPE = (
@@ -254,16 +255,21 @@ def _video_on_fbx_clock(cameras, times, uv, confidence, motion, lag, still=None)
     return _interpolate(times + lag, lowpass(xyz, rate), motion.times)
 
 
-def _measure(cameras, times, uv, confidence, motion, lag, fbx_angles, still=None):
-    """Video minus FBX for every angle over the whole FBX clock, and the video joints themselves."""
+def _measure(cameras, times, uv, confidence, motion, lag, fbx_angles, still=None, adjust=None):
+    """Video minus FBX for every angle over the whole FBX clock, and the video joints themselves.
+
+    `adjust` (video joints on the FBX clock -> corrected joints) applies the positional offset rule.
+    """
     video = _video_on_fbx_clock(cameras, times, uv, confidence, motion, lag, still)
+    if adjust is not None:
+        video = adjust(video)
     angles = joint_angles(video, names=tuple(fbx_angles))
     return {name: angles[name] - fbx_angles[name] for name in fbx_angles}, video
 
 
-def _differences(cameras, times, uv, confidence, motion, lag, fbx_angles, still=None):
+def _differences(cameras, times, uv, confidence, motion, lag, fbx_angles, still=None, adjust=None):
     """Video minus FBX for every angle, over the whole FBX clock."""
-    return _measure(cameras, times, uv, confidence, motion, lag, fbx_angles, still)[0]
+    return _measure(cameras, times, uv, confidence, motion, lag, fbx_angles, still, adjust)[0]
 
 
 def _apply_offset(differences: dict, window: slice, rest: slice | None) -> tuple[dict, dict]:
@@ -727,6 +733,20 @@ def _hand_on_fbx_clock(cameras, times, uv, confidence, sigma, motion, lag) -> np
     return _interpolate(times + lag, lowpass(hand, 1.0 / np.median(np.diff(times))), motion.times)
 
 
+def _position_offset_report(video: np.ndarray, fbx: np.ndarray, hold: slice) -> dict:
+    """The observed shoulder offsets, in shoulder widths of the video (its scale is arbitrary)."""
+    offsets = position_offsets(video, fbx, hold)
+    index = {name: k for k, name in enumerate(CASE_JOINTS)}
+    width = float(np.nanmedian(np.linalg.norm(video[hold, index["right_shoulder"]] - video[hold, index["left_shoulder"]], axis=-1)))
+    return {
+        "method": "video shoulder point minus the suit's shoulder joint in the trunk frame, mean over the pre-sign hold; "
+                  "removed throughout the sign and re-estimated in every Monte Carlo draw",
+        "offsets_shoulder_widths": {name: (vector / width).tolist() for name, vector in offsets.items()},
+        "magnitude_shoulder_widths": {name: float(np.linalg.norm(vector) / width) for name, vector in offsets.items()},
+        "axes": ["lateral (to the right)", "up", "lateral x up"],
+    }
+
+
 def _bone_length_report(cameras, uv, confidence, times, lag, motion, fbx_xyz, still, window, hold) -> dict:
     """How the free and the constrained reconstruction's arm bones behave, and the suit's proportions.
 
@@ -883,6 +903,7 @@ def evaluate_conditional(
     calibration_refits: int = 50,
     secondary_draws: int | None = None,
     bone_lengths: bool = False,
+    position_offset: bool = False,
     alpha: float = 0.05,
     seed: int = 20261029,
 ) -> dict:
@@ -954,7 +975,16 @@ def evaluate_conditional(
         still = still_views[0]  # the first view's clock is the reconstruction's clock
         if still.sum() < 10:
             raise ValidationError("Constant bone lengths need at least ten still frames of the rest pose in the video.")
-    raw, observed_video = _measure(calibration.cameras, first.times, uv, confidence, motion, lag, fbx_angles, still)
+    # Positional offset rule (joint_offsets.py): the shoulder points moved by their hold offsets.
+    adjust = None
+    if position_offset:
+        if hold is None:
+            raise ValidationError("The positional offset rule needs the pre-sign hold (offset_rule pre_sign_hold).")
+
+        def adjust(video_joints: np.ndarray) -> np.ndarray:
+            return apply_position_offsets(video_joints, fbx_xyz, hold)[0]
+
+    raw, observed_video = _measure(calibration.cameras, first.times, uv, confidence, motion, lag, fbx_angles, still, adjust)
     for name, values in raw.items():
         for label, frames in (("sign window", window), ("pre-sign hold", hold)):
             if frames is not None and np.isfinite(values[frames]).mean() < 0.95:
@@ -1134,7 +1164,7 @@ def evaluate_conditional(
             cameras = pool[index % len(pool)]
         differences, draw_video = _measure(
             cameras, first.times, uv + jitter[:, :frames], confidence, motion, lag,
-            joint_angles(fbx_xyz, names=tuple(margins)), still,
+            joint_angles(fbx_xyz, names=tuple(margins)), still, adjust,
         )
         draw, draw_offsets = _apply_offset(differences, window, hold)
         for name, values in draw.items():
@@ -1171,7 +1201,7 @@ def evaluate_conditional(
             _differences(
                 calibration.cameras, rep_first.times, np.stack([rep_first.uv, rep_uv2]),
                 np.stack([rep_first.confidence, rep_conf2]), motion, lag,
-                joint_angles(fbx_xyz, names=tuple(margins)), still,
+                joint_angles(fbx_xyz, names=tuple(margins)), still, adjust,
             ),
             window, hold,
         )
@@ -1338,6 +1368,9 @@ def evaluate_conditional(
             "window_s": [float(motion.times[start]), float(motion.times[stop - 1])],
             "offset_rule": offset_rule(),
             "rest_window_s": None if hold is None else [float(motion.times[hold.start]), float(motion.times[hold.stop - 1])],
+            "position_offsets": None if adjust is None else _position_offset_report(
+                _video_on_fbx_clock(calibration.cameras, first.times, uv, confidence, motion, lag, still), fbx_xyz, hold,
+            ),
             "bone_lengths": None if still is None else _bone_length_report(
                 calibration.cameras, uv, confidence, first.times, lag, motion, fbx_xyz, still, window, hold,
             ),

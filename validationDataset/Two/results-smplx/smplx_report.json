@@ -1,0 +1,155 @@
+{
+  "method": "SMPL-X fitted to both views (smplx_fit.py); joint centres; exploratory",
+  "decision": "INCONCLUSIVE",
+  "sequence": {
+    "decision": "INCONCLUSIVE",
+    "order": [
+      [
+        "trunk_twist"
+      ],
+      [
+        "left_shoulder_elevation",
+        "right_shoulder_elevation"
+      ],
+      [
+        "left_shoulder_abduction",
+        "right_shoulder_abduction"
+      ],
+      [
+        "left_elbow_flexion",
+        "right_elbow_flexion"
+      ],
+      [
+        "left_wrist_deviation"
+      ],
+      [
+        "right_wrist_deviation"
+      ]
+    ],
+    "confirmed": [],
+    "stopped_at": [
+      "trunk_twist"
+    ],
+    "stopped_decision": {
+      "trunk_twist": "INCONCLUSIVE"
+    },
+    "untested": [
+      "left_shoulder_elevation",
+      "right_shoulder_elevation",
+      "left_shoulder_abduction",
+      "right_shoulder_abduction",
+      "left_elbow_flexion",
+      "right_elbow_flexion",
+      "left_wrist_deviation",
+      "right_wrist_deviation"
+    ]
+  },
+  "angles": {
+    "left_elbow_flexion": {
+      "decision": "INCONCLUSIVE",
+      "reason": "fewer than 20 refits",
+      "rms_offset_corrected_deg": 1.2009152882417193,
+      "raw_rms_deg": 26.094489484882047,
+      "offset_deg": 26.53174433287294,
+      "coverage": 1.0
+    },
+    "right_elbow_flexion": {
+      "decision": "INCONCLUSIVE",
+      "reason": "fewer than 20 refits",
+      "rms_offset_corrected_deg": 29.3125837688601,
+      "raw_rms_deg": 32.9501333374599,
+      "offset_deg": 42.41470605785994,
+      "coverage": 1.0
+    },
+    "left_shoulder_elevation": {
+      "decision": "INCONCLUSIVE",
+      "reason": "fewer than 20 refits",
+      "rms_offset_corrected_deg": 4.004361270372161,
+      "raw_rms_deg": 12.754559504292596,
+      "offset_deg": 9.257071706317927,
+      "coverage": 1.0
+    },
+    "right_shoulder_elevation": {
+      "decision": "INCONCLUSIVE",
+      "reason": "fewer than 20 refits",
+      "rms_offset_corrected_deg": 13.385880847847174,
+      "raw_rms_deg": 10.691688658175678,
+      "offset_deg": 17.334870262727378,
+      "coverage": 1.0
+    },
+    "left_shoulder_abduction": {
+      "decision": "INCONCLUSIVE",
+      "reason": "fewer than 20 refits",
+      "rms_offset_corrected_deg": 4.949257063221777,
+      "raw_rms_deg": 10.332893296908965,
+      "offset_deg": -5.814887193071639,
+      "coverage": 1.0
+    },
+    "right_shoulder_abduction": {
+      "decision": "INCONCLUSIVE",
+      "reason": "fewer than 20 refits",
+      "rms_offset_corrected_deg": 9.674758138423138,
+      "raw_rms_deg": 11.541874283924685,
+      "offset_deg": -14.072472716198167,
+      "coverage": 1.0
+    },
+    "left_wrist_deviation": {
+      "decision": "INCONCLUSIVE",
+      "reason": "fewer than 20 refits",
+      "rms_offset_corrected_deg": 2.1908741673978525,
+      "raw_rms_deg": 14.707925991279197,
+      "offset_deg": -16.397710390960967,
+      "coverage": 1.0
+    },
+    "right_wrist_deviation": {
+      "decision": "INCONCLUSIVE",
+      "reason": "fewer than 20 refits",
+      "rms_offset_corrected_deg": 28.54271078142987,
+      "raw_rms_deg": 27.221680609512116,
+      "offset_deg": 5.549962209911704,
+      "coverage": 1.0
+    },
+    "trunk_twist": {
+      "decision": "INCONCLUSIVE",
+      "reason": "fewer than 20 refits",
+      "rms_offset_corrected_deg": 3.0808568623238686,
+      "raw_rms_deg": 4.6315239295850095,
+      "offset_deg": 2.2534175867492614,
+      "coverage": 1.0
+    }
+  },
+  "reprojection_px": {
+    "front": {
+      "left_shoulder": 2.5389041900634766,
+      "right_shoulder": 3.8153693675994873,
+      "left_hip": 5.885980129241943,
+      "right_hip": 10.3766508102417,
+      "left_wrist": 4.401072025299072,
+      "right_wrist": 5.540332794189453,
+      "left_elbow": 4.819756984710693,
+      "right_elbow": 5.608185768127441,
+      "left_index": 4.99259090423584,
+      "right_index": 6.082945346832275
+    },
+    "side": {
+      "left_shoulder": 3.426299810409546,
+      "right_shoulder": 111.2745132446289,
+      "left_hip": null,
+      "right_hip": 3.3185877799987793,
+      "left_wrist": 8.976529121398926,
+      "right_wrist": 8.509566307067871,
+      "left_elbow": 6.3138651847839355,
+      "right_elbow": 6.25962495803833,
+      "left_index": 4.3756184577941895,
+      "right_index": 18.292612075805664
+    }
+  },
+  "scale": 0.3811376392841339,
+  "frames_fitted": 225,
+  "draws": 0,
+  "dropped_keypoints": [
+    "side:left_hip"
+  ],
+  "limits": "cameras fixed in the draws (calibration uncertainty not included); joints a view cannot see are model-completed",
+  "minutes": 2.815976478466958
+}

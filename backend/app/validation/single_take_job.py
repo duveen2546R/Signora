@@ -105,6 +105,7 @@ def run_single_take(
     draws: int = 1000,
     secondary_draws: int | None = SECONDARY_DRAWS,
     bone_lengths: bool = False,
+    position_offset: bool = False,
     progress=print,
 ) -> dict:
     output = Path(output)
@@ -151,7 +152,7 @@ def run_single_take(
         report = evaluate_conditional(
             (front, oblique), noise, tuple(zip(front_reps, oblique_reps)), K1, K2, motion,
             still_s=still_s, refine_focal=refine_focal, draws=draws, secondary_draws=secondary_draws,
-            bone_lengths=bone_lengths,
+            bone_lengths=bone_lengths, position_offset=position_offset,
         )
     except ValidationError as exc:
         # A refused take has no verdict; record why, so the refusal is itself a reportable outcome.

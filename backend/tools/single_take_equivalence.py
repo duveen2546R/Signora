@@ -35,6 +35,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--bone-lengths", action="store_true",
                         help="rebuild the arms with constant bone lengths from the video's own rest pose "
                              "(not the pre-registered protocol: exploratory)")
+    parser.add_argument("--position-offset", action="store_true",
+                        help="move the shoulder points by their offset from the suit's joints, measured in the "
+                             "pre-sign hold (not pre-registered: exploratory)")
     args = parser.parse_args(argv)
     focal = None
     if args.focal_35mm:
@@ -45,6 +48,7 @@ def main(argv: list[str] | None = None) -> int:
             noise_front=args.noise_front, noise_oblique=args.noise_oblique, still_s=tuple(args.still),
             focal_35mm=focal, refine_focal=not args.fixed_focal,
             replicates=args.replicates, draws=args.draws, bone_lengths=args.bone_lengths,
+            position_offset=args.position_offset,
         )
     except ValidationError as exc:
         print(f"error: {exc}", file=sys.stderr)

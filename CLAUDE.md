@@ -105,7 +105,12 @@ feeding `decision`):
 - `elastic.py` — Fisher–Rao/SRVF elastic alignment, one shared warp for all nine angles (±0.25 s,
   slopes 1/3–3). Timing claim = FBX-speed-weighted RMS shift (a constant delay is absorbed by the
   global sync, so only *local* timing is testable; the largest shift is noise-dominated, 55–170 ms at
-  1.5–3 px with no true error). Shape claim = RMS after alignment.
+  1.5–3 px with no true error). Shape claim = RMS after alignment. Full simulation (600 takes,
+  `reports/Fisher-Rao simulation.md`): timing at a 90 ms margin passes true agreement 90–97% and never
+  a ~100 ms slip; shape is correct (0–7% at the margin) but 2–3° wider than RMS and no more protective,
+  so keep it as a diagnostic. Wrists, not these claims, limit a full pass at 3 px. **Timing is
+  pre-registered** (2026-12-03, `claim_margins.timing_ms` = 90) as a testing-order group after the
+  right wrist and before `handshape_hamer`; confirmatory only for takes analysed after that commit.
 - `orientation.py` — SO(3) geodesic error of hand-in-trunk and upper-arm-in-trunk frames built from
   keypoints (index/pinky MCPs: pose cache v3, `fbx_motion.mcp_points`), made right-handed by the
   hands-in-front test, offset from the pre-sign hold in the segment's own frame. The upper-arm frame
@@ -140,6 +145,13 @@ feeding `decision`):
   `equivalence_margins.json`; spread excluded) is **pre-registered as the last group of the testing
   order** from 2026-12-03: `evaluate_conditional` marks it pending, `finalize_sequence` folds it in;
   without HaMeR it counts as INCONCLUSIVE. Confirmatory only for takes analysed after that commit.
+- `joint_offsets.py` — optional positional offset rule (`position_offset=True`, CLI `--position-offset`):
+  the shoulder points are moved by their offset from the suit's shoulder joints, measured in the
+  pre-sign hold in the trunk frame (suit placed by a similarity fit on elbows/wrists/knuckles/hips),
+  re-estimated per draw. Sign 2: the video's shoulder points sit ~0.35 shoulder widths *above* the
+  suit's joints on both sides (top-of-shoulder keypoint vs. joint centre); with the rule right shoulder
+  abduction passes (8.7°, was 17.6° NOT EQ) but right elbow flexion fails (27.6°): the elbow point has
+  the same kind of offset and cannot be measured in a straight-armed hold. Exploratory.
 - `skeleton.py` — optional (`bone_lengths=True`, CLI `--bone-lengths`) constant upper-arm and forearm
   lengths from the video's own still frames (never the suit's); fixes shrinking bones but not which
   view mislocated a joint (sign 2: right shoulder abduction passes, right elbow turns INCONCLUSIVE).

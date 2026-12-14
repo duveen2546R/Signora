@@ -102,3 +102,6 @@ study/matched_study/data/AFTER/reference.mp4
 # HaMeR hand model: third-party code, 6 GB of weights and its own environment (never commit)
 third_party/hamer/
 .venv-hamer/
+
+# SMPL-X body model (licensed download, smpl-x.is.tue.mpg.de): never commit
+backend/data/smplx/

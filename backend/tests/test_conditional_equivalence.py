@@ -337,8 +337,12 @@ def test_testing_order_is_prespecified_for_every_angle():
     order = prespecified_order()
     angles = [name for group in order for name in group if name in ANGLES]
     assert sorted(angles) == sorted(ANGLES)
-    # The signing hand's handshape (HaMeR) is pre-registered last, after the wrists (2026-12-03).
-    assert order[0] == ["trunk_twist"] and order[-2] == ["right_wrist_deviation"] and order[-1] == ["handshape_hamer"]
+    # Timing, then the signing hand's handshape (HaMeR), are pre-registered last, after the wrists (2026-12-03).
+    assert order[0] == ["trunk_twist"] and order[-3] == ["right_wrist_deviation"]
+    assert order[-2] == ["timing"] and order[-1] == ["handshape_hamer"]
+    from app.validation.conditional_equivalence import claim_margins
+
+    assert claim_margins()["timing_ms"] == 90.0
     from app.validation.equivalence_single_take import MARGINS_FILE
 
     assert json.loads(MARGINS_FILE.read_text())["hand_point"] == "knuckle_centre"  # what the code computes
@@ -480,9 +484,13 @@ def test_confirmatory_claims_default_to_the_primary_claim_alone(tmp_path):
 def test_testing_order_accepts_timing_and_orientation_items_only(tmp_path):
     path = tmp_path / "margins.json"
     source = json.loads((ROOT / "backend/app/validation/equivalence_margins.json").read_text())
-    path.write_text(json.dumps({**source, "testing_order": [["timing"], *source["testing_order"], ["left_hand_in_trunk"]]}))
+    angles_only = [group for group in source["testing_order"] if set(group) <= set(source["angles"])]
+    path.write_text(json.dumps({**source, "testing_order": [["timing"], *angles_only, ["left_hand_in_trunk"]]}))
     assert prespecified_order(path)[0] == ["timing"]
-    path.write_text(json.dumps({**source, "testing_order": [["head_tilt"], *source["testing_order"]]}))
+    path.write_text(json.dumps({**source, "testing_order": [["timing"], ["timing"], *angles_only]}))
+    with pytest.raises(ValidationError):  # an item listed twice
+        prespecified_order(path)
+    path.write_text(json.dumps({**source, "testing_order": [["head_tilt"], *angles_only]}))
     with pytest.raises(ValidationError):
         prespecified_order(path)
 
