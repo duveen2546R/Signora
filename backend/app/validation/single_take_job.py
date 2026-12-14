@@ -14,20 +14,26 @@ from pathlib import Path
 import numpy as np
 
 from .conditional_equivalence import (
-    HANDSHAPE_HAMER_ITEM, MARGINS_FILE, claim_margins, evaluate_conditional, finalize_sequence, primary_claim,
+    HANDSHAPE_HAMER_ITEM, MARGINS_FILE, claim_margins, evaluate_conditional, finalize_sequence, focal_rule, primary_claim,
 )
 from .equivalence_single_take import EQUIVALENT, INCONCLUSIVE, NOT_EQUIVALENT, load_margins
 from .fbx_motion import finger_points, knuckle_centre, load_motion
-from .fingers import hand_joint_names
+from .fingers import hand_joint_names, signing_hand
 from .hamer_reference import hamer_finger_section
 from .mixed_effects import ValidationError
-from .multiview import focal_from_35mm, intrinsics, lowpass, trim_glitches
+from .multiview import FOCAL_PRIOR_SD, focal_from_35mm, intrinsics, lowpass, sign_window, trim_glitches
+from .similarity import headline_text, similarity_section
 from .trials import sha256
+from .video_metadata import camera_metadata
+from .anatomical_points import apply_elbow, synthpose_elbows
 from .video_replicates import extract_replicated_views
 
 # Phone main cameras are ~26 mm-equivalent for photos; the 16:9 video crop and stabilisation
 # make the video frame ~28 mm-equivalent. Used only when the user does not supply a value.
 DEFAULT_FOCAL_35MM = 28.0
+POSE_REPLICATES = 5
+PRIMARY_DRAWS = 1000
+NOISE_STILL_S = (0.5, 9.5)
 REPORT = "single_take_report.json"
 FIGURE = "single_take_equivalence.png"
 SECONDARY_FIGURE = "single_take_secondary.png"
@@ -69,10 +75,14 @@ def _hamer_section(report: dict, front, motion, video) -> dict:
             k = int(np.argmin(np.abs(trimmed.times - (time_s + lag))))
             return placement["scale"] * suit[k] @ rotation.T + translation
 
+        def suit_hand_3d_at(time_s: float) -> np.ndarray:
+            return suit[int(np.argmin(np.abs(trimmed.times - (time_s + lag))))]
+
         protocol = finger_protocol()
         return hamer_finger_section(
             report, video, front.times, hand_uv, suit_hand_at, margin=claim_margins()["finger_deg"],
             exclude=tuple(protocol.get("exclude", ())), exclude_reason=protocol.get("exclude_reason"),
+            suit_hand_3d_at=suit_hand_3d_at,
         )
     except ValidationError as exc:
         return {"status": "unavailable", "reason": str(exc)}
@@ -90,6 +100,57 @@ def _json_safe(value):
     return value
 
 
+def confirmatory_handshape(section: dict, path=MARGINS_FILE) -> dict:
+    """The HaMeR section with the pre-registered comparison as its decision and measures.
+
+    finger_protocol.comparison "hamer_3d": the seven angles from HaMeR's 3D joints against the
+    suit's 3D hand (hamer_reference.score_3d) decide; the image-plane comparison stays in the
+    report as `two_d`, exploratory. Otherwise (or without a 3D result) the image-plane one decides.
+    """
+    if finger_protocol(path).get("comparison") != "hamer_3d" or section.get("status") != "ok":
+        return section
+    three_d = section.get("three_d") or {}
+    if three_d.get("status") != "ok":
+        return {"status": "unavailable", "reason": three_d.get("reason") or "HaMeR returned no 3D joints.",
+                "two_d": {k: v for k, v in section.items() if k != "three_d"}}
+    two_d = {key: value for key, value in section.items() if key != "three_d"}
+    return {
+        "status": "ok", "view": "hamer_3d", "hand": section.get("hand"), "reference": section.get("reference"),
+        "method": three_d["method"], "frames": three_d["frames"], "margin_deg": three_d["margin_deg"],
+        "measures": three_d["measures"], "handshape_decision": three_d["handshape_decision"], "rows": three_d["rows"],
+        "excluded_measures": section.get("excluded_measures"), "exclusion_reason": section.get("exclusion_reason"),
+        "scope": ("Handshape of this take: the suit's 3D hand against HaMeR's 3D hand reconstruction on the front "
+                  "view (finger angles, no projection). Pre-registered as the handshape comparison on 2026-12-14."),
+        "two_d": {**two_d, "label": "Exploratory: the same frames compared in the image plane (the earlier method)."},
+    }
+
+
+def elbow_point_rule(path=MARGINS_FILE) -> str | None:
+    """Pre-registered elbow point: "synthpose_signing_arm", or None for RTMW's elbow keypoint."""
+    rule = json.loads(Path(path).read_text()).get("elbow_point")
+    if rule not in (None, "synthpose_signing_arm"):
+        raise ValidationError(f"Unknown elbow point rule {rule!r}.")
+    return rule
+
+
+def camera_focals(front_video, oblique_video, focal_35mm=None) -> tuple[tuple[float, float], float, list]:
+    """35 mm-equivalent focal per video, the focal prior's log-SD, and where each value came from.
+
+    A user-supplied value wins. Otherwise, under the pre-registered focal rule, a video's lens
+    metadata (times the stabilised-video crop factor) sets K with the rule's tight prior when both
+    videos carry it; else the 28 mm default with the default 15% prior (the earlier behaviour).
+    """
+    if focal_35mm is not None:
+        values = focal_35mm if isinstance(focal_35mm, (tuple, list)) else (focal_35mm, focal_35mm)
+        return tuple(float(v) for v in values), FOCAL_PRIOR_SD, [{"source": "user"}] * 2
+    rule = focal_rule()
+    metadata = [camera_metadata(path) for path in (front_video, oblique_video)]
+    if rule and all(m["focal_35mm"] for m in metadata):
+        focals = tuple(m["focal_35mm"] * rule["video_crop_factor"] for m in metadata)
+        return focals, rule["prior_sd"], [{"source": "video metadata", **m} for m in metadata]
+    return (DEFAULT_FOCAL_35MM, DEFAULT_FOCAL_35MM), FOCAL_PRIOR_SD, [{"source": "default", **m} for m in metadata]
+
+
 def run_single_take(
     front_video: str | Path,
     oblique_video: str | Path,
@@ -98,16 +159,31 @@ def run_single_take(
     *,
     noise_front: str | Path | None = None,
     noise_oblique: str | Path | None = None,
-    still_s: tuple[float, float] = (0.5, 9.5),
+    still_s: tuple[float, float] = NOISE_STILL_S,
     focal_35mm: tuple[float, float] | float | None = None,
     refine_focal: bool = True,
-    replicates: int = 5,
-    draws: int = 1000,
+    replicates: int = POSE_REPLICATES,
+    draws: int = PRIMARY_DRAWS,
     secondary_draws: int | None = SECONDARY_DRAWS,
     bone_lengths: bool = False,
     position_offset: bool = False,
+    exploratory: bool = False,
     progress=print,
 ) -> dict:
+    if not exploratory and (
+        bone_lengths or position_offset or not refine_focal or replicates != POSE_REPLICATES or draws != PRIMARY_DRAWS
+        or secondary_draws != SECONDARY_DRAWS or tuple(still_s) != NOISE_STILL_S
+    ):
+        raise ValidationError("The standard protocol uses fixed reconstruction and sampling settings. "
+                              "Custom settings require exploratory mode.")
+    protocol = {
+        "mode": "exploratory" if exploratory else "standard",
+        "version": "single-take-v1",
+        "rules_sha256": sha256(MARGINS_FILE),
+        "replicates": replicates, "draws": draws, "secondary_draws": secondary_draws,
+        "bone_lengths": bone_lengths, "position_offset": position_offset,
+        "refine_focal": refine_focal, "noise_still_s": list(still_s),
+    }
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
     (output / REFUSED).unlink(missing_ok=True)
@@ -131,11 +207,28 @@ def run_single_take(
         noise_b, _, _ = extract(noise_oblique, "noise oblique")
         noise = (noise_a, noise_b)
 
-    focal = focal_35mm if isinstance(focal_35mm, (tuple, list)) else (focal_35mm, focal_35mm)
-    focal = tuple(DEFAULT_FOCAL_35MM if value is None else float(value) for value in focal)
+    focal, focal_prior_sd, focal_source = camera_focals(front_video, oblique_video, focal_35mm)
+    rule = focal_rule()
+    if rule and rule["fixed"] and focal_source[0]["source"] == "video metadata":
+        # Pre-registered: a known lens is not re-estimated (a prior was too weak to hold it).
+        refine_focal = False
+    motion = load_motion(fbx, include_extras=True)
+    elbow = None
+    if elbow_point_rule() == "synthpose_signing_arm":
+        # Pre-registered: the signing arm's elbow is the SynthPose epicondyle midpoint (anatomical_points.py).
+        trimmed_motion, _ = trim_glitches(knuckle_centre(motion))
+        side = signing_hand(trimmed_motion.joints, slice(*sign_window(trimmed_motion)))
+        elbow = {"model": "SynthPose (ViTPose-H) epicondyle midpoint", "side": side}
+        for label, path, views in (("front", front_video, "front"), ("oblique", oblique_video, "oblique")):
+            progress(f"Locating the {side} elbow centre with SynthPose ({label})...")
+            points = synthpose_elbows(path, replicates=replicates, cache_dir=cache,
+                                      progress=lambda i, n: progress(f"  {label}: frame {i}/{n}") if i % 60 == 0 else None)
+            if views == "front":
+                front, front_reps = apply_elbow(front, front_reps, points, side)
+            else:
+                oblique, oblique_reps = apply_elbow(oblique, oblique_reps, points, side)
     K1 = intrinsics(*front.size, focal_from_35mm(focal[0], *front.size))
     K2 = intrinsics(*oblique.size, focal_from_35mm(focal[1], *oblique.size))
-    motion = load_motion(fbx, include_extras=True)
 
     extracted = time.monotonic()
     inputs = {
@@ -143,6 +236,9 @@ def run_single_take(
         "fbx": {"file": Path(fbx).name, "sha256": sha256(fbx), "profile": motion.profile, "fps": motion.fps},
         "noise_recording": noise is not None,
         "focal_35mm_assumed": list(focal),
+        "focal_source": focal_source,
+        "focal_prior_sd": focal_prior_sd,
+        "elbow_point": elbow,
         "focal_refined": refine_focal,
         "margins_deg": load_margins(),
         "primary_claim": primary_claim(),
@@ -152,21 +248,27 @@ def run_single_take(
         report = evaluate_conditional(
             (front, oblique), noise, tuple(zip(front_reps, oblique_reps)), K1, K2, motion,
             still_s=still_s, refine_focal=refine_focal, draws=draws, secondary_draws=secondary_draws,
-            bone_lengths=bone_lengths, position_offset=position_offset,
+            bone_lengths=bone_lengths, position_offset=position_offset, focal_prior_sd=focal_prior_sd,
         )
     except ValidationError as exc:
         # A refused take has no verdict; record why, so the refusal is itself a reportable outcome.
         (output / REFUSED).write_text(json.dumps(_json_safe({
-            "status": "refused", "reason": str(exc), "inputs": inputs,
+            "status": "refused", "reason": str(exc), "inputs": inputs, "protocol": protocol,
             "timing_s": {"extraction": extracted - started, "total": time.monotonic() - started},
         }), indent=2) + "\n")
+        # A retry in the same results directory must not expose a previous take's verdict.
+        for artifact in (REPORT, FIGURE, SECONDARY_FIGURE, DEPTH_FIGURE, FINGERS_FIGURE, FINGERS_FRONT_FIGURE):
+            (output / artifact).unlink(missing_ok=True)
         raise
     progress("Scoring the handshape against HaMeR...")
-    report["fingers_hamer"] = _hamer_section(report, front, motion, front_video)
+    report["fingers_hamer"] = confirmatory_handshape(_hamer_section(report, front, motion, front_video))
     if report["sequence"].get("pending"):
         # Pre-registered: the handshape counts in the verdict; without a HaMeR result it cannot pass.
         decision = report["fingers_hamer"]["handshape_decision"] if report["fingers_hamer"]["status"] == "ok" else INCONCLUSIVE
         finalize_sequence(report, HANDSHAPE_HAMER_ITEM, decision)
+    # Descriptive agreement scores, after the handshape so it is included; never feeds `decision`.
+    report["protocol"] = protocol
+    report["similarity"] = similarity_section(report)
     report["inputs"] = inputs
     report["figure"] = FIGURE
     report["secondary_figure"] = SECONDARY_FIGURE
@@ -247,12 +349,15 @@ def plot_report(report: dict, path: Path) -> None:
                 axis.set_facecolor("#f2f2f2")
     for column in range(2):
         axes[-1, column].set_xlabel("Sign phase (%)")
-    headline = f"Overall: {report['decision']}"
+    headline = f"{report.get('protocol', {}).get('mode', 'historical').capitalize()} run: {report['decision']}"
     if sequence.get("stopped_at") and sequence.get("confirmed"):
         headline += (
             f" - {len(sequence['confirmed'])} of {len(angles)} angles confirmed, stopped at "
             + ", ".join(name.replace("_", " ") for name in sequence["stopped_at"])
         )
+    agreement = headline_text(report.get("similarity") or similarity_section(report))
+    if agreement:
+        headline += f"\n{agreement} (descriptive; 50% = margin)"
     figure.suptitle(
         f"{headline}\n({report['primary_claim'].replace('_', ' ')} claim, fixed testing order, "
         f"offset rule: {report['diagnostics'].get('offset_rule') or 'none'})", fontweight="bold",
@@ -336,7 +441,7 @@ def plot_secondary(report: dict, path: Path) -> None:
         f"{len(secondary.get('items', {})) or '?'} items confirmed"
         + (f", stopped at {', '.join(n.replace('_', ' ') for n in secondary['stopped_at'])}" if secondary.get("stopped_at") else "")
         + ")\n"
-        f"Confirmatory decision (RMS, pre-registered): {report['decision']}", fontweight="bold", fontsize=10,
+        f"{report.get('protocol', {}).get('mode', 'historical').capitalize()} run (RMS): {report['decision']}", fontweight="bold", fontsize=10,
     )
     figure.text(0.5, 0.005, secondary["label"], ha="center", fontsize=7, wrap=True)
     figure.tight_layout(rect=(0, 0.02, 1, 0.96))
@@ -388,7 +493,7 @@ def plot_depth(report: dict, path: Path) -> None:
         axes[-1, column].set_xlabel("Sign phase (%)")
     figure.suptitle(
         f"Depth of the arm and hand points in the trunk frame (descriptive; cm from a suit shoulder width of "
-        f"{_number(width)} cm)\nEquivalence decision (angles, pre-registered): {report['decision']}", fontweight="bold", fontsize=10,
+        f"{_number(width)} cm)\n{report.get('protocol', {}).get('mode', 'historical').capitalize()} run: {report['decision']}", fontweight="bold", fontsize=10,
     )
     figure.text(0.5, 0.005, depth["scope"], ha="center", fontsize=7, wrap=True)
     figure.tight_layout(rect=(0, 0.02, 1, 0.95))

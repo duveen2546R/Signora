@@ -123,10 +123,23 @@ def test_a_refused_take_leaves_a_reason_file_and_no_report(tmp_path, monkeypatch
         raise ValidationError("left_elbow_flexion: both videos must cover the whole pre-sign hold.")
 
     monkeypatch.setattr(single_take_job, "evaluate_conditional", refuse)
+    (tmp_path / single_take_job.REPORT).write_text('{"decision":"EQUIVALENT"}')
     with pytest.raises(ValidationError):
         single_take_job.run_single_take(
             "front.mp4", "side.mp4", ROOT / "MotionCaptureFbx/action.fbx", tmp_path, progress=lambda message: None
         )
     refused = json.loads((tmp_path / single_take_job.REFUSED).read_text())
     assert refused["status"] == "refused" and "pre-sign hold" in refused["reason"]
+    assert refused["protocol"]["mode"] == "standard" and refused["protocol"]["version"] == "single-take-v1"
     assert "decision" not in refused and not (tmp_path / single_take_job.REPORT).exists()
+
+
+@pytest.mark.parametrize("options", [
+    {"bone_lengths": True}, {"position_offset": True}, {"replicates": 2},
+    {"draws": 50}, {"secondary_draws": 10}, {"refine_focal": False}, {"still_s": (1, 4)},
+])
+def test_standard_run_rejects_method_overrides_before_reading_inputs(tmp_path, options):
+    from app.validation.single_take_job import run_single_take
+
+    with pytest.raises(ValidationError, match="exploratory mode"):
+        run_single_take("front.mp4", "side.mp4", "sign.fbx", tmp_path, **options)

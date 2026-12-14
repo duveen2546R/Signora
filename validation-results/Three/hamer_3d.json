@@ -1,0 +1,835 @@
+{
+ "status": "ok",
+ "view": "hamer",
+ "method": "suit's hand (whole-arm placement, refined on the reference palm) vs HaMeR (automatic 3D hand model; box jittered per crop), front view",
+ "reference": "HaMeR (automatic 3D hand model; box jittered per crop)",
+ "hand": "right",
+ "frames": 11,
+ "repeated_frames": 3,
+ "margin_deg": 20.0,
+ "handshape_decision": "NOT EQUIVALENT",
+ "measures": {
+  "thumb_flexion": {
+   "decision": "NOT EQUIVALENT",
+   "rms_deg": 56.79593018060807,
+   "rms_ci_deg": [
+    40.42349497506158,
+    71.10174931372194
+   ],
+   "frames": 11,
+   "margin_deg": 20.0,
+   "annotator_sd_deg": 8.070298582488524
+  },
+  "thumb_opposition": {
+   "decision": "INCONCLUSIVE",
+   "rms_deg": 25.83746204241345,
+   "rms_ci_deg": [
+    16.08487781310436,
+    34.34424743483725
+   ],
+   "frames": 11,
+   "margin_deg": 20.0,
+   "annotator_sd_deg": 2.7633618824060697
+  },
+  "index_flexion": {
+   "decision": "EQUIVALENT",
+   "rms_deg": 6.029951089137685,
+   "rms_ci_deg": [
+    5.040294600001017,
+    6.847064949669788
+   ],
+   "frames": 11,
+   "margin_deg": 20.0,
+   "annotator_sd_deg": 1.0530361972868822
+  },
+  "middle_flexion": {
+   "decision": "EQUIVALENT",
+   "rms_deg": 9.30059548317902,
+   "rms_ci_deg": [
+    7.81009178199562,
+    10.703047297601294
+   ],
+   "frames": 11,
+   "margin_deg": 20.0,
+   "annotator_sd_deg": 1.2495684796413913
+  },
+  "ring_flexion": {
+   "decision": "NOT EQUIVALENT",
+   "rms_deg": 22.903406048687483,
+   "rms_ci_deg": [
+    20.879947860029347,
+    24.73496548063697
+   ],
+   "frames": 11,
+   "margin_deg": 20.0,
+   "annotator_sd_deg": 2.2291019100425045
+  },
+  "pinky_flexion": {
+   "decision": "NOT EQUIVALENT",
+   "rms_deg": 59.5229042450954,
+   "rms_ci_deg": [
+    24.02202760120437,
+    81.55062367667338
+   ],
+   "frames": 11,
+   "margin_deg": 20.0,
+   "annotator_sd_deg": 38.432270015850904
+  },
+  "finger_spread": {
+   "decision": "NOT EQUIVALENT",
+   "rms_deg": 66.54849156474252,
+   "rms_ci_deg": [
+    28.169159536420775,
+    92.25114769207443
+   ],
+   "frames": 11,
+   "margin_deg": 20.0,
+   "annotator_sd_deg": 38.05362824115523,
+   "excluded": true
+  }
+ },
+ "excluded_measures": [
+  "finger_spread"
+ ],
+ "exclusion_reason": "Not judged relevant to the handshape claim by the investigator; decided after sign 2 was seen, so it applies to later takes only.",
+ "detector_vs_annotation": {
+  "thumb_flexion": {
+   "rms_deg": 10.398277107784734
+  },
+  "thumb_opposition": {
+   "rms_deg": 14.993037020026806
+  },
+  "index_flexion": {
+   "rms_deg": 4.56265658056799
+  },
+  "middle_flexion": {
+   "rms_deg": 7.44174771394062
+  },
+  "ring_flexion": {
+   "rms_deg": 12.725400794639151
+  },
+  "pinky_flexion": {
+   "rms_deg": 59.0868702781838
+  },
+  "finger_spread": {
+   "rms_deg": 45.23991752180985
+  }
+ },
+ "rows": [
+  {
+   "frame": 303,
+   "time_s": 5.051666666666667,
+   "palm_fit_px": 6.019834257726652,
+   "suit_minus_annotation": {
+    "thumb_flexion": 100.54479859958084,
+    "thumb_opposition": 45.16667983238015,
+    "index_flexion": -0.1562859505305898,
+    "middle_flexion": 8.803369187943563,
+    "ring_flexion": 26.249549988422395,
+    "pinky_flexion": 49.35354668792808,
+    "finger_spread": 132.2126210692964
+   },
+   "detector_minus_annotation": {
+    "thumb_flexion": 5.164571484432123,
+    "thumb_opposition": 19.872334063484242,
+    "index_flexion": 0.5848870008960159,
+    "middle_flexion": 3.048252467911855,
+    "ring_flexion": 3.125389524147524,
+    "pinky_flexion": -51.993347880379936,
+    "finger_spread": 23.0953664088011
+   }
+  },
+  {
+   "frame": 312,
+   "time_s": 5.201666666666667,
+   "palm_fit_px": 5.161066824688639,
+   "suit_minus_annotation": {
+    "thumb_flexion": 27.467680164152675,
+    "thumb_opposition": 10.033019162853034,
+    "index_flexion": 8.406735442408687,
+    "middle_flexion": 5.937171159419085,
+    "ring_flexion": 18.418788040672055,
+    "pinky_flexion": 25.642230379374496,
+    "finger_spread": 15.355128536254824
+   },
+   "detector_minus_annotation": {
+    "thumb_flexion": 14.151197195228285,
+    "thumb_opposition": 13.442237440889723,
+    "index_flexion": 2.2767509155744894,
+    "middle_flexion": 6.324163147527102,
+    "ring_flexion": 11.670541886734929,
+    "pinky_flexion": -30.928677191645953,
+    "finger_spread": -40.15319098798429
+   }
+  },
+  {
+   "frame": 335,
+   "time_s": 5.586666666666667,
+   "palm_fit_px": 5.044877308057082,
+   "suit_minus_annotation": {
+    "thumb_flexion": 1.8422362395737437,
+    "thumb_opposition": 24.378598428758437,
+    "index_flexion": 7.577148378950092,
+    "middle_flexion": 2.133145716966509,
+    "ring_flexion": 15.865655712575478,
+    "pinky_flexion": -41.724822969436104,
+    "finger_spread": -50.638587866592786
+   },
+   "detector_minus_annotation": {
+    "thumb_flexion": 20.382678127116257,
+    "thumb_opposition": 11.87073038968742,
+    "index_flexion": 5.555289163903543,
+    "middle_flexion": 3.7550782777974634,
+    "ring_flexion": 6.222761681579499,
+    "pinky_flexion": 43.443941346208746,
+    "finger_spread": 35.075019502404785
+   }
+  },
+  {
+   "frame": 344,
+   "time_s": 5.736666666666667,
+   "palm_fit_px": 5.291554859081742,
+   "suit_minus_annotation": {
+    "thumb_flexion": 49.42754222751348,
+    "thumb_opposition": -0.5155987437348211,
+    "index_flexion": 6.743435588222975,
+    "middle_flexion": 12.530996759888634,
+    "ring_flexion": 25.05766215584392,
+    "pinky_flexion": 76.30505713541956,
+    "finger_spread": 67.09702947025744
+   },
+   "detector_minus_annotation": {
+    "thumb_flexion": 5.237497632746461,
+    "thumb_opposition": 10.838150018879261,
+    "index_flexion": 6.0206974397076145,
+    "middle_flexion": 10.243233533218797,
+    "ring_flexion": 14.427728676662683,
+    "pinky_flexion": 153.6857850185804,
+    "finger_spread": 67.33747990556293
+   }
+  },
+  {
+   "frame": 354,
+   "time_s": 5.903333333333333,
+   "palm_fit_px": 5.511690505130817,
+   "suit_minus_annotation": {
+    "thumb_flexion": 64.60177715985097,
+    "thumb_opposition": 19.45756512665348,
+    "index_flexion": 5.661291259114425,
+    "middle_flexion": 11.396459807949697,
+    "ring_flexion": 25.709704248210553,
+    "pinky_flexion": 86.37914089782248,
+    "finger_spread": 78.90970023435966
+   },
+   "detector_minus_annotation": {
+    "thumb_flexion": 15.698370065098224,
+    "thumb_opposition": 20.40361824799188,
+    "index_flexion": 4.092950540619568,
+    "middle_flexion": 7.6741512144107995,
+    "ring_flexion": 13.720282561460632,
+    "pinky_flexion": 16.52877219890511,
+    "finger_spread": 3.4885143384893382
+   }
+  },
+  {
+   "frame": 363,
+   "time_s": 6.053333333333334,
+   "palm_fit_px": 5.409007098301927,
+   "suit_minus_annotation": {
+    "thumb_flexion": 51.2767996085297,
+    "thumb_opposition": 9.833385639611741,
+    "index_flexion": 4.522735617613195,
+    "middle_flexion": 9.508785083822275,
+    "ring_flexion": 21.91376599749258,
+    "pinky_flexion": 51.88177085677033,
+    "finger_spread": 45.40166928645185
+   },
+   "detector_minus_annotation": {
+    "thumb_flexion": 5.956542800122264,
+    "thumb_opposition": 18.916748339502234,
+    "index_flexion": 3.04370326211076,
+    "middle_flexion": 7.508699810041944,
+    "ring_flexion": 13.959978527020557,
+    "pinky_flexion": -0.09478993591378782,
+    "finger_spread": -12.083219826527923
+   }
+  },
+  {
+   "frame": 372,
+   "time_s": 6.203333333333334,
+   "palm_fit_px": 5.423500602016907,
+   "suit_minus_annotation": {
+    "thumb_flexion": 93.74558023314256,
+    "thumb_opposition": 54.233856612897014,
+    "index_flexion": 2.915959538581138,
+    "middle_flexion": 10.763445823815454,
+    "ring_flexion": 28.074658269778137,
+    "pinky_flexion": 90.09572967583179,
+    "finger_spread": 84.74510679192917
+   },
+   "detector_minus_annotation": {
+    "thumb_flexion": -1.745347471463802,
+    "thumb_opposition": 15.060413167958071,
+    "index_flexion": 2.211699054357865,
+    "middle_flexion": 6.015912663604643,
+    "ring_flexion": 11.460674147896885,
+    "pinky_flexion": 0.24733119176734775,
+    "finger_spread": -12.420091278353254
+   }
+  },
+  {
+   "frame": 382,
+   "time_s": 6.37,
+   "palm_fit_px": 5.300755451302468,
+   "suit_minus_annotation": {
+    "thumb_flexion": 32.73205819957583,
+    "thumb_opposition": 1.2251210615815218,
+    "index_flexion": 6.317518042315751,
+    "middle_flexion": 7.567618171379411,
+    "ring_flexion": 20.65726083212607,
+    "pinky_flexion": 32.74109560919816,
+    "finger_spread": 24.48591957883319
+   },
+   "detector_minus_annotation": {
+    "thumb_flexion": 5.536227744736763,
+    "thumb_opposition": 12.996973795347571,
+    "index_flexion": 3.7982878901865216,
+    "middle_flexion": 5.443940950684488,
+    "ring_flexion": 9.935025669057955,
+    "pinky_flexion": -27.081740754790438,
+    "finger_spread": -38.12051624854638
+   }
+  },
+  {
+   "frame": 391,
+   "time_s": 6.520000000000001,
+   "palm_fit_px": 5.193863435932101,
+   "suit_minus_annotation": {
+    "thumb_flexion": 11.967167066742462,
+    "thumb_opposition": 11.935145453112343,
+    "index_flexion": 6.34299597586298,
+    "middle_flexion": 6.720472113250043,
+    "ring_flexion": 19.466627034405768,
+    "pinky_flexion": -13.60620039496547,
+    "finger_spread": -21.646371261123278
+   },
+   "detector_minus_annotation": {
+    "thumb_flexion": 0.6032354020407382,
+    "thumb_opposition": 10.938858789168611,
+    "index_flexion": 5.452745103507523,
+    "middle_flexion": 8.986359954703138,
+    "ring_flexion": 14.8597098318232,
+    "pinky_flexion": -67.42731169363245,
+    "finger_spread": -80.26573383606903
+   }
+  },
+  {
+   "frame": 401,
+   "time_s": 6.686666666666668,
+   "palm_fit_px": 5.353285599068891,
+   "suit_minus_annotation": {
+    "thumb_flexion": 72.14610972084017,
+    "thumb_opposition": 27.83067404610983,
+    "index_flexion": 7.142062348406796,
+    "middle_flexion": 13.339411579002295,
+    "ring_flexion": 26.268714625876118,
+    "pinky_flexion": 93.66261557956659,
+    "finger_spread": 84.52355847247895
+   },
+   "detector_minus_annotation": {
+    "thumb_flexion": 3.11672583021236,
+    "thumb_opposition": 13.494160376319062,
+    "index_flexion": 8.349144563702332,
+    "middle_flexion": 9.65368731599665,
+    "ring_flexion": 17.781158731767654,
+    "pinky_flexion": 7.561786922816642,
+    "finger_spread": -11.337486214137101
+   }
+  },
+  {
+   "frame": 410,
+   "time_s": 6.836666666666667,
+   "palm_fit_px": 5.232099100619102,
+   "suit_minus_annotation": {
+    "thumb_flexion": 12.757480897571703,
+    "thumb_opposition": 16.521137834294283,
+    "index_flexion": 5.84951462549457,
+    "middle_flexion": 7.788760585862027,
+    "ring_flexion": 20.909906087457983,
+    "pinky_flexion": -3.9887414452169594,
+    "finger_spread": -15.85373344801775
+   },
+   "detector_minus_annotation": {
+    "thumb_flexion": 13.92330966513348,
+    "thumb_opposition": 12.925951868658956,
+    "index_flexion": 3.403651203454846,
+    "middle_flexion": 9.263647161031027,
+    "ring_flexion": 15.436412496587641,
+    "pinky_flexion": -60.22407030926293,
+    "finger_spread": -79.15902121677897
+   }
+  }
+ ],
+ "scope": "Handshape of this take as seen from the front camera, against HaMeR (automatic 3D hand model; box jittered per crop). Exploratory until the margin, frame count and reference procedure are pre-registered.",
+ "joint_names": [
+  "right_hand_wrist",
+  "right_hand_thumb_cmc",
+  "right_hand_thumb_mcp",
+  "right_hand_thumb_ip",
+  "right_hand_thumb_tip",
+  "right_hand_index_mcp",
+  "right_hand_index_pip",
+  "right_hand_index_dip",
+  "right_hand_index_tip",
+  "right_hand_middle_mcp",
+  "right_hand_middle_pip",
+  "right_hand_middle_dip",
+  "right_hand_middle_tip",
+  "right_hand_ring_mcp",
+  "right_hand_ring_pip",
+  "right_hand_ring_dip",
+  "right_hand_ring_tip",
+  "right_hand_pinky_mcp",
+  "right_hand_pinky_pip",
+  "right_hand_pinky_dip",
+  "right_hand_pinky_tip"
+ ],
+ "three_d": {
+  "status": "ok",
+  "exploratory": true,
+  "method": "HaMeR 3D joints vs the suit's 3D hand (angles, no projection)",
+  "frames": 11,
+  "margin_deg": 20.0,
+  "handshape_decision": "NOT EQUIVALENT",
+  "measures": {
+   "thumb_flexion": {
+    "decision": "INCONCLUSIVE",
+    "rms_deg": 19.734422009245275,
+    "rms_ci_deg": [
+     16.89617908368713,
+     22.54602416885415
+    ],
+    "frames": 11,
+    "margin_deg": 20.0,
+    "repeat_sd_deg": 3.680357216424591,
+    "mean_difference_deg": 19.18196178156742
+   },
+   "thumb_opposition": {
+    "decision": "NOT EQUIVALENT",
+    "rms_deg": 32.12646682481185,
+    "rms_ci_deg": [
+     30.93771952716849,
+     33.37209748711943
+    ],
+    "frames": 11,
+    "margin_deg": 20.0,
+    "repeat_sd_deg": 1.0911100782109135,
+    "mean_difference_deg": 32.041974587324425
+   },
+   "index_flexion": {
+    "decision": "EQUIVALENT",
+    "rms_deg": 4.222604947581356,
+    "rms_ci_deg": [
+     0.0,
+     6.046377020762891
+    ],
+    "frames": 11,
+    "margin_deg": 20.0,
+    "repeat_sd_deg": 3.1502335999477893,
+    "mean_difference_deg": -3.222310209267033
+   },
+   "middle_flexion": {
+    "decision": "NOT EQUIVALENT",
+    "rms_deg": 23.205685306340786,
+    "rms_ci_deg": [
+     21.88837183336315,
+     24.456247278497635
+    ],
+    "frames": 11,
+    "margin_deg": 20.0,
+    "repeat_sd_deg": 0.8626354468062118,
+    "mean_difference_deg": 23.055583541809778
+   },
+   "ring_flexion": {
+    "decision": "INCONCLUSIVE",
+    "rms_deg": 18.794191543311566,
+    "rms_ci_deg": [
+     16.42046240186971,
+     20.809758759935665
+    ],
+    "frames": 11,
+    "margin_deg": 20.0,
+    "repeat_sd_deg": 3.1444025256117083,
+    "mean_difference_deg": 18.33625696049023
+   },
+   "pinky_flexion": {
+    "decision": "EQUIVALENT",
+    "rms_deg": 14.5478608684996,
+    "rms_ci_deg": [
+     6.645124754844269,
+     19.56462220641574
+    ],
+    "frames": 11,
+    "margin_deg": 20.0,
+    "repeat_sd_deg": 7.411424966123479,
+    "mean_difference_deg": 6.404183087967624
+   },
+   "finger_spread": {
+    "decision": "EQUIVALENT",
+    "rms_deg": 9.616184754635237,
+    "rms_ci_deg": [
+     5.026665492947249,
+     12.544227338773078
+    ],
+    "frames": 11,
+    "margin_deg": 20.0,
+    "repeat_sd_deg": 5.789222057215706,
+    "mean_difference_deg": 0.48705193760009796,
+    "excluded": true
+   }
+  },
+  "rows": [
+   {
+    "frame": 303,
+    "time_s": 5.051666666666667,
+    "suit_deg": {
+     "thumb_flexion": 63.609974573935936,
+     "thumb_opposition": 49.33695319380382,
+     "index_flexion": 13.046757308761162,
+     "middle_flexion": 31.499882790190203,
+     "ring_flexion": 29.965234207312342,
+     "pinky_flexion": 59.912704651758446,
+     "finger_spread": 71.38036048864724
+    },
+    "hamer_deg": {
+     "thumb_flexion": 38.36088765530668,
+     "thumb_opposition": 13.285492342906394,
+     "index_flexion": 15.046535804884545,
+     "middle_flexion": 11.883754183508325,
+     "ring_flexion": 6.266081821700022,
+     "pinky_flexion": 45.32500182514877,
+     "finger_spread": 59.327702484428
+    },
+    "suit_minus_hamer": {
+     "thumb_flexion": 25.249086918629253,
+     "thumb_opposition": 36.05146085089743,
+     "index_flexion": -1.9997784961233833,
+     "middle_flexion": 19.616128606681876,
+     "ring_flexion": 23.699152385612322,
+     "pinky_flexion": 14.587702826609679,
+     "finger_spread": 12.05265800421924
+    }
+   },
+   {
+    "frame": 312,
+    "time_s": 5.201666666666667,
+    "suit_deg": {
+     "thumb_flexion": 63.52574166977506,
+     "thumb_opposition": 49.794181407194166,
+     "index_flexion": 11.183506235165444,
+     "middle_flexion": 30.91599335770098,
+     "ring_flexion": 29.950158531980417,
+     "pinky_flexion": 57.65164366939834,
+     "finger_spread": 71.55927100311838
+    },
+    "hamer_deg": {
+     "thumb_flexion": 33.430563765625344,
+     "thumb_opposition": 20.84289310989032,
+     "index_flexion": 12.379725048510007,
+     "middle_flexion": 10.231968652009803,
+     "ring_flexion": 10.842218746272048,
+     "pinky_flexion": 60.99076850839129,
+     "finger_spread": 74.66455181770577
+    },
+    "suit_minus_hamer": {
+     "thumb_flexion": 30.095177904149715,
+     "thumb_opposition": 28.951288297303847,
+     "index_flexion": -1.1962188133445633,
+     "middle_flexion": 20.68402470569118,
+     "ring_flexion": 19.107939785708368,
+     "pinky_flexion": -3.3391248389929515,
+     "finger_spread": -3.1052808145873882
+    }
+   },
+   {
+    "frame": 335,
+    "time_s": 5.586666666666667,
+    "suit_deg": {
+     "thumb_flexion": 59.60524127586328,
+     "thumb_opposition": 52.07453737129283,
+     "index_flexion": 7.3331067867111575,
+     "middle_flexion": 30.427689572355323,
+     "ring_flexion": 29.36462110522338,
+     "pinky_flexion": 57.78781810988154,
+     "finger_spread": 73.40727385473569
+    },
+    "hamer_deg": {
+     "thumb_flexion": 44.34045550162447,
+     "thumb_opposition": 22.390729846782374,
+     "index_flexion": 12.81133169976401,
+     "middle_flexion": 8.173687527720814,
+     "ring_flexion": 18.92873960527739,
+     "pinky_flexion": 78.10386383544717,
+     "finger_spread": 86.56775181199657
+    },
+    "suit_minus_hamer": {
+     "thumb_flexion": 15.26478577423881,
+     "thumb_opposition": 29.683807524510453,
+     "index_flexion": -5.478224913052852,
+     "middle_flexion": 22.25400204463451,
+     "ring_flexion": 10.435881499945992,
+     "pinky_flexion": -20.31604572556563,
+     "finger_spread": -13.16047795726088
+    }
+   },
+   {
+    "frame": 344,
+    "time_s": 5.736666666666667,
+    "suit_deg": {
+     "thumb_flexion": 59.88240595224954,
+     "thumb_opposition": 52.53861761649201,
+     "index_flexion": 6.689176038862769,
+     "middle_flexion": 30.213349048485753,
+     "ring_flexion": 29.697174013843295,
+     "pinky_flexion": 58.022082936910564,
+     "finger_spread": 73.65470113760891
+    },
+    "hamer_deg": {
+     "thumb_flexion": 41.895640033187455,
+     "thumb_opposition": 16.880672013208947,
+     "index_flexion": 7.31125869435838,
+     "middle_flexion": 3.22261621563429,
+     "ring_flexion": 7.2209870393434255,
+     "pinky_flexion": 48.09139669174459,
+     "finger_spread": 67.10880880113541
+    },
+    "suit_minus_hamer": {
+     "thumb_flexion": 17.986765919062087,
+     "thumb_opposition": 35.65794560328307,
+     "index_flexion": -0.6220826554956114,
+     "middle_flexion": 26.990732832851464,
+     "ring_flexion": 22.476186974499868,
+     "pinky_flexion": 9.930686245165973,
+     "finger_spread": 6.5458923364735
+    }
+   },
+   {
+    "frame": 354,
+    "time_s": 5.903333333333333,
+    "suit_deg": {
+     "thumb_flexion": 60.02192999234638,
+     "thumb_opposition": 52.830767363807254,
+     "index_flexion": 6.486874562336518,
+     "middle_flexion": 29.666273178022035,
+     "ring_flexion": 29.222498908883367,
+     "pinky_flexion": 58.18708636260726,
+     "finger_spread": 73.76812748055332
+    },
+    "hamer_deg": {
+     "thumb_flexion": 38.8976006772127,
+     "thumb_opposition": 22.14853560282861,
+     "index_flexion": 5.732929901982445,
+     "middle_flexion": 4.118617925347689,
+     "ring_flexion": 7.1462811354035685,
+     "pinky_flexion": 38.64072770156823,
+     "finger_spread": 60.62366666078811
+    },
+    "suit_minus_hamer": {
+     "thumb_flexion": 21.12432931513368,
+     "thumb_opposition": 30.682231760978645,
+     "index_flexion": 0.7539446603540734,
+     "middle_flexion": 25.547655252674346,
+     "ring_flexion": 22.076217773479797,
+     "pinky_flexion": 19.54635866103903,
+     "finger_spread": 13.144460819765207
+    }
+   },
+   {
+    "frame": 363,
+    "time_s": 6.053333333333334,
+    "suit_deg": {
+     "thumb_flexion": 59.71145530768894,
+     "thumb_opposition": 52.85146533516522,
+     "index_flexion": 6.555451755050538,
+     "middle_flexion": 29.303416539781754,
+     "ring_flexion": 29.00532755414877,
+     "pinky_flexion": 58.07926141493769,
+     "finger_spread": 73.70093528446739
+    },
+    "hamer_deg": {
+     "thumb_flexion": 42.4464803040616,
+     "thumb_opposition": 19.998461065520583,
+     "index_flexion": 9.960089912670044,
+     "middle_flexion": 4.646919099341775,
+     "ring_flexion": 10.141250161384601,
+     "pinky_flexion": 50.44624768184025,
+     "finger_spread": 72.41377291692498
+    },
+    "suit_minus_hamer": {
+     "thumb_flexion": 17.264975003627335,
+     "thumb_opposition": 32.85300426964464,
+     "index_flexion": -3.404638157619506,
+     "middle_flexion": 24.656497440439978,
+     "ring_flexion": 18.86407739276417,
+     "pinky_flexion": 7.633013733097442,
+     "finger_spread": 1.2871623675424075
+    }
+   },
+   {
+    "frame": 372,
+    "time_s": 6.203333333333334,
+    "suit_deg": {
+     "thumb_flexion": 59.24640352849756,
+     "thumb_opposition": 52.808244436810504,
+     "index_flexion": 6.773899479460129,
+     "middle_flexion": 29.162897771769433,
+     "ring_flexion": 27.57646828578353,
+     "pinky_flexion": 59.711472618760155,
+     "finger_spread": 73.50613119565712
+    },
+    "hamer_deg": {
+     "thumb_flexion": 42.23261778477272,
+     "thumb_opposition": 22.957871738852347,
+     "index_flexion": 11.785293633198133,
+     "middle_flexion": 11.467486628383226,
+     "ring_flexion": 6.093740982225235,
+     "pinky_flexion": 42.75256650258658,
+     "finger_spread": 66.2715012644075
+    },
+    "suit_minus_hamer": {
+     "thumb_flexion": 17.01378574372484,
+     "thumb_opposition": 29.850372697958157,
+     "index_flexion": -5.011394153738005,
+     "middle_flexion": 17.69541114338621,
+     "ring_flexion": 21.482727303558296,
+     "pinky_flexion": 16.958906116173573,
+     "finger_spread": 7.234629931249614
+    }
+   },
+   {
+    "frame": 382,
+    "time_s": 6.37,
+    "suit_deg": {
+     "thumb_flexion": 59.18174442274659,
+     "thumb_opposition": 52.72502414544113,
+     "index_flexion": 6.971497182742377,
+     "middle_flexion": 29.119849148715048,
+     "ring_flexion": 26.889893985236704,
+     "pinky_flexion": 59.96638243595426,
+     "finger_spread": 73.81517996703163
+    },
+    "hamer_deg": {
+     "thumb_flexion": 39.154118133730435,
+     "thumb_opposition": 21.83967253024334,
+     "index_flexion": 14.020244939107837,
+     "middle_flexion": 5.310548137904549,
+     "ring_flexion": 11.070303580659807,
+     "pinky_flexion": 54.53249760509551,
+     "finger_spread": 79.42082513054962
+    },
+    "suit_minus_hamer": {
+     "thumb_flexion": 20.027626289016155,
+     "thumb_opposition": 30.88535161519779,
+     "index_flexion": -7.04874775636546,
+     "middle_flexion": 23.8093010108105,
+     "ring_flexion": 15.819590404576896,
+     "pinky_flexion": 5.4338848308587515,
+     "finger_spread": -5.605645163517991
+    }
+   },
+   {
+    "frame": 391,
+    "time_s": 6.520000000000001,
+    "suit_deg": {
+     "thumb_flexion": 58.96720350714208,
+     "thumb_opposition": 52.61860852532763,
+     "index_flexion": 7.074900589089018,
+     "middle_flexion": 29.23237992151596,
+     "ring_flexion": 26.810863097391106,
+     "pinky_flexion": 60.25185893582204,
+     "finger_spread": 73.86758923858626
+    },
+    "hamer_deg": {
+     "thumb_flexion": 45.633121477127624,
+     "thumb_opposition": 21.741679719390614,
+     "index_flexion": 13.597825849116276,
+     "middle_flexion": 5.136491630267727,
+     "ring_flexion": 13.995291977742658,
+     "pinky_flexion": 65.99181835895709,
+     "finger_spread": 86.3941888797834
+    },
+    "suit_minus_hamer": {
+     "thumb_flexion": 13.334082030014457,
+     "thumb_opposition": 30.876928805937016,
+     "index_flexion": -6.522925260027258,
+     "middle_flexion": 24.095888291248233,
+     "ring_flexion": 12.815571119648448,
+     "pinky_flexion": -5.739959423135048,
+     "finger_spread": -12.526599641197137
+    }
+   },
+   {
+    "frame": 401,
+    "time_s": 6.686666666666668,
+    "suit_deg": {
+     "thumb_flexion": 57.97225394944088,
+     "thumb_opposition": 52.49885251109143,
+     "index_flexion": 7.2301025419018075,
+     "middle_flexion": 29.237431434713475,
+     "ring_flexion": 26.67918672621196,
+     "pinky_flexion": 60.47144869824598,
+     "finger_spread": 73.65155348692011
+    },
+    "hamer_deg": {
+     "thumb_flexion": 42.825331969140294,
+     "thumb_opposition": 19.791028258233666,
+     "index_flexion": 6.628482797808744,
+     "middle_flexion": 5.922974732767346,
+     "ring_flexion": 6.424293826191505,
+     "pinky_flexion": 32.253671225386775,
+     "finger_spread": 63.159476174582636
+    },
+    "suit_minus_hamer": {
+     "thumb_flexion": 15.14692198030059,
+     "thumb_opposition": 32.70782425285776,
+     "index_flexion": 0.6016197440930631,
+     "middle_flexion": 23.314456701946128,
+     "ring_flexion": 20.254892900020455,
+     "pinky_flexion": 28.217777472859204,
+     "finger_spread": 10.492077312337472
+    }
+   },
+   {
+    "frame": 410,
+    "time_s": 6.836666666666667,
+    "suit_deg": {
+     "thumb_flexion": 58.258722256814195,
+     "thumb_opposition": 52.37906857192081,
+     "index_flexion": 7.310797402523217,
+     "middle_flexion": 29.12731254224997,
+     "ring_flexion": 26.61161209752931,
+     "pinky_flexion": 60.705064731215785,
+     "finger_spread": 73.56099511974811
+    },
+    "hamer_deg": {
+     "thumb_flexion": 39.76467953746946,
+     "thumb_opposition": 18.11756378992101,
+     "index_flexion": 12.827763903141074,
+     "middle_flexion": 4.179991612706824,
+     "ring_flexion": 11.945023071951406,
+     "pinky_flexion": 63.17225066168194,
+     "finger_spread": 84.56230100117108
+    },
+    "suit_minus_hamer": {
+     "thumb_flexion": 18.494042719344733,
+     "thumb_opposition": 34.261504781999804,
+     "index_flexion": -5.5169665006178565,
+     "middle_flexion": 24.947320929543146,
+     "ring_flexion": 14.666589025577904,
+     "pinky_flexion": -2.467185930466158,
+     "finger_spread": -11.001305881422965
+    }
+   }
+  ]
+ }
+}

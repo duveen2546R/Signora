@@ -1,0 +1,60 @@
+{
+  "status": "done",
+  "decision": "PARTIALLY EQUIVALENT",
+  "finished": 1797254906.1856499,
+  "sign": "Three",
+  "key": "ae255e7807a8d2c9e689e29f89f68a4346ce14b27c704f8733a4ea014969ccd9",
+  "code_sha256": "d406ef16c6255a264184b9ed8598c0a76704e25cd21cfb5f9f04ffdfc2e4ad3a",
+  "git_commit": "f45a24cab52e9054467f8cfefcd04dbd7eb70fb5+uncommitted",
+  "rules_sha256": "bfc946e5bda45a84ba5ddad19edfd90cbe2f9c0eba9bdc7eed5f281de6f4f459",
+  "started": 1797254823.65747,
+  "inputs": {
+    "front": "ThreeFront.mp4",
+    "side": "ThreeSide.mp4",
+    "fbx": "Three.fbx"
+  },
+  "preflight": [
+    {
+      "check": "front video",
+      "status": "pass",
+      "message": "ThreeFront.mp4: 60 fps, 1080x1920, 10.4 s.",
+      "fps": 59.97,
+      "frames": 623,
+      "size": [
+        1080,
+        1920
+      ],
+      "duration_s": 10.39
+    },
+    {
+      "check": "side video",
+      "status": "pass",
+      "message": "ThreeSide.mp4: 60 fps, 1080x1920, 9.7 s.",
+      "fps": 59.93,
+      "frames": 582,
+      "size": [
+        1080,
+        1920
+      ],
+      "duration_s": 9.71
+    },
+    {
+      "check": "FBX",
+      "status": "pass",
+      "message": "Three.fbx: 60 fps, 11.9 s",
+      "fps": 60.0
+    },
+    {
+      "check": "sign window",
+      "status": "pass",
+      "message": "Sign found in the FBX: 3.73 s long, starting at 5.83 s.",
+      "sign_s": 3.73
+    },
+    {
+      "check": "still hold",
+      "status": "pass",
+      "message": "1.48 s still hold before the sign.",
+      "hold_s": 1.48
+    }
+  ]
+}

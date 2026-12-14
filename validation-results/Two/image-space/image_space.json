@@ -1,0 +1,386 @@
+{
+  "sign": "Two",
+  "exploratory": true,
+  "margin_deg": 15.0,
+  "views": {
+    "front": {
+      "camera": {
+        "focal_px": 1424.1862675528926,
+        "mirrored_fbx": true,
+        "fit_median_px": 27.959978731921133,
+        "trunk_px": 507.5627586221172
+      },
+      "joints": {
+        "left_elbow": {
+          "visible": 1.0,
+          "median_error_trunk": 0.04381088875064881,
+          "pck_0.2": 1.0
+        },
+        "right_elbow": {
+          "visible": 1.0,
+          "median_error_trunk": 0.04183654751671774,
+          "pck_0.2": 1.0
+        },
+        "left_wrist": {
+          "visible": 1.0,
+          "median_error_trunk": 0.07737631890197218,
+          "pck_0.2": 1.0
+        },
+        "right_wrist": {
+          "visible": 1.0,
+          "median_error_trunk": 0.02065440400963842,
+          "pck_0.2": 1.0
+        },
+        "left_index": {
+          "visible": 1.0,
+          "median_error_trunk": 0.0414621933533345,
+          "pck_0.2": 1.0
+        },
+        "right_index": {
+          "visible": 1.0,
+          "median_error_trunk": 0.04823898886980154,
+          "pck_0.2": 0.9904761904761905
+        }
+      },
+      "segments": {
+        "left_upper_arm": {
+          "visible": 1.0,
+          "hold_visible": 1.0,
+          "rms_deg": 0.5021086176616643,
+          "rms_range_deg": [
+            0.4782575758771826,
+            0.7737848558623109
+          ],
+          "raw_rms_deg": 6.8610341057903605,
+          "hold_offset_deg": -6.897368356135671,
+          "score": 99.92236283794333
+        },
+        "left_forearm": {
+          "visible": 1.0,
+          "hold_visible": 1.0,
+          "rms_deg": 0.5067272376202481,
+          "rms_range_deg": [
+            0.4412514195755686,
+            0.710802134773728
+          ],
+          "raw_rms_deg": 9.632971418165779,
+          "hold_offset_deg": 9.289986692159752,
+          "score": 99.92092855359797
+        },
+        "left_hand": {
+          "visible": 1.0,
+          "hold_visible": 1.0,
+          "rms_deg": 1.0975128044148144,
+          "rms_range_deg": [
+            1.0975128044148144,
+            2.271764693290778
+          ],
+          "raw_rms_deg": 15.264193726964644,
+          "hold_offset_deg": -14.68608595849073,
+          "score": 99.62961225934798
+        },
+        "right_upper_arm": {
+          "visible": 1.0,
+          "hold_visible": 1.0,
+          "rms_deg": 8.395068873932274,
+          "rms_range_deg": [
+            8.381944928550281,
+            9.798806066168865
+          ],
+          "raw_rms_deg": 15.24742535133697,
+          "hold_offset_deg": 7.873227986474436,
+          "score": 80.48367474287824
+        },
+        "right_forearm": {
+          "visible": 0.9904761904761905,
+          "hold_visible": 1.0,
+          "rms_deg": 7.170921982982977,
+          "rms_range_deg": [
+            6.641694839499325,
+            8.342600195846613
+          ],
+          "raw_rms_deg": 8.412240061513023,
+          "hold_offset_deg": -6.854499157446657,
+          "score": 85.34965549997887
+        },
+        "right_hand": {
+          "visible": 0.9650793650793651,
+          "hold_visible": 1.0,
+          "rms_deg": 12.041796131571394,
+          "rms_range_deg": [
+            10.920435189122207,
+            13.233086012673377
+          ],
+          "raw_rms_deg": 13.062395558783157,
+          "hold_offset_deg": 9.33739908475761,
+          "score": 63.97295286627017
+        }
+      },
+      "elbow_angle": {
+        "left": {
+          "visible": 1.0,
+          "rms_deg": 1.2338789792146359,
+          "rms_range_deg": [
+            1.2338789792146359,
+            1.675115374971154
+          ],
+          "hold_offset_deg": -15.323249773451456,
+          "score": 99.5320817159421
+        },
+        "right": {
+          "visible": 1.0,
+          "rms_deg": 16.021451244211672,
+          "rms_range_deg": [
+            16.021451244211672,
+            17.383198977227554
+          ],
+          "hold_offset_deg": -4.358649567885039,
+          "score": 45.349838981529786
+        }
+      }
+    },
+    "side": {
+      "camera": {
+        "focal_px": 1427.0374913082162,
+        "mirrored_fbx": true,
+        "fit_median_px": 34.688314609561736,
+        "trunk_px": 520.3973393365836
+      },
+      "joints": {
+        "left_elbow": {
+          "visible": 1.0,
+          "median_error_trunk": 0.1802758136206154,
+          "pck_0.2": 0.9682539682539683
+        },
+        "right_elbow": {
+          "visible": 1.0,
+          "median_error_trunk": 0.0638330926424361,
+          "pck_0.2": 1.0
+        },
+        "left_wrist": {
+          "visible": 1.0,
+          "median_error_trunk": 0.06518791800187072,
+          "pck_0.2": 1.0
+        },
+        "right_wrist": {
+          "visible": 1.0,
+          "median_error_trunk": 0.02271479301181653,
+          "pck_0.2": 1.0
+        },
+        "left_index": {
+          "visible": 1.0,
+          "median_error_trunk": 0.059410736437898674,
+          "pck_0.2": 1.0
+        },
+        "right_index": {
+          "visible": 1.0,
+          "median_error_trunk": 0.05333217016522278,
+          "pck_0.2": 0.9904761904761905
+        }
+      },
+      "segments": {
+        "left_upper_arm": {
+          "visible": 1.0,
+          "hold_visible": 1.0,
+          "rms_deg": 1.324801672967045,
+          "rms_range_deg": [
+            0.4566757206110653,
+            1.324801672967045
+          ],
+          "raw_rms_deg": 0.5096773286318517,
+          "hold_offset_deg": -1.216024695283365,
+          "score": 99.46077362796838
+        },
+        "left_forearm": {
+          "visible": 1.0,
+          "hold_visible": 1.0,
+          "rms_deg": 0.613273443819433,
+          "rms_range_deg": [
+            0.4267158144762155,
+            0.613273443819433
+          ],
+          "raw_rms_deg": 11.151050155415646,
+          "hold_offset_deg": 11.667498181324623,
+          "score": 99.88420236532997
+        },
+        "left_hand": {
+          "visible": 1.0,
+          "hold_visible": 1.0,
+          "rms_deg": 2.7533890253339055,
+          "rms_range_deg": [
+            1.3779967077163207,
+            2.7533890253339055
+          ],
+          "raw_rms_deg": 2.0908693925375608,
+          "hold_offset_deg": 0.7559602922629801,
+          "score": 97.69157103939995
+        },
+        "right_upper_arm": {
+          "visible": 1.0,
+          "hold_visible": 1.0,
+          "rms_deg": 3.192029608016982,
+          "rms_range_deg": [
+            3.192029608016982,
+            4.396434177799675
+          ],
+          "raw_rms_deg": 8.325431189934186,
+          "hold_offset_deg": -7.542569628571169,
+          "score": 96.90985705012332
+        },
+        "right_forearm": {
+          "visible": 1.0,
+          "hold_visible": 1.0,
+          "rms_deg": 11.148248623256562,
+          "rms_range_deg": [
+            9.956699670293371,
+            14.240821472018192
+          ],
+          "raw_rms_deg": 4.6041347438698565,
+          "hold_offset_deg": 13.686867018761529,
+          "score": 68.18985975468686
+        },
+        "right_hand": {
+          "visible": 1.0,
+          "hold_visible": 1.0,
+          "rms_deg": 29.202261391816005,
+          "rms_range_deg": [
+            17.271231485543527,
+            38.76876333761842
+          ],
+          "raw_rms_deg": 10.271848443364211,
+          "hold_offset_deg": 23.139747577903037,
+          "score": 7.228809636848347
+        }
+      },
+      "elbow_angle": {
+        "left": {
+          "visible": 1.0,
+          "rms_deg": 1.84799491358765,
+          "rms_range_deg": [
+            0.8902969625469576,
+            1.84799491358765
+          ],
+          "hold_offset_deg": -12.883522876607984,
+          "score": 98.9534452607022
+        },
+        "right": {
+          "visible": 1.0,
+          "rms_deg": 11.06519834185099,
+          "rms_range_deg": [
+            7.747004932586338,
+            13.977544210182328
+          ],
+          "hold_offset_deg": -21.229436647332705,
+          "score": 68.57850602076623
+        }
+      }
+    }
+  },
+  "combined": {
+    "segments": {
+      "left_upper_arm": {
+        "view": "front",
+        "visible": 1.0,
+        "hold_visible": 1.0,
+        "rms_deg": 0.5021086176616643,
+        "rms_range_deg": [
+          0.4782575758771826,
+          0.7737848558623109
+        ],
+        "raw_rms_deg": 6.8610341057903605,
+        "hold_offset_deg": -6.897368356135671,
+        "score": 99.92236283794333
+      },
+      "left_forearm": {
+        "view": "front",
+        "visible": 1.0,
+        "hold_visible": 1.0,
+        "rms_deg": 0.5067272376202481,
+        "rms_range_deg": [
+          0.4412514195755686,
+          0.710802134773728
+        ],
+        "raw_rms_deg": 9.632971418165779,
+        "hold_offset_deg": 9.289986692159752,
+        "score": 99.92092855359797
+      },
+      "left_hand": {
+        "view": "front",
+        "visible": 1.0,
+        "hold_visible": 1.0,
+        "rms_deg": 1.0975128044148144,
+        "rms_range_deg": [
+          1.0975128044148144,
+          2.271764693290778
+        ],
+        "raw_rms_deg": 15.264193726964644,
+        "hold_offset_deg": -14.68608595849073,
+        "score": 99.62961225934798
+      },
+      "right_upper_arm": {
+        "view": "side",
+        "visible": 1.0,
+        "hold_visible": 1.0,
+        "rms_deg": 3.192029608016982,
+        "rms_range_deg": [
+          3.192029608016982,
+          4.396434177799675
+        ],
+        "raw_rms_deg": 8.325431189934186,
+        "hold_offset_deg": -7.542569628571169,
+        "score": 96.90985705012332
+      },
+      "right_forearm": {
+        "view": "front",
+        "visible": 0.9904761904761905,
+        "hold_visible": 1.0,
+        "rms_deg": 7.170921982982977,
+        "rms_range_deg": [
+          6.641694839499325,
+          8.342600195846613
+        ],
+        "raw_rms_deg": 8.412240061513023,
+        "hold_offset_deg": -6.854499157446657,
+        "score": 85.34965549997887
+      },
+      "right_hand": {
+        "view": "front",
+        "visible": 0.9650793650793651,
+        "hold_visible": 1.0,
+        "rms_deg": 12.041796131571394,
+        "rms_range_deg": [
+          10.920435189122207,
+          13.233086012673377
+        ],
+        "raw_rms_deg": 13.062395558783157,
+        "hold_offset_deg": 9.33739908475761,
+        "score": 63.97295286627017
+      }
+    },
+    "elbow_angle": {
+      "left": {
+        "view": "front",
+        "visible": 1.0,
+        "rms_deg": 1.2338789792146359,
+        "rms_range_deg": [
+          1.2338789792146359,
+          1.675115374971154
+        ],
+        "hold_offset_deg": -15.323249773451456,
+        "score": 99.5320817159421
+      },
+      "right": {
+        "view": "side",
+        "visible": 1.0,
+        "rms_deg": 11.06519834185099,
+        "rms_range_deg": [
+          7.747004932586338,
+          13.977544210182328
+        ],
+        "hold_offset_deg": -21.229436647332705,
+        "score": 68.57850602076623
+      }
+    }
+  },
+  "sync": "lags from the 3D run's diagnostics (fbx_lag_s, view_lag_s)"
+}

@@ -1,0 +1,60 @@
+{
+  "status": "done",
+  "decision": "PARTIALLY EQUIVALENT",
+  "finished": 1797254822.469601,
+  "sign": "Hi",
+  "key": "4359d7202099c048375e5c2ccc2164a5e9bc2d8c56641728fcc025a53bc01e7f",
+  "code_sha256": "d406ef16c6255a264184b9ed8598c0a76704e25cd21cfb5f9f04ffdfc2e4ad3a",
+  "git_commit": "f45a24cab52e9054467f8cfefcd04dbd7eb70fb5+uncommitted",
+  "rules_sha256": "bfc946e5bda45a84ba5ddad19edfd90cbe2f9c0eba9bdc7eed5f281de6f4f459",
+  "started": 1797254729.6734312,
+  "inputs": {
+    "front": "HiFront.mp4",
+    "side": "HiSide.mp4",
+    "fbx": "Hi.fbx"
+  },
+  "preflight": [
+    {
+      "check": "front video",
+      "status": "pass",
+      "message": "HiFront.mp4: 60 fps, 1080x1920, 12.1 s.",
+      "fps": 59.98,
+      "frames": 725,
+      "size": [
+        1080,
+        1920
+      ],
+      "duration_s": 12.09
+    },
+    {
+      "check": "side video",
+      "status": "pass",
+      "message": "HiSide.mp4: 60 fps, 1080x1920, 11.3 s.",
+      "fps": 59.92,
+      "frames": 679,
+      "size": [
+        1080,
+        1920
+      ],
+      "duration_s": 11.33
+    },
+    {
+      "check": "FBX",
+      "status": "pass",
+      "message": "Hi.fbx: 60 fps, 13.3 s",
+      "fps": 60.0
+    },
+    {
+      "check": "sign window",
+      "status": "pass",
+      "message": "Sign found in the FBX: 4.15 s long, starting at 6.12 s.",
+      "sign_s": 4.15
+    },
+    {
+      "check": "still hold",
+      "status": "pass",
+      "message": "1.48 s still hold before the sign.",
+      "hold_s": 1.48
+    }
+  ]
+}

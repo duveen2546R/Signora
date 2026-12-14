@@ -4,7 +4,7 @@
 
 REQUEST: {"video": path, "checkpoint": path, "items": [{"id", "frame", "box": [x0, y0, x1, y1],
 "right": 0|1, "jitter": [scale, shift]}]}. RESPONSE: {"items": [{"id", "uv": 21x2 pixels in the full
-frame, OpenPose hand order}]}. HaMeR's renderer modules (pyrender etc.) are display-only and are
+frame, "xyz": 21x3 camera-frame joints, OpenPose hand order}]}. HaMeR's renderer modules (pyrender etc.) are display-only and are
 replaced by stand-ins, so only the model and its data pipeline load. Kept apart from the project
 environment: HaMeR pins its own torch stack and expects modules the project does not need.
 """
@@ -78,7 +78,8 @@ def main(request_path: str, response_path: str) -> int:
         height, width = image.shape[:2]
         focal = float(focal)
         uv = np.stack([focal * camera[:, 0] / camera[:, 2] + width / 2, focal * camera[:, 1] / camera[:, 2] + height / 2], axis=1)
-        out.append({"id": item["id"], "uv": uv.tolist()})
+        # xyz: the 21 joints in the camera frame (metres); the 3D comparison uses it, the 2D one uv.
+        out.append({"id": item["id"], "uv": uv.tolist(), "xyz": camera.tolist()})
     capture.release()
     Path(response_path).write_text(json.dumps({"model": "HaMeR", "device": str(device), "items": out}))
     return 0

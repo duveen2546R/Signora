@@ -14,7 +14,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from app.validation.mixed_effects import ValidationError  # noqa: E402
-from app.validation.single_take_job import DEFAULT_FOCAL_35MM, REFUSED, run_single_take  # noqa: E402
+from app.validation.single_take_job import (  # noqa: E402
+    DEFAULT_FOCAL_35MM, NOISE_STILL_S, POSE_REPLICATES, PRIMARY_DRAWS, REFUSED, run_single_take,
+)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -23,15 +25,16 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--oblique", required=True, type=Path, help="side sign video, 70-90 deg from the front phone")
     parser.add_argument("--fbx", required=True, type=Path, help="suit FBX of the same performance")
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--exploratory", action="store_true", help="run a labelled research variant with custom settings")
     parser.add_argument("--noise-front", type=Path, help="optional noise recording, front phone")
     parser.add_argument("--noise-oblique", type=Path, help="optional noise recording, oblique phone")
-    parser.add_argument("--still", nargs=2, type=float, default=(0.5, 9.5), metavar=("START", "END"),
+    parser.add_argument("--still", nargs=2, type=float, default=NOISE_STILL_S, metavar=("START", "END"),
                         help="seconds of stillness in the noise recording (default 0.5 9.5)")
     parser.add_argument("--focal-35mm", nargs="+", type=float, metavar="MM",
                         help=f"35 mm-equivalent focal length, one value or front/oblique (default {DEFAULT_FOCAL_35MM})")
     parser.add_argument("--fixed-focal", action="store_true", help="trust the focal length exactly")
-    parser.add_argument("--replicates", type=int, default=5, help="test-time augmentations (5 max)")
-    parser.add_argument("--draws", type=int, default=1000, help="Monte Carlo draws")
+    parser.add_argument("--replicates", type=int, default=POSE_REPLICATES, help="test-time augmentations (5 max)")
+    parser.add_argument("--draws", type=int, default=PRIMARY_DRAWS, help="Monte Carlo draws")
     parser.add_argument("--bone-lengths", action="store_true",
                         help="rebuild the arms with constant bone lengths from the video's own rest pose "
                              "(not the pre-registered protocol: exploratory)")
@@ -48,14 +51,14 @@ def main(argv: list[str] | None = None) -> int:
             noise_front=args.noise_front, noise_oblique=args.noise_oblique, still_s=tuple(args.still),
             focal_35mm=focal, refine_focal=not args.fixed_focal,
             replicates=args.replicates, draws=args.draws, bone_lengths=args.bone_lengths,
-            position_offset=args.position_offset,
+            position_offset=args.position_offset, exploratory=args.exploratory,
         )
     except ValidationError as exc:
         print(f"error: {exc}", file=sys.stderr)
         if (args.output / REFUSED).is_file():
             print(f"  The take was refused before any verdict; details: {args.output / REFUSED}", file=sys.stderr)
         return 2
-    print(f"\nOverall: {report['decision']} ({report['primary_claim']} claim)")
+    print(f"\n{report['protocol']['mode'].capitalize()} run: {report['decision']} ({report['primary_claim']} claim)")
     for name, result in report["angles"].items():
         print(
             f"  {name}: {result['decision']}  mean {result['mean_difference_deg']:+.2f} deg "
@@ -63,6 +66,22 @@ def main(argv: list[str] | None = None) -> int:
             f"band max |{result['max_band_abs_deg']:.1f}| deg vs margin {result['margin_deg']:.1f}, "
             f"spm1d replicates {'pass' if result['replicate_spm1d']['pass'] else 'fail'}"
         )
+    for name, item in (report.get("unmeasurable") or {}).items():
+        print(f"  {name}: NOT MEASURABLE ({item['reason']})")
+    similarity = report.get("similarity")
+    if similarity:
+        print("\n  Suit-video agreement (descriptive; 50% = the reported margin):")
+        for group in similarity["groups"].values():
+            if group["score"] is None:
+                print(f"    {group['name']}: unavailable ({group['reason']})")
+            else:
+                weakest = group["weakest"]
+                print(f"    {group['name']}: {group['score']:.0f}% (range {group['range'][0]:.0f}-{group['range'][1]:.0f}%, "
+                      f"weakest {weakest['name'].replace('_', ' ')} {weakest['score']:.0f}%)")
+            for name, item in group["items"].items():
+                detail = (f"{item['score']:.0f}% ({item['range'][0]:.0f}-{item['range'][1]:.0f}%)" if item["score"] is not None
+                          else f"no score ({item['reason']})")
+                print(f"      {name}: {detail}")
     d = report["diagnostics"]
     print(f"  calibration: baseline {d['baseline_angle_deg']:.1f} deg, reprojection {d['reprojection_rms_px']:.2f} px, "
           f"focal {d['focal_px'][0]:.0f}/{d['focal_px'][1]:.0f} px")

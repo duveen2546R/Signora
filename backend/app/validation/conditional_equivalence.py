@@ -44,6 +44,7 @@ from .fingers import FINGER_JOINTS, MEASURES as FINGER_MEASURES, finger_measures
 from .fingers_front import SCOPE as FRONT_SCOPE, front_differences, global_alignment
 from .mixed_effects import ValidationError
 from .multiview import (
+    FOCAL_PRIOR_SD,
     Calibration,
     View,
     _interpolate,
@@ -53,6 +54,7 @@ from .multiview import (
     lowpass,
     sign_window,
     refine_lag,
+    post_rest_window,
     rest_window,
     synchronise,
     trim_glitches,
@@ -78,6 +80,8 @@ MIN_STILL_RUN_S = 0.4
 STILL_SPEED = 0.35  # shoulder widths per second; holds measure ~0.1, signing 2-5
 MIN_REPLICATES = 5
 MAX_FAILED_DRAWS = 0.02  # above this share of failed Monte Carlo draws an angle is INCONCLUSIVE
+MIN_COVERAGE = 0.95  # share of the sign window and of the hold both videos must reconstruct
+NOT_MEASURABLE = "NOT MEASURABLE"  # coverage_rule: an angle the videos cannot reconstruct
 TREND_HZ = 0.3  # postural sway is removed before measuring detector jitter
 
 
@@ -214,7 +218,8 @@ def replicate_keypoint_noise(replicates: tuple[tuple[View, View], ...]) -> Keypo
 
 
 def session_calibration(
-    recordings: list[tuple[View, View]], K1: np.ndarray, K2: np.ndarray, *, refine_focal: bool = True
+    recordings: list[tuple[View, View]], K1: np.ndarray, K2: np.ndarray, *, refine_focal: bool = True,
+    focal_prior_sd: float = FOCAL_PRIOR_SD,
 ) -> tuple[Calibration, np.ndarray, np.ndarray, list[float]]:
     """Calibrate once from every recording made without moving the phones.
 
@@ -233,11 +238,11 @@ def session_calibration(
 
     lags = [synchronise(first, second)[0] for first, second in recordings]
     uv, confidence = stacked(lags)
-    calibration = calibrate_pairs(uv, confidence, K1, K2, refine_focal=refine_focal)
+    calibration = calibrate_pairs(uv, confidence, K1, K2, refine_focal=refine_focal, focal_prior_sd=focal_prior_sd)
     lags = [refine_lag(calibration.cameras, first, second, lag) for (first, second), lag in zip(recordings, lags)]
     uv, confidence = stacked(lags)
     calibration = calibrate_pairs(
-        uv, confidence, K1, K2, refine_focal=refine_focal, initial=calibration.parameters
+        uv, confidence, K1, K2, refine_focal=refine_focal, initial=calibration.parameters, focal_prior_sd=focal_prior_sd
     )
     return calibration, uv, confidence, lags
 
@@ -307,6 +312,24 @@ def _decide(lower: np.ndarray, upper: np.ndarray, margin: float) -> str:
     return INCONCLUSIVE
 
 
+UNSTABLE = (
+    "measurement unstable: the RMS interval is inverted (lower bound above upper), so the Monte Carlo "
+    "draws scatter far more than the observed estimate allows; a broken measurement, not a difference."
+)
+
+
+def _rms_decision(lower: float, upper: float, margin: float) -> str:
+    """The RMS claim's decision; an inverted interval is no evidence either way.
+
+    _rms_bounds can return lower > upper when the draws scatter wildly around a broken estimate
+    (Hi and Three: a hand mislocated in the side view's hold gave a 105 deg offset, RMS ~190 deg,
+    interval 232 to 200). Read as written that declared NOT EQUIVALENT; it is INCONCLUSIVE.
+    """
+    if not lower <= upper:
+        return INCONCLUSIVE
+    return EQUIVALENT if upper < margin else NOT_EQUIVALENT if lower > margin else INCONCLUSIVE
+
+
 def _rms_bounds(corrected: np.ndarray, centred_draws: np.ndarray, alpha: float) -> tuple[float, float, float]:
     """RMS of the bias-corrected curve with its lower and upper bounds (see conditional_tost).
 
@@ -361,7 +384,7 @@ def conditional_tost(observed: np.ndarray, draws: np.ndarray, margin: float, *, 
     # itself an upper bound. The lower bound (only used to declare a difference) removes it too,
     # which is conservative in that direction.
     rms_corrected, rms_lower, rms_upper = _rms_bounds(corrected, draws - bias, alpha)
-    rms_decision = EQUIVALENT if rms_upper < margin else NOT_EQUIVALENT if rms_lower > margin else INCONCLUSIVE
+    rms_decision = _rms_decision(rms_lower, rms_upper, margin)
 
     decisions = {
         "curve_decision": _decide(lower, upper, margin),
@@ -378,6 +401,7 @@ def conditional_tost(observed: np.ndarray, draws: np.ndarray, margin: float, *, 
         "failed_draw_fraction": failed,
         "rms_deg": rms_corrected,
         "rms_ci_deg": [rms_lower, rms_upper],
+        **({"reason": UNSTABLE} if not rms_lower <= rms_upper else {}),
         "margin_deg": margin,
         "alpha": alpha,
         "monte_carlo_draws": int(len(draws)),
@@ -416,7 +440,7 @@ def vector_rms_tost(observed: np.ndarray, draws: np.ndarray, margin: float, *, a
     bias = (draws - observed).mean(axis=0)
     corrected = observed - bias
     rms, lower, upper = _rms_bounds(corrected, draws - bias, alpha)
-    decision = EQUIVALENT if upper < margin else NOT_EQUIVALENT if lower > margin else INCONCLUSIVE
+    decision = _rms_decision(lower, upper, margin)
     if failed > MAX_FAILED_DRAWS:
         decision = INCONCLUSIVE
     geodesic = np.linalg.norm(corrected, axis=1)
@@ -529,6 +553,53 @@ SECONDARY_LABEL = (
     "Exploratory: intersection-union over the RMS, Fisher-Rao shape and timing, SO(3) orientation and "
     "signing-hand handshape claims with provisional margins. Not pre-registered; the confirmatory decision is 'decision'."
 )
+
+
+def coverage_rule(path=MARGINS_FILE) -> str:
+    """What an angle the two videos cannot cover does: refuse the take (default) or mark the angle.
+
+    "not_measurable": the angle is reported NOT MEASURABLE and counts as not equivalent in the
+    testing order (testing stops there), while every other angle is still measured and tested.
+    """
+    rule = json.loads(path.read_text()).get("coverage_rule", "refuse")
+    if rule not in ("refuse", "not_measurable"):
+        raise ValidationError(f"Unknown coverage rule {rule!r}.")
+    return rule
+
+
+def offset_check(path=MARGINS_FILE) -> float | None:
+    """Largest allowed |pre-sign minus post-sign hold offset| as a fraction of the margin, or None.
+
+    The angle offset rule assumes the offset is a fixed definition difference. If the two still
+    holds disagree by more than this, the hold measurement is not a definition offset (Hi, Three:
+    the side view mislocated the resting hand, a 105 deg "offset"), and the angle is INCONCLUSIVE.
+    """
+    check = json.loads(path.read_text()).get("offset_check")
+    if check is None:
+        return None
+    fraction = float(check.get("max_shift_fraction_of_margin", 0))
+    if not 0 < fraction <= 1:
+        raise ValidationError(f"Invalid offset check {check!r}.")
+    return fraction
+
+
+def focal_rule(path=MARGINS_FILE) -> dict | None:
+    """Focal lengths from the videos' lens metadata: {"video_crop_factor", "prior_sd", "fixed"}, or None.
+
+    With "fixed", a video pair that carries the metadata is calibrated with the focal lengths held
+    at that value (pose only): the prior alone left the fit drifting to ~1,000 / ~3,000 px.
+
+    With the rule, a video that carries a 35 mm-equivalent focal length gets K from it (times the
+    crop factor of stabilised 16:9 video) and a tight log-normal prior instead of the default 15%,
+    so self-calibration cannot trade focal length for depth (single_take_job.camera_focals).
+    """
+    rule = json.loads(path.read_text()).get("focal_rule")
+    if rule is None:
+        return None
+    if rule.get("source") != "video_metadata" or not 0 < float(rule.get("prior_sd", 0)) <= FOCAL_PRIOR_SD:
+        raise ValidationError(f"Invalid focal rule {rule!r}.")
+    return {"video_crop_factor": float(rule.get("video_crop_factor", 1.0)), "prior_sd": float(rule["prior_sd"]),
+            "fixed": bool(rule.get("fixed", False))}
 
 
 def primary_claim(path=MARGINS_FILE) -> str:
@@ -904,6 +975,7 @@ def evaluate_conditional(
     secondary_draws: int | None = None,
     bone_lengths: bool = False,
     position_offset: bool = False,
+    focal_prior_sd: float = FOCAL_PRIOR_SD,
     alpha: float = 0.05,
     seed: int = 20261029,
 ) -> dict:
@@ -948,7 +1020,7 @@ def evaluate_conditional(
     noise = rest.combine(moving)
     recordings = [sign] + ([noise_recording] if noise_recording is not None else [])
     calibration, session_uv, session_confidence, view_lags = session_calibration(
-        recordings, K1, K2, refine_focal=refine_focal
+        recordings, K1, K2, refine_focal=refine_focal, focal_prior_sd=focal_prior_sd
     )
 
     # Observed estimate on the FBX clock, inside the FBX-defined sign window.
@@ -985,11 +1057,32 @@ def evaluate_conditional(
             return apply_position_offsets(video_joints, fbx_xyz, hold)[0]
 
     raw, observed_video = _measure(calibration.cameras, first.times, uv, confidence, motion, lag, fbx_angles, still, adjust)
+    unmeasurable = {}
     for name, values in raw.items():
         for label, frames in (("sign window", window), ("pre-sign hold", hold)):
-            if frames is not None and np.isfinite(values[frames]).mean() < 0.95:
-                raise ValidationError(f"{name}: both videos must cover the whole {label}.")
+            covered = float(np.isfinite(values[frames]).mean()) if frames is not None else 1.0
+            if covered < MIN_COVERAGE and name not in unmeasurable:
+                reason = (f"{name}: both videos must cover the whole {label} "
+                          f"({covered:.0%} reconstructed, {MIN_COVERAGE:.0%} needed).")
+                if coverage_rule() == "refuse":
+                    raise ValidationError(reason)
+                unmeasurable[name] = {"decision": NOT_MEASURABLE, "reason": reason, "margin_deg": margins[name],
+                                      "coverage": {label: covered}}
+    if unmeasurable:
+        # Measured angles only from here on (draws and replicates included); the others enter the
+        # testing order as NOT MEASURABLE, so a hidden joint stops testing without voiding the rest.
+        margins = {name: margin for name, margin in margins.items() if name not in unmeasurable}
+        if not margins:
+            raise ValidationError("No angle could be reconstructed by both videos.")
+        raw = {name: values for name, values in raw.items() if name in margins}
+        fbx_angles = {name: values for name, values in fbx_angles.items() if name in margins}
     observed, offsets = _apply_offset(raw, window, hold)
+    # Offset stability: the same offset measured in the hold after the sign (never fed into the test).
+    post = post_rest_window(motion, stop) if hold is not None else None
+    post_offsets = {}
+    for name, values in raw.items():
+        if post is not None and np.isfinite(values[post]).mean() >= MIN_COVERAGE:
+            post_offsets[name] = float(np.nanmean(values[post]))
     observed = {name: _fill(values) for name, values in observed.items()}
     fbx_window = {name: values[window] for name, values in fbx_angles.items()}
     duration = float(motion.times[stop - 1] - motion.times[start])
@@ -1156,7 +1249,7 @@ def evaluate_conditional(
         if index < calibration_refits:
             refit = calibrate_pairs(
                 session_uv + jitter, session_confidence, K1, K2, refine_focal=refine_focal,
-                initial=calibration.parameters,
+                initial=calibration.parameters, focal_prior_sd=focal_prior_sd,
             )
             pool.append(refit.cameras)
             cameras = refit.cameras
@@ -1298,6 +1391,18 @@ def evaluate_conditional(
         }
         result["claims"] = {item: available[item] for item in claims_required}
         result["decision"] = iut_decision(result["claims"])
+        result["post_hold_offset_deg"] = post_offsets.get(name)
+        fraction = offset_check()
+        if fraction is not None and name in post_offsets:
+            shift = post_offsets[name] - offsets[name]
+            result["offset_shift_deg"] = shift
+            if abs(shift) > fraction * margin and result["decision"] != INCONCLUSIVE:
+                result["decision"] = INCONCLUSIVE
+                result["reason"] = (
+                    f"offset unstable: the hold after the sign gives an offset {shift:+.0f} deg away from the "
+                    f"pre-sign hold's (more than {fraction:g} of the {margin:g} deg margin), so the pre-sign "
+                    "hold did not measure a fixed definition difference."
+                )
         angles[name] = result
 
     # Body-level timing and SO(3) items, for any testing order that lists them.
@@ -1309,6 +1414,7 @@ def evaluate_conditional(
     order = testing_order()
     listed = {name for group in order for name in group}
     decisions = {name: item["decision"] for name, item in angles.items()}
+    decisions.update({name: item["decision"] for name, item in unmeasurable.items()})
     decisions.update({name: value for name, value in extra_items.items() if name in listed})
     sequence = sequential_decision(decisions, order)
     sequence["pending"] = [HANDSHAPE_HAMER_ITEM] if HANDSHAPE_HAMER_ITEM in listed else []
@@ -1343,6 +1449,8 @@ def evaluate_conditional(
         "confirmatory_claims": claims_required,
         "scope": SCOPE,
         "angles": angles,
+        "unmeasurable": unmeasurable,
+        "coverage_rule": coverage_rule(),
         "elastic": elastic,
         "orientation": orientation,
         "fingers": finger_section,

@@ -349,6 +349,18 @@ python tools/single_take_equivalence.py --front front.mp4 --oblique side.mp4 --f
 Or choose *Statistical Equivalence — two views of one take* on the Analysis page. Expect
 ~3 min of pose extraction per 4K video (six test-time augmentations) plus ~1 min of testing.
 
+The app and CLI use the same standard protocol for every sign. Use measured camera focal lengths
+and noise recordings from the capture setup when available. The sign name is a display label.
+The standard run uses the registered sign window, pre-sign hold correction, joint set, margins
+and testing order, with five pose augmentations and 1,000 Monte Carlo draws. A coverage refusal
+is the standard outcome for that take. A group percentage requires every registered measure to
+have a usable score. Individual measurements remain available in completed reports.
+
+Custom reconstruction or sampling settings require the CLI's `--exploratory` flag. Use a
+separate output directory for those experiments. New reports and statistical refusals record
+the run mode, protocol version and SHA-256 of the registered rules. Compare standard runs
+from the same version and rules hash. Historical reports lack this provenance.
+
 ### Method
 1. RTMW keypoints per view with five test-time augmentations (mirror, box scale, box shift).
 2. Board-free self-calibration from body keypoints: multi-start from 20–90° yaw plus

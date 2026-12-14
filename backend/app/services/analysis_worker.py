@@ -27,6 +27,7 @@ HEARTBEAT_S = 60.0
 def single_take_summary(report: dict, action_name: str) -> dict:
     """summary.json for the two-view single-take equivalence protocol."""
     from app.validation.equivalence_single_take import EQUIVALENT, NOT_EQUIVALENT, PARTIALLY_EQUIVALENT
+    from app.validation.similarity import similarity_section
     from app.validation.single_take_job import FIGURE, REPORT
 
     verdict = report["decision"]
@@ -59,6 +60,7 @@ def single_take_summary(report: dict, action_name: str) -> dict:
     )
     return {
         "performance_id": action_name,
+        "protocol": report.get("protocol"),
         "comparison_kind": "single_take_equivalence",
         "assessment_kind": "single_take_equivalence",
         "status": status,
@@ -77,10 +79,14 @@ def single_take_summary(report: dict, action_name: str) -> dict:
             "scope": report["scope"],
             "sequence": sequence,
             "angles": {name: {key: item[key] for key in keep if key in item} for name, item in report["angles"].items()},
+            "unmeasurable": report.get("unmeasurable") or {},
             "noise_model": report["noise_model"],
             "diagnostics": report["diagnostics"],
         },
         "secondary": _secondary_summary(report),
+        # Descriptive; reports from before the score get it computed from their stored RMS bounds.
+        "similarity": similarity_section(report),
+        "problems": take_problems(report),
         "depth": _depth_summary(report),
         "timing_s": report.get("timing_s"),
         "artifacts": {
@@ -175,6 +181,8 @@ def _secondary_summary(report: dict) -> dict | None:
             "excluded_measures": (report.get("fingers_hamer") or {}).get("excluded_measures"),
             "exclusion_reason": (report.get("fingers_hamer") or {}).get("exclusion_reason"),
             "scope": (report.get("fingers_hamer") or {}).get("scope"),
+            "view": (report.get("fingers_hamer") or {}).get("view"),
+            "method": (report.get("fingers_hamer") or {}).get("method"),
             "measures": {
                 name: pick(item, ("decision", "rms_deg", "rms_ci_deg", "margin_deg", "annotator_sd_deg", "excluded", "reason"))
                 for name, item in ((report.get("fingers_hamer") or {}).get("measures") or {}).items()
@@ -196,8 +204,31 @@ def _secondary_summary(report: dict) -> dict | None:
     }
 
 
+def take_problems(report: dict) -> list[str]:
+    """Everything that went wrong or could not be measured in one take, as short lines."""
+    label = lambda name: name.replace("_", " ")  # noqa: E731
+    problems = [f"{label(name)}: not measurable ({item['reason'].split(': ', 1)[-1]})"
+                for name, item in (report.get("unmeasurable") or {}).items()]
+    for name, item in (report.get("angles") or {}).items():
+        if item.get("reason"):
+            problems.append(f"{label(name)}: {item['reason']}")
+    hamer = report.get("fingers_hamer") or {}
+    if hamer.get("status") != "ok":
+        problems.append(f"Fingers: {hamer.get('reason') or 'not measured'}")
+    else:
+        problems += [f"{label(name)}: {item['reason']}" for name, item in (hamer.get("measures") or {}).items()
+                     if item.get("reason") and not item.get("excluded")]
+    timing = (report.get("elastic") or {}).get("timing") or {}
+    if (report.get("elastic") or {}).get("status") != "ok":
+        problems.append(f"Timing: {(report.get('elastic') or {}).get('reason') or 'not measured'}")
+    elif timing.get("reason"):
+        problems.append(f"Timing: {timing['reason']}")
+    return problems
+
+
 def process_single_take(directory: Path, options: dict, paths: dict, action_name: str) -> None:
-    from app.validation.single_take_job import run_single_take
+    from app.validation.preflight import preflight
+    from app.validation.single_take_job import REFUSED, run_single_take
 
     if "oblique_video" not in paths:
         raise ValidationError("Statistical equivalence needs a second video of the same performance, 70-90 degrees to the side (at least 30).")
@@ -223,6 +254,19 @@ def process_single_take(directory: Path, options: dict, paths: dict, action_name
                 stage["name"] = "scoring"
                 write_status(directory, "scoring")
 
+    # Seconds-long checks first, so a bad upload is reported before the long extraction.
+    checks = preflight(paths["reference_video"], paths["oblique_video"], paths["suit_fbx"])
+    if not checks["ok"]:
+        results_dir.mkdir(parents=True, exist_ok=True)
+        (results_dir / "summary.json").write_text(json.dumps({
+            "performance_id": action_name, "comparison_kind": "single_take_equivalence", "status": "refused",
+            "reason": "; ".join(c["message"] for c in checks["checks"] if c["status"] == "fail"),
+            "problems": [c["message"] for c in checks["checks"] if c["status"] != "pass"],
+            "preflight": checks["checks"], "artifacts": {},
+        }, indent=2))
+        write_status(directory, "done")
+        return
+    warnings = [c["message"] for c in checks["checks"] if c["status"] == "warn"]
     beat = threading.Thread(target=heartbeat, daemon=True)
     beat.start()
     try:
@@ -231,12 +275,25 @@ def process_single_take(directory: Path, options: dict, paths: dict, action_name
             noise_front=paths.get("noise_front_video"), noise_oblique=paths.get("noise_oblique_video"),
             focal_35mm=options.get("focal_35mm"), progress=progress,
         )
+    except ValidationError:
+        refusal = results_dir / REFUSED
+        if not refusal.is_file():
+            raise
+        recorded = json.loads(refusal.read_text())
+        summary = {
+            "performance_id": action_name, "comparison_kind": "single_take_equivalence",
+            "status": "refused", "protocol": recorded["protocol"], "reason": recorded["reason"],
+            "problems": [recorded["reason"], *warnings], "artifacts": {"single_take_report": REFUSED},
+        }
+    else:
+        summary = single_take_summary(report, action_name)
+        summary["problems"] = [*warnings, *summary["problems"]]
     finally:
         # Stop before the final status, or a late beat could overwrite "done" or "failed".
         with lock:
             stopped.set()
         beat.join()
-    (results_dir / "summary.json").write_text(json.dumps(single_take_summary(report, action_name), indent=2))
+    (results_dir / "summary.json").write_text(json.dumps(summary, indent=2))
     write_status(directory, "done")
 
 

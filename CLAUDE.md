@@ -67,6 +67,37 @@ Goal: show that the suit FBX and a two-phone video measurement of **one** perfor
 Entry points: Analysis page → *Statistical Equivalence — two views of one take*, or
 `backend/tools/single_take_equivalence.py --front F.mp4 --oblique S.mp4 --fbx X.fbx --output DIR`.
 
+**Standard pipeline for many signs** (use this for every new sign):
+`backend/tools/validate_signs.py SIGNS_DIR --output OUT [--jobs 2] [--only NAME ...] [--force] [--summary-only]`.
+One sub-folder per sign with `front.mp4`, `side.mp4`, `suit.fbx` (older names are recognised:
+"front" / "side" in the video name, one `.fbx`). Per sign: `app/validation/preflight.py` checks first
+(videos decode, fps, FBX format, sign window, still hold; a failure stops that sign with a
+re-recording instruction), then `run_single_take` in standard mode only (no per-sign options), each
+sign in its own process. Skips signs whose input files, `equivalence_margins.json` and validation code
+are unchanged (`status.json` key); reuses plain-RTMW keypoint caches from earlier runs of the sign
+(never exploratory ones such as SynthPose). Writes `OUT/<sign>/` and `OUT/summary.md|csv|json`
+(decision, confirmed angles, NOT MEASURABLE angles, agreement scores, per-angle table). The summary
+is descriptive across takes, never a pooled test. Recording guide: `docs/recording-checklist.md`.
+`coverage_rule` = `not_measurable` (added 2026-12-14, confirmatory only for takes analysed after it
+is committed): an angle both videos cannot reconstruct in ≥95% of the sign window and of the hold is
+NOT MEASURABLE (report `unmeasurable`), counts as not equivalent in the testing order, and the other
+angles are still tested; `refuse` restores refusing the whole take.
+Further rules added 2026-12-14 (confirmatory only for takes analysed after they are committed):
+`focal_rule` (iPhone lens metadata via `video_metadata.py` sets K, ×1.077 video crop, focal held fixed during calibration ("fixed": true; a 5% prior did not hold it);
+self-calibration had drifted to ~900 vs ~2,500 px on identical lenses), `offset_check` (pre- vs
+post-sign hold offset differing by more than half the margin → INCONCLUSIVE "offset unstable"),
+`elbow_point` = `synthpose_signing_arm` (`anatomical_points.py`: SynthPose epicondyle midpoint for the
+signing arm's elbow, cached as `<video>.synthpose.<key>.npz`; adds ~30 min per sign on Apple MPS).
+An inverted RMS interval (lower > upper) is INCONCLUSIVE with a reason, never NOT EQUIVALENT
+(bug fix: the ~190° right wrist on Hi and Three).
+`finger_protocol.comparison` = `hamer_3d` (2026-12-14): the HaMeR handshape is decided by
+`hamer_reference.score_3d` (seven finger angles from HaMeR's camera-frame 3D joints vs the suit's 3D
+hand; the worker returns `xyz` next to `uv`, one HaMeR run for both); `single_take_job.
+confirmatory_handshape` puts it in `fingers_hamer` (view `hamer_3d`) and keeps the image-plane result
+as `fingers_hamer.two_d`, exploratory. On Hi/Three/Two 3D fixed ring/pinky/spread (Two pinky
+20.7→5.1°), halved thumb flexion (34–57→20–24°; residual = glove thumb MCP held at ~40°, see the FBX
+thumb check), raised thumb opposition (4–26→15–32°, depth the image hid).
+
 Pipeline (`app/validation/`):
 - `video_replicates.py` — RTMW whole-body keypoints (rtmlib, the DWPose-family model
   `rtmw-dw-x-l`) with 5 test-time augmentations; results cached per video hash.
@@ -161,6 +192,14 @@ feeding `decision`):
   `confirmatory_claims` (default: the primary claim alone) and `claim_margins` (default
   `PROVISIONAL_MARGINS`) are read from `equivalence_margins.json` once pre-registered. The MCP
   columns never reach the confirmatory path (separate random stream; tested).
+- `similarity.py` — descriptive **suit–video agreement score** (report and summary `similarity`,
+  Analysis page cards, figure headline): `100·2^-((RMS/margin)²)` on each item's bias-corrected RMS
+  and its interval, so **50% sits exactly at the pre-registered margin** and the score range can
+  never contradict the RMS decision (tested). Groups: arms & trunk (mean, weakest angle, range =
+  every angle at its bound, not a CI), timing (90 ms), HaMeR handshape (excluded measures skipped).
+  No score for unusable items (failed draws, noise-dominated fingers). Never feeds `decision`; word
+  it as agreement of two measurements of this take, not suit accuracy
+  (`reports/Suit-video agreement score.md`).
 
 Real data: `validationDataset/After/` (front 480p 30 fps, side 1080p 60 fps, FBX 60 fps; not
 synchronised — the pipeline syncs them). Results go to `validationDataset/After/results*/`.

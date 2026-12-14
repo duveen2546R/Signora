@@ -236,10 +236,25 @@ def analysis_status(job_id: str):
     directory = require_job(job_id)
     result = service.read_status(directory)
     if result["status"] == "done":
-        result["summary"] = json.loads(
-            (directory / "results" / "summary.json").read_text()
+        result["summary"] = _with_similarity(
+            json.loads((directory / "results" / "summary.json").read_text()), directory / "results"
         )
     return result
+
+
+def _with_similarity(summary: dict, results: Path) -> dict:
+    """Jobs finished before the agreement score get it from their stored report (read-only)."""
+    report = results / "single_take_report.json"
+    if (summary.get("comparison_kind") == "single_take_equivalence"
+            and (not summary.get("protocol") or "overall" not in (summary.get("similarity") or {})) and report.is_file()):
+        from app.services.analysis_worker import take_problems
+        from app.validation.similarity import similarity_section
+
+        saved = json.loads(report.read_text())
+        summary["similarity"] = similarity_section(saved)
+        summary["protocol"] = saved.get("protocol")
+        summary.setdefault("problems", take_problems(saved))
+    return summary
 
 
 @router.get("/{job_id}/files/{filename}")

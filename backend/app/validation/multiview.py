@@ -529,6 +529,18 @@ def rest_window(motion: Motion, onset: int) -> slice:
     return slice(start, stop)
 
 
+def post_rest_window(motion: Motion, offset: int) -> slice | None:
+    """The still hold just after the sign (FBX frames), or None when the take ends too soon.
+
+    Mirrors rest_window; used only to check that the pre-sign hold offset is stable.
+    """
+    start = offset + int(round(REST_GAP_S * motion.fps))
+    stop = min(len(motion.times), start + int(round(REST_MAX_S * motion.fps)))
+    if stop - start < int(round(REST_MIN_S * motion.fps)):
+        return None
+    return slice(start, stop)
+
+
 def similarity_alignment(source: np.ndarray, target: np.ndarray) -> tuple[float, np.ndarray, np.ndarray]:
     """Umeyama scale, orthogonal matrix (reflection allowed: FBX is left-handed) and translation."""
     finite = np.isfinite(source).all(-1) & np.isfinite(target).all(-1)

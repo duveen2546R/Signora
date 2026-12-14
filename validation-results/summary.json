@@ -1,0 +1,271 @@
+{
+  "generated": "2026-12-14 18:59",
+  "git_commit": "f45a24cab52e9054467f8cfefcd04dbd7eb70fb5+uncommitted",
+  "rules_sha256": "bfc946e5bda45a84ba5ddad19edfd90cbe2f9c0eba9bdc7eed5f281de6f4f459",
+  "signs": [
+    {
+      "sign": "Hi",
+      "status": "done",
+      "reason": null,
+      "warnings": [],
+      "decision": "PARTIALLY EQUIVALENT",
+      "mode": "standard",
+      "confirmed": [
+        "trunk_twist"
+      ],
+      "stopped_at": [
+        "left_shoulder_elevation",
+        "right_shoulder_elevation"
+      ],
+      "not_measurable": [],
+      "arms_score": 60.890464817689086,
+      "timing_score": 23.625391239090074,
+      "handshape_score": 75.8335620676098,
+      "weakest": "right_wrist_deviation"
+    },
+    {
+      "sign": "Three",
+      "status": "done",
+      "reason": null,
+      "warnings": [],
+      "decision": "PARTIALLY EQUIVALENT",
+      "mode": "standard",
+      "confirmed": [
+        "trunk_twist"
+      ],
+      "stopped_at": [
+        "left_shoulder_elevation",
+        "right_shoulder_elevation"
+      ],
+      "not_measurable": [],
+      "arms_score": 80.59243765653119,
+      "timing_score": 47.95615714617376,
+      "handshape_score": 42.050616100175304,
+      "weakest": "right_wrist_deviation"
+    },
+    {
+      "sign": "Two",
+      "status": "done",
+      "reason": null,
+      "warnings": [],
+      "decision": "PARTIALLY EQUIVALENT",
+      "mode": "standard",
+      "confirmed": [
+        "trunk_twist"
+      ],
+      "stopped_at": [
+        "left_shoulder_elevation",
+        "right_shoulder_elevation"
+      ],
+      "not_measurable": [
+        "right_wrist_deviation"
+      ],
+      "arms_score": null,
+      "timing_score": 84.1505839172537,
+      "handshape_score": 61.85934000699475,
+      "weakest": "right_shoulder_elevation"
+    }
+  ],
+  "per_angle": {
+    "left_elbow_flexion": {
+      "signs_measured": 3,
+      "signs_equivalent": 3,
+      "signs_not_measurable": 0,
+      "median_rms_deg": 0.6448197628734721,
+      "median_score": 99.87199070521623
+    },
+    "right_elbow_flexion": {
+      "signs_measured": 3,
+      "signs_equivalent": 2,
+      "signs_not_measurable": 0,
+      "median_rms_deg": 6.836109839855755,
+      "median_score": 86.59168818772545
+    },
+    "left_shoulder_elevation": {
+      "signs_measured": 3,
+      "signs_equivalent": 3,
+      "signs_not_measurable": 0,
+      "median_rms_deg": 2.4510903775211372,
+      "median_score": 98.1662133319979
+    },
+    "right_shoulder_elevation": {
+      "signs_measured": 3,
+      "signs_equivalent": 0,
+      "signs_not_measurable": 0,
+      "median_rms_deg": 17.97512516544764,
+      "median_score": 36.95847729639355
+    },
+    "left_shoulder_abduction": {
+      "signs_measured": 3,
+      "signs_equivalent": 3,
+      "signs_not_measurable": 0,
+      "median_rms_deg": 1.3428396384546333,
+      "median_score": 99.4460309094756
+    },
+    "right_shoulder_abduction": {
+      "signs_measured": 3,
+      "signs_equivalent": 2,
+      "signs_not_measurable": 0,
+      "median_rms_deg": 11.67787911470102,
+      "median_score": 65.69695444342557
+    },
+    "left_wrist_deviation": {
+      "signs_measured": 3,
+      "signs_equivalent": 3,
+      "signs_not_measurable": 0,
+      "median_rms_deg": 2.8190178125430925,
+      "median_score": 97.58157105817708
+    },
+    "right_wrist_deviation": {
+      "signs_measured": 2,
+      "signs_equivalent": 0,
+      "signs_not_measurable": 1,
+      "median_rms_deg": 29.784097982936395,
+      "median_score": 19.926895286167625
+    },
+    "trunk_twist": {
+      "signs_measured": 3,
+      "signs_equivalent": 3,
+      "signs_not_measurable": 0,
+      "median_rms_deg": 3.558687596271817,
+      "median_score": 96.17370553063304
+    }
+  },
+  "cells": {
+    "Hi|left_elbow_flexion": {
+      "rms": 0.4659938760435856,
+      "decision": "EQUIVALENT",
+      "score": 99.93312587604468
+    },
+    "Hi|right_elbow_flexion": {
+      "rms": 30.456551027902712,
+      "decision": "NOT EQUIVALENT",
+      "score": 5.740525674325461
+    },
+    "Hi|left_shoulder_elevation": {
+      "rms": 1.4471114823936337,
+      "decision": "EQUIVALENT",
+      "score": 99.3569469622654
+    },
+    "Hi|right_shoulder_elevation": {
+      "rms": 17.97512516544764,
+      "decision": "INCONCLUSIVE",
+      "score": 36.95847729639355
+    },
+    "Hi|left_shoulder_abduction": {
+      "rms": 1.5250602245811,
+      "decision": "EQUIVALENT",
+      "score": 99.28605953480728
+    },
+    "Hi|right_shoulder_abduction": {
+      "rms": 25.722280940383918,
+      "decision": "NOT EQUIVALENT",
+      "score": 13.025374206356583
+    },
+    "Hi|left_wrist_deviation": {
+      "rms": 4.168342690565761,
+      "decision": "EQUIVALENT",
+      "score": 94.78807133123847
+    },
+    "Hi|right_wrist_deviation": {
+      "rms": 42.18933795241596,
+      "decision": "NOT EQUIVALENT",
+      "score": 0.41552601047683085
+    },
+    "Hi|trunk_twist": {
+      "rms": 2.20743698879262,
+      "decision": "EQUIVALENT",
+      "score": 98.51007646729354
+    },
+    "Three|left_elbow_flexion": {
+      "rms": 0.6448197628734721,
+      "decision": "EQUIVALENT",
+      "score": 99.87199070521623
+    },
+    "Three|right_elbow_flexion": {
+      "rms": 6.03774328693941,
+      "decision": "EQUIVALENT",
+      "score": 89.37732014834177
+    },
+    "Three|left_shoulder_elevation": {
+      "rms": 2.4510903775211372,
+      "decision": "EQUIVALENT",
+      "score": 98.1662133319979
+    },
+    "Three|right_shoulder_elevation": {
+      "rms": 17.345348808984856,
+      "decision": "NOT EQUIVALENT",
+      "score": 39.57988821965503
+    },
+    "Three|left_shoulder_abduction": {
+      "rms": 1.3428396384546333,
+      "decision": "EQUIVALENT",
+      "score": 99.4460309094756
+    },
+    "Three|right_shoulder_abduction": {
+      "rms": 11.67787911470102,
+      "decision": "EQUIVALENT",
+      "score": 65.69695444342557
+    },
+    "Three|left_wrist_deviation": {
+      "rms": 2.8190178125430925,
+      "decision": "EQUIVALENT",
+      "score": 97.58157105817708
+    },
+    "Three|right_wrist_deviation": {
+      "rms": 17.378858013456828,
+      "decision": "INCONCLUSIVE",
+      "score": 39.43826456185842
+    },
+    "Three|trunk_twist": {
+      "rms": 3.558687596271817,
+      "decision": "EQUIVALENT",
+      "score": 96.17370553063304
+    },
+    "Two|left_elbow_flexion": {
+      "rms": 0.8770536264749751,
+      "decision": "EQUIVALENT",
+      "score": 99.76330953341007
+    },
+    "Two|right_elbow_flexion": {
+      "rms": 6.836109839855755,
+      "decision": "EQUIVALENT",
+      "score": 86.59168818772545
+    },
+    "Two|left_shoulder_elevation": {
+      "rms": 2.8637052826875156,
+      "decision": "EQUIVALENT",
+      "score": 97.50526076105875
+    },
+    "Two|right_shoulder_elevation": {
+      "rms": 18.62451108505555,
+      "decision": "INCONCLUSIVE",
+      "score": 34.34911491921134
+    },
+    "Two|left_shoulder_abduction": {
+      "rms": 1.0460174438953018,
+      "decision": "EQUIVALENT",
+      "score": 99.66349690474571
+    },
+    "Two|right_shoulder_abduction": {
+      "rms": 11.466504553305292,
+      "decision": "EQUIVALENT",
+      "score": 66.69457008510068
+    },
+    "Two|left_wrist_deviation": {
+      "rms": 2.027347109952338,
+      "decision": "EQUIVALENT",
+      "score": 98.74179162916056
+    },
+    "Two|right_wrist_deviation": {
+      "rms": null,
+      "decision": "NOT MEASURABLE",
+      "score": null
+    },
+    "Two|trunk_twist": {
+      "rms": 4.256308435912057,
+      "decision": "EQUIVALENT",
+      "score": 94.57191573387048
+    }
+  }
+}

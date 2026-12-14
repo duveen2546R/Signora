@@ -17,9 +17,7 @@ const VERDICT_STYLE = {
   INCONCLUSIVE: { backgroundColor: '#fff8e1', borderColor: '#f9a825', color: '#7a5a00' },
   'PARTIALLY EQUIVALENT': { backgroundColor: '#eef7ee', borderColor: '#7cb342', color: '#33691e' },
 }
-const CLAIM_LABEL = { rms: 'RMS difference', mean: 'Mean difference', whole_curve: 'Whole curve' }
 const angleList = (names) => (names ?? []).map((name) => name.replaceAll('_', ' ')).join(', ')
-const range = (pair) => Array.isArray(pair) ? `${format(pair[0])} to ${format(pair[1])}` : '—'
 
 const upper = (pair) => Array.isArray(pair) ? format(pair[1]) : '—'
 const percent = (value) => Number.isFinite(value) ? `${Math.round(value * 100)}%` : '—'
@@ -79,6 +77,9 @@ export function HandshapeResult({ job, fingers, view }) {
   return (
     <div className="analysis__handshape" style={{ marginTop: '1.5rem' }}>
       <h4>Handshape{hamer ? ' against HaMeR (3D hand model)' : front ? ' as seen from the front camera' : ''}, {fingers.hand} (signing) hand{hamer ? '' : ' — exploratory'}: <strong>{fingers.handshape_decision}</strong></h4>
+      {hamer && <p className="hint">{fingers.view === 'hamer_3d'
+        ? 'Compared in 3D: finger angles from HaMeR\'s 3D hand against the suit\'s 3D hand (pre-registered). The earlier image-plane comparison is kept in the full report as exploratory.'
+        : 'Compared in the image plane (HaMeR projected onto the front view).'}</p>}
       {hamer && fingers.excluded_measures?.length > 0 && <p className="hint">Excluded from the handshape decision: {angleList(fingers.excluded_measures)} ({fingers.exclusion_reason})</p>}
       {front && fingers.scope && <p className="hint">{fingers.scope}</p>}
       <p className="hint">All seven finger measures must pass (intersection–union). Each finger's flexion is its whole length (knuckle to tip) against the palm line; tested on the {fingers.tested_on ?? 'sign window'}{Number.isFinite(fingers.held_s) ? ` (${fingers.held_s.toFixed(2)} s)` : ''}. Finger points need millimetre precision; expect INCONCLUSIVE unless the hands are filmed sharply.</p>
@@ -128,49 +129,87 @@ export function DepthResult({ job, depth }) {
   )
 }
 
+const score = (value) => Number.isFinite(value) ? `${Math.round(value)}%` : '—'
+const scoreRange = (pair) => Array.isArray(pair) ? `${score(pair[0])}–${score(pair[1])}` : '—'
+
+// Descriptive suit–video agreement (backend similarity.py): 50% sits exactly at the pre-registered
+// margin, so it restates the RMS results and never replaces the equivalence decision.
+export function AgreementResult({ similarity }) {
+  const groups = Object.values(similarity?.groups ?? {})
+  if (groups.length === 0) return null
+  return (
+    <section aria-labelledby="agreement-heading" style={{ marginBottom: '1.5rem' }}>
+      <p className="analysis__eyebrow">Suit–video agreement</p>
+      <h3 id="agreement-heading" style={{ margin: 0 }}>How closely the suit and the video agree on this take</h3>
+      <div className="analysis__metrics">{groups.map((group) => <div key={group.name}>
+        <span>{group.name}</span>
+        <strong>{score(group.score)}</strong>
+        {group.score === null || group.score === undefined
+          ? <small>Unavailable: {group.reason}</small>
+          : <small>{group.total > 1 ? <>Range {scoreRange(group.range)} ({group.range_meaning}). Weakest: {group.weakest.name.replaceAll('_', ' ')} {score(group.weakest.score)}.{group.scored < group.total && <> Scored {group.scored} of {group.total}.</>}</> : <>Range {scoreRange(group.range)}.</>}</small>}
+      </div>)}</div>
+      <p className="hint">{similarity.label} Score = {similarity.formula}.</p>
+    </section>
+  )
+}
+
+const itemName = (name) => name.replaceAll('_', ' ')
+
+export function ProblemList({ problems }) {
+  if (!problems?.length) return null
+  return (
+    <div className="analysis__notice" style={{ ...VERDICT_STYLE.INCONCLUSIVE, marginBottom: '1.5rem' }} role="alert">
+      <strong>Problems</strong>
+      <ul style={{ margin: '0.5rem 0 0', paddingLeft: '1.2rem' }}>{problems.map((problem, index) => <li key={index}>{problem}</li>)}</ul>
+    </div>
+  )
+}
+
 export function SingleTakeResult({ job }) {
   const summary = job.summary
-  const take = summary.single_take
-  const figure = summary.artifacts?.single_take_plot
-  const noise = take.noise_model ?? {}
-  const diagnostics = take.diagnostics ?? {}
-  const sequence = take.sequence ?? {}
+  const similarity = summary.similarity ?? {}
+  const overall = similarity.overall ?? {}
+  const groups = similarity.groups ?? {}
+  const parts = overall.parts ?? {}
+  const timing = groups.timing?.score === null || groups.timing?.score === undefined ? null : groups.timing
+  const cards = [['Upper body', parts.arms_trunk], ['Fingers', parts.handshape], ['Timing', timing]]
+  const rows = [...Object.entries(groups.arms_trunk?.items ?? {}), ...Object.entries(groups.handshape?.items ?? {})]
   return (
     <section className="analysis__results" aria-labelledby="results-heading">
-      <div className="panel__head"><div><p className="analysis__eyebrow">Two-view single-take equivalence</p><h2 id="results-heading">Analysis Results</h2></div><span className="status">Report generated</span></div>
-      <p>{summary.performance_id}</p>
-      <div className="analysis__notice" style={{ ...(VERDICT_STYLE[take.decision] ?? VERDICT_STYLE.INCONCLUSIVE), marginBottom: '1.5rem' }}>
-        <strong style={{ fontSize: '1.05rem', display: 'block', marginBottom: '0.25rem' }}>{take.decision} — {summary.message}</strong>
-        <p style={{ margin: 0 }}>{summary.message_detail}</p>
-      </div>
-      {sequence.order && <p className="hint">Tested in the pre-registered order {sequence.order.map((group) => angleList(group)).join(' → ')}; testing stops at the first angle that does not pass, so earlier confirmations keep a 5% overall error rate.
-        {' '}Confirmed: {angleList(sequence.confirmed) || 'none'}.{sequence.stopped_at && <> Stopped at: {angleList(sequence.stopped_at)}.</>}{sequence.untested?.length > 0 && <> Not tested: {angleList(sequence.untested)}.</>}</p>}
+      <div className="panel__head"><div><p className="analysis__eyebrow">{summary.performance_id}</p><h2 id="results-heading">Similarity score</h2></div>
+        {summary.single_take?.decision && <span className="status">{summary.single_take.decision}</span>}</div>
+      <ProblemList problems={summary.problems} />
+      <div className="analysis__metrics" style={{ gridTemplateColumns: '1fr' }}><div>
+        <span>Overall — upper body and fingers</span>
+        <strong>{score(overall.score)}</strong>
+        <small>{scoreRange(overall.range)}{overall.missing?.length > 0 && ` · not measured: ${overall.missing.map(itemName).join(', ')}`}</small>
+      </div></div>
+      <div className="analysis__metrics">{cards.map(([label, part]) => <div key={label}>
+        <span>{label}</span><strong>{score(part?.score)}</strong><small>{part ? scoreRange(part.range) : 'not measured'}</small>
+      </div>)}</div>
       <div className="analysis__table-wrap"><table>
-        <thead><tr><th>Angle</th><th>Decision</th><th>Mean diff (90% CI, °)</th><th>RMS diff (90% CI, °)</th><th>Whole curve</th><th>Replicate check</th></tr></thead>
-        <tbody>{Object.entries(take.angles).map(([name, angle]) => <tr key={name} style={angle.tested_in_sequence === false ? { opacity: 0.55 } : undefined}>
-          <td>{name.replaceAll('_', ' ')}</td>
-          <td><strong>{angle.decision}</strong> <span className="hint">(margin ±{angle.margin_deg}°{angle.tested_in_sequence === false ? '; not tested in sequence' : ''})</span></td>
-          <td>{format(angle.mean_difference_deg)} ({range(angle.mean_ci_deg)}) · {angle.mean_decision}</td>
-          <td>{format(angle.rms_deg)} ({range(angle.rms_ci_deg)}) · {angle.rms_decision}</td>
-          <td>{angle.curve_decision} <span className="hint">(band max ±{format(angle.max_band_abs_deg)}°)</span></td>
-          <td>{angle.replicate_check?.pass ? 'pass' : 'fail'}</td>
+        <thead><tr><th>Measure</th><th>Score</th><th>Range</th><th>Decision</th></tr></thead>
+        <tbody>{rows.map(([name, item]) => <tr key={name}>
+          <td>{itemName(name)}</td><td><strong>{score(item.score)}</strong></td>
+          <td>{item.score === null || item.score === undefined ? (item.reason ?? '—') : scoreRange(item.range)}</td>
+          <td>{item.decision ?? '—'}</td>
         </tr>)}</tbody>
       </table></div>
-      <p className="hint">Primary claim: {CLAIM_LABEL[take.primary_claim] ?? take.primary_claim}, fixed in advance. Noise model: {noise.source} · calibration baseline {format(diagnostics.baseline_angle_deg)}° · reprojection {format(diagnostics.reprojection_rms_px)} px.</p>
-      <p className="analysis__notice">{take.scope}</p>
-      {figure && <figure className="analysis__figure" style={{ border: '1px solid var(--rule-on-light, #e2e8f0)', margin: '2rem 0', padding: '1.25rem', background: '#fff', borderRadius: '16px' }}>
-        <img src={api.analysisFile(job.jobId, figure)} alt="FBX and two-view video joint angles, and their difference with its simultaneous band against the equivalence margin" style={{ width: '100%', height: 'auto', display: 'block', borderRadius: '8px' }} />
-        <figcaption style={{ marginTop: '0.85rem' }}>Left: each joint angle from the FBX and from the two-view video. Right: their bias-corrected difference with a simultaneous band; dashed lines mark the margin, dotted lines the functional limits of agreement for this take.</figcaption>
-      </figure>}
-      {summary.depth && <DepthResult job={job} depth={summary.depth} />}
-      {summary.secondary && <SecondaryResult job={job} secondary={summary.secondary} />}
-      <p><a className="button button--ghost" href={api.analysisFile(job.jobId, summary.artifacts.single_take_report, true)}>Download full report (JSON)</a></p>
+      {summary.artifacts?.single_take_report && <p><a className="button button--ghost" href={api.analysisFile(job.jobId, summary.artifacts.single_take_report, true)}>Download full report (JSON)</a></p>}
     </section>
   )
 }
 
 export function Result({ job }) {
   const summary = job.summary
+  if (summary.comparison_kind === 'single_take_equivalence' && summary.status === 'refused') {
+    return <section className="analysis__results" aria-labelledby="results-heading">
+      <p className="analysis__eyebrow">{summary.performance_id}</p>
+      <h2 id="results-heading">Could not analyse this take</h2>
+      <ProblemList problems={summary.problems?.length ? summary.problems : [summary.reason]} />
+      {summary.artifacts?.single_take_report && <a className="button button--ghost" href={api.analysisFile(job.jobId, summary.artifacts.single_take_report, true)}>Download refusal report (JSON)</a>}
+    </section>
+  }
   if (summary.single_take) return <SingleTakeResult job={job} />
   const primaryMode = summary.primary_analysis ?? (summary.analyses?.synchronized?.status === 'descriptive' ? 'synchronized' : 'phase_normalized')
   const analysis = summary.analyses?.[primaryMode] ?? { status: 'indeterminate', reason: 'No position analysis is available in this report.' }

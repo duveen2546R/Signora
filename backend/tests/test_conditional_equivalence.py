@@ -176,6 +176,12 @@ def test_worker_summary_never_claims_more_than_the_report():
     assert "curve_phase" not in summary["single_take"]["angles"]["left_elbow_flexion"]
     assert summary["artifacts"]["figures"] == ["single_take_equivalence.png"]
     assert summary["secondary"] is None  # a report from before the secondary methods
+    # The descriptive agreement score is computed for old reports too and never lifts the verdict:
+    # an RMS interval crossing the margin gives a score range crossing 50%.
+    agreement = summary["similarity"]["groups"]["arms_trunk"]["items"]["left_elbow_flexion"]
+    assert agreement["decision"] == agreement["implied_decision"] == INCONCLUSIVE
+    assert agreement["range"][0] < 50 < agreement["range"][1]
+    assert summary["equivalence_verdict"] == INCONCLUSIVE and "ESTABLISHED" not in summary["message"]
 
     # An exploratory secondary EQUIVALENT never lifts the confirmatory verdict or its message.
     report["secondary_decision"] = {"decision": EQUIVALENT, "confirmed": ["left_elbow_flexion"], "label": "Exploratory: ..."}
@@ -578,3 +584,104 @@ def test_without_hamer_the_handshape_section_says_why(monkeypatch):
     assert "not installed" in hamer_reference.unavailable()
     with pytest.raises(ValidationError):
         hamer_reference.run_hamer("video.mp4", [])
+
+
+def test_api_adds_the_agreement_score_to_jobs_finished_before_it(client, tmp_path):
+    directory = tmp_path / "analyses" / ("a" * 32)
+    (directory / "results").mkdir(parents=True)
+    service.write_status(directory, "done")
+    (directory / "results" / "summary.json").write_text(json.dumps({"comparison_kind": "single_take_equivalence"}))
+    angle = {"rms_deg": 3.4, "rms_ci_deg": [0.0, 4.3], "margin_deg": 15.0, "decision": EQUIVALENT}
+    (directory / "results" / "single_take_report.json").write_text(json.dumps({"angles": {"left_elbow_flexion": angle}}))
+    similarity = client.get(f"/analyses/{'a' * 32}").json()["summary"]["similarity"]
+    arms = similarity["groups"]["arms_trunk"]
+    assert arms["score"] is None and arms["total"] == 9
+    assert arms["items"]["left_elbow_flexion"]["score"] == pytest.approx(100 * 2 ** -((3.4 / 15) ** 2))
+    assert "similarity" not in json.loads((directory / "results" / "summary.json").read_text())  # read-only
+
+
+def test_recorded_refusal_is_downloadable_without_a_score(client, tmp_path, monkeypatch):
+    from app.services.analysis_worker import process_single_take
+    from app.validation import single_take_job as job
+
+    job_id = "b" * 32
+    directory = tmp_path / "analyses" / job_id
+    directory.mkdir(parents=True)
+    reason = "Both videos must cover the whole sign window."
+
+    def refuse(front, side, fbx, output, **kwargs):
+        output.mkdir()
+        (output / job.REFUSED).write_text(json.dumps({
+            "status": "refused", "reason": reason, "protocol": {"mode": "standard", "version": "single-take-v1"},
+        }))
+        raise ValidationError(reason)
+
+    from app.validation import preflight as checks
+
+    monkeypatch.setattr(checks, "preflight", lambda *paths: {"ok": True, "checks": []})
+    monkeypatch.setattr(job, "run_single_take", refuse)
+    process_single_take(directory, {}, {"reference_video": "f", "oblique_video": "s", "suit_fbx": "x"}, "Any sign")
+    response = client.get(f"/analyses/{job_id}").json()
+    assert response["status"] == "done"
+    summary = response["summary"]
+    assert summary["status"] == "refused" and summary["reason"] == reason
+    assert "equivalence_verdict" not in summary and "similarity" not in summary
+    assert client.get(f"/analyses/{job_id}/files/{job.REFUSED}").json()["reason"] == reason
+
+
+def test_a_joint_hidden_from_one_phone_marks_its_angle_not_measurable_instead_of_refusing(motion, monkeypatch):
+    """coverage_rule: the hidden angle stops the testing order; the other angles are still tested."""
+    from app.validation import conditional_equivalence as ce
+
+    warnings.simplefilter("ignore", RuntimeWarning)
+    sim = simulate(motion, QUIET, replicates=5, seed=21)
+    hidden = CASE_JOINTS.index("left_index")  # the left knuckle centre: only left wrist deviation uses it
+
+    def hide(view):
+        confidence = view.confidence.copy()
+        confidence[:, hidden] = 0.0
+        return replace(view, confidence=confidence)
+
+    second = hide(sim.second)
+    replicates = tuple((first, hide(other)) for first, other in sim.replicates)
+    options = dict(draws=60, calibration_refits=10)
+    assert ce.coverage_rule() == "not_measurable"  # pre-registered in equivalence_margins.json
+    report = evaluate_conditional((sim.first, second), None, replicates, sim.K1, sim.K2, sim.motion, **options)
+    assert set(report["unmeasurable"]) == {"left_wrist_deviation"}
+    assert "left_wrist_deviation" not in report["angles"] and len(report["angles"]) == 8
+    assert report["sequence_items"]["left_wrist_deviation"] == ce.NOT_MEASURABLE
+    sequence = report["sequence"]
+    assert sequence["stopped_at"] == ["left_wrist_deviation"] and "right_wrist_deviation" in sequence["untested"]
+    assert report["decision"] == PARTIALLY_EQUIVALENT  # trunk, shoulders and elbows stay confirmed
+
+    monkeypatch.setattr(ce, "coverage_rule", lambda path=None: "refuse")  # the earlier behaviour
+    with pytest.raises(ValidationError, match="left_wrist_deviation: both videos must cover"):
+        evaluate_conditional((sim.first, second), None, replicates, sim.K1, sim.K2, sim.motion, **options)
+
+
+def test_an_inverted_rms_interval_is_inconclusive_not_a_difference():
+    """Regression (Hi, Three): a broken right-wrist estimate gave RMS ~190 deg with the interval
+    232 to 200 deg; read as written its lower bound declared NOT EQUIVALENT."""
+    from app.validation.conditional_equivalence import _rms_decision
+
+    assert _rms_decision(232.6, 200.4, 15.0) == INCONCLUSIVE
+    assert _rms_decision(16.0, 20.0, 15.0) == NOT_EQUIVALENT
+    assert _rms_decision(2.0, 9.0, 15.0) == EQUIVALENT
+
+
+def test_failed_upload_checks_refuse_before_extraction_and_list_the_problems(client, tmp_path, monkeypatch):
+    from app.services.analysis_worker import process_single_take
+    from app.validation import preflight as checks
+    from app.validation import single_take_job as job
+
+    directory = tmp_path / "analyses" / ("c" * 32)
+    directory.mkdir(parents=True)
+    monkeypatch.setattr(checks, "preflight", lambda *paths: {"ok": False, "checks": [
+        {"check": "still hold", "status": "fail", "message": "No still hold before the sign."},
+        {"check": "front video", "status": "warn", "message": "30 fps; the protocol asks for 60 fps."},
+    ]})
+    monkeypatch.setattr(job, "run_single_take", lambda *a, **k: pytest.fail("extraction must not start"))
+    process_single_take(directory, {}, {"reference_video": "f", "oblique_video": "s", "suit_fbx": "x"}, "Any sign")
+    summary = client.get(f"/analyses/{'c' * 32}").json()["summary"]
+    assert summary["status"] == "refused" and summary["reason"] == "No still hold before the sign."
+    assert summary["problems"] == ["No still hold before the sign.", "30 fps; the protocol asks for 60 fps."]
