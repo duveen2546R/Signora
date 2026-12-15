@@ -69,7 +69,7 @@ fi
 
 step "Runtime data directories (git-ignored)"
 mkdir -p backend/data/uploads backend/data/clips backend/data/transitions \
-  backend/data/video-plans backend/data/analyses
+  backend/data/video-plans backend/data/analyses backend/data/pose-cache
 
 step "Pose models (RTMW whole-body + YOLOX detector, cached in ~/.cache/rtmlib)"
 "$VENV_PY" - <<'EOF'

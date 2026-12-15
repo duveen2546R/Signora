@@ -44,6 +44,9 @@ class Settings(BaseSettings):
     translation_cache_ttl_seconds: int = Field(default=86400, ge=0)
     translation_timeout: int = 180
     translation_cache_dir: Path = BASE_DIR / "data" / "translation-cache"
+    # Keypoint caches shared by all Analysis-page jobs: file names carry the video's content hash,
+    # so a re-upload of the same video skips the hour of RTMW and SynthPose extraction.
+    pose_cache_dir: Path = BASE_DIR / "data" / "pose-cache"
     # Vite dev server; tighten for deployment.
     cors_origins: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]
 

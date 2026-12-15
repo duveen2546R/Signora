@@ -21,6 +21,37 @@ from .fingers import FINGER_JOINTS
 from .orientation import ORIENTATION_JOINTS
 from .trials import sha256
 
+
+def save_cache(path: Path, **arrays) -> None:
+    """Write an .npz cache atomically: jobs share one cache folder, so a reader must never see a
+    half-written file, and two jobs saving the same video both leave a complete one."""
+    import os
+    import tempfile
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    handle, temporary = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.", suffix=".tmp")
+    try:
+        with os.fdopen(handle, "wb") as stream:
+            np.savez_compressed(stream, **arrays)
+        os.replace(temporary, path)
+    except BaseException:
+        Path(temporary).unlink(missing_ok=True)
+        raise
+
+
+def find_cache(cache_dir: str | Path | None, stem: str, suffix: str) -> Path | None:
+    """The cache file for `suffix` (content-hash key + extension), whatever the video was called.
+
+    The key already identifies the video's bytes, so a copy uploaded under another name reuses it.
+    """
+    if not cache_dir:
+        return None
+    exact = Path(cache_dir) / f"{stem}.{suffix}"
+    if exact.is_file():
+        return exact
+    named = sorted(Path(cache_dir).glob(f"*.{suffix}"))
+    return named[0] if named else exact
+
 # COCO-WholeBody indices. The *_index joint is the centroid of the index, middle, ring and pinky
 # MCPs (left hand 91 + 5/9/13/17, right 112 + ...), matching fbx_motion.knuckle_centre: averaging
 # four knuckles steadies the short wrist-to-hand segment the wrist angle depends on.
@@ -115,7 +146,7 @@ def extract_replicated_views(
     augmentations = AUGMENTATIONS[: replicates + 1]
     digest = sha256(video)
     key = hashlib.sha256(json.dumps([CACHE_VERSION, digest, augmentations]).encode()).hexdigest()[:16]
-    cache = Path(cache_dir) / f"{video.stem}.{key}.npz" if cache_dir else None
+    cache = find_cache(cache_dir, video.stem, f"{key}.npz")
     if cache and cache.is_file():
         data = np.load(cache, allow_pickle=False)
         return _views(data["times"], data["uv"], data["confidence"], tuple(data["size"]), json.loads(str(data["meta"])))
@@ -209,8 +240,7 @@ def extract_replicated_views(
         "hand_point": "knuckle_centre", "hand_model": "rtmlib RTMPose-m hand5 256x256 on hand crops",
     }
     if cache:
-        cache.parent.mkdir(parents=True, exist_ok=True)
-        np.savez_compressed(cache, times=times, uv=uv, confidence=confidence, size=np.array([width, height]), meta=json.dumps(meta))
+        save_cache(cache, times=times, uv=uv, confidence=confidence, size=np.array([width, height]), meta=json.dumps(meta))
     return _views(times, uv, confidence, (width, height), meta)
 
 

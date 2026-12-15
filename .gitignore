@@ -40,6 +40,7 @@ backend/data/*.sqlite3
 backend/data/*.sqlite3-*
 backend/data/analyses/
 backend/data/translation-cache/
+backend/data/pose-cache/
 backend/data/subtitle-translations/
 
 # Node / Vite

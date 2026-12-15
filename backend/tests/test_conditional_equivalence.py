@@ -147,6 +147,9 @@ def test_running_single_take_job_is_not_marked_interrupted(tmp_path, monkeypatch
         seen.append(json.loads((tmp_path / "status.json").read_text())["updatedAt"])
         raise ValidationError("stop here")
 
+    from app.validation import preflight as checks
+
+    monkeypatch.setattr(checks, "preflight", lambda *paths: {"ok": True, "checks": []})  # files are fakes
     monkeypatch.setattr(analysis_worker, "HEARTBEAT_S", 0.05)
     monkeypatch.setattr(single_take_job, "run_single_take", slow_run)
     started = time.time()

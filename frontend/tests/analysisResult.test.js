@@ -69,10 +69,11 @@ test('single-take results show the problems, the overall similarity score and ea
         overall: { score: 80.4, range: [77, 84], partial: true, missing: ['right_wrist_deviation'],
           parts: { arms_trunk: { score: 84.7, range: [82, 90] }, handshape: { score: 76.1, range: [72, 79] } } },
         groups: {
-          arms_trunk: { items: { trunk_twist: item(95, 'EQUIVALENT'), right_wrist_deviation: { score: null, decision: 'NOT MEASURABLE', reason: 'not measurable' } } },
+          arms_trunk: { items: { trunk_twist: item(95, 'EQUIVALENT', { pck: 100 }), right_elbow_flexion: item(87, 'EQUIVALENT', { pck: 94.6 }), right_wrist_deviation: { score: null, decision: 'NOT MEASURABLE', reason: 'not measurable' } } },
           handshape: { items: { thumb_flexion: item(36, 'NOT EQUIVALENT') } },
           timing: { score: 84.2, range: [70, 99] },
         },
+        pck: { mean: 88.8, measured: 8, total: 9 },
       },
       artifacts: { single_take_report: 'single_take_report.json' },
     }
@@ -85,7 +86,10 @@ test('single-take results show the problems, the overall similarity score and ea
     assert.match(html, /not measured: right wrist deviation/)
     assert.match(html, /right wrist deviation: not measurable \(90% reconstructed/)
     assert.match(html, /thumb flexion/)
-    assert.match(html, /PARTIALLY EQUIVALENT/)
+    assert.match(html, /Within margin/)
+    assert.match(html, /89% of the sign within margin \(PCK\)/)
+    assert.match(html, /right elbow flexion.*?<td>95%<\/td>/s)  // PCK cell
+    assert.doesNotMatch(html, /PARTIALLY EQUIVALENT/)  // no decision badge
     assert.match(html, /single_take_report\.json/)
 
     const refused = renderToStaticMarkup(createElement(Result, { job: { jobId: 'job', summary: {

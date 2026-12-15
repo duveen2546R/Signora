@@ -246,7 +246,8 @@ def _with_similarity(summary: dict, results: Path) -> dict:
     """Jobs finished before the agreement score get it from their stored report (read-only)."""
     report = results / "single_take_report.json"
     if (summary.get("comparison_kind") == "single_take_equivalence"
-            and (not summary.get("protocol") or "overall" not in (summary.get("similarity") or {})) and report.is_file()):
+            and (not summary.get("protocol") or not {"overall", "pck"} <= set(summary.get("similarity") or {}))
+            and report.is_file()):
         from app.services.analysis_worker import take_problems
         from app.validation.similarity import similarity_section
 

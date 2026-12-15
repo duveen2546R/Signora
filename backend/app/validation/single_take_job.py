@@ -168,6 +168,7 @@ def run_single_take(
     bone_lengths: bool = False,
     position_offset: bool = False,
     exploratory: bool = False,
+    cache_dir: str | Path | None = None,
     progress=print,
 ) -> dict:
     if not exploratory and (
@@ -187,7 +188,8 @@ def run_single_take(
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
     (output / REFUSED).unlink(missing_ok=True)
-    cache = output / "pose-cache"
+    # Keypoint caches are keyed by video content, so a shared folder is safe (default: per output).
+    cache = Path(cache_dir) if cache_dir is not None else output / "pose-cache"
     started = time.monotonic()
     if (noise_front is None) != (noise_oblique is None):
         raise ValidationError("A noise recording needs both the front and the oblique video.")

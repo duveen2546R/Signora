@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 from app.validation.equivalence_single_take import EQUIVALENT, INCONCLUSIVE, NOT_EQUIVALENT, load_margins
-from app.validation.similarity import headline_text, score, score_item, similarity_section
+from app.validation.similarity import headline_text, score, score_item, similarity_section, within_margin
 
 
 def test_score_is_100_at_zero_50_at_the_margin_and_decreasing():
@@ -88,3 +88,16 @@ def test_section_groups_weakest_item_and_older_reports():
 def test_an_inverted_interval_gets_no_score():
     item = score_item(192.5, [232.6, 200.4], 15.0, decision=INCONCLUSIVE)
     assert item["score"] is None and "inverted" in item["reason"]
+
+
+def test_pck_is_the_share_of_the_sign_within_the_margin():
+    assert within_margin([0.0, 10.0, -14.9, 15.0, 20.0, float("nan")], 15.0) == pytest.approx(80.0)
+    assert within_margin(None, 15.0) is None and within_margin([1.0], 0.0) is None
+    report = {"angles": {name: {"rms_deg": 5.0, "rms_ci_deg": [3.0, 7.0], "margin_deg": margin,
+                                "observed_deg": [0.0, -20.0, 3.0, 30.0]}
+                         for name, margin in load_margins().items()}}
+    section = similarity_section(report)
+    assert all(item["pck"] == pytest.approx(50.0) for item in section["groups"]["arms_trunk"]["items"].values())
+    assert section["pck"]["mean"] == pytest.approx(50.0) and section["pck"]["measured"] == 9
+    # PCK is descriptive: it never changes the score
+    assert section["groups"]["arms_trunk"]["score"] == pytest.approx(score(5.0, 15.0))

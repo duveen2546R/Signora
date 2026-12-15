@@ -273,7 +273,7 @@ def process_single_take(directory: Path, options: dict, paths: dict, action_name
         report = run_single_take(
             paths["reference_video"], paths["oblique_video"], paths["suit_fbx"], results_dir,
             noise_front=paths.get("noise_front_video"), noise_oblique=paths.get("noise_oblique_video"),
-            focal_35mm=options.get("focal_35mm"), progress=progress,
+            focal_35mm=options.get("focal_35mm"), cache_dir=settings.pose_cache_dir, progress=progress,
         )
     except ValidationError:
         refusal = results_dir / REFUSED

@@ -66,6 +66,7 @@ from .orientation import (
     MAX_MASKED_FRACTION, MEASURES, MIN_HOLD_FRAMES, ORIENTATION_JOINTS, orientation_errors, right_handed,
 )
 from .scoring import PHASE
+from .signing_space import location_report
 from .joint_offsets import apply_position_offsets, position_offsets
 from .skeleton import ARM_CHAINS, constrain_arms
 
@@ -1342,12 +1343,12 @@ def evaluate_conditional(
             raise ValidationError("The video cannot tell front from back over the sign.")
         shoulders = [CASE_JOINTS.index("left_shoulder"), CASE_JOINTS.index("right_shoulder")]
         width_cm = 100.0 * float(np.nanmedian(np.linalg.norm(fbx_xyz[:, shoulders[0]] - fbx_xyz[:, shoulders[1]], axis=-1)))
-        depth = depth_report(
-            body_frame_positions(fbx_all, window, depth_joints), observed_depth, depth_draws, window, hold,
-            width_cm, alpha=alpha,
-        )
+        fbx_positions = body_frame_positions(fbx_all, window, depth_joints)
+        depth = depth_report(fbx_positions, observed_depth, depth_draws, window, hold, width_cm, alpha=alpha)
+        location = location_report(fbx_positions, observed_depth, depth_draws, window, hold, width_cm, alpha=alpha)
     except ValidationError as exc:
         depth = {"status": "unavailable", "reason": str(exc)}
+        location = {"status": "unavailable", "reason": str(exc)}
 
     claims_required = confirmatory_claims()
     angles = {}
@@ -1456,6 +1457,7 @@ def evaluate_conditional(
         "fingers": finger_section,
         "fingers_front": front_section,
         "depth": depth,
+        "location": location,
         "secondary_decision": {**secondary, "items": secondary_items, "label": SECONDARY_LABEL,
                                "claim_margins": extra_margins},
         "noise_model": {

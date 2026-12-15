@@ -1,7 +1,7 @@
 {
-  "generated": "2026-12-14 18:59",
-  "git_commit": "f45a24cab52e9054467f8cfefcd04dbd7eb70fb5+uncommitted",
-  "rules_sha256": "bfc946e5bda45a84ba5ddad19edfd90cbe2f9c0eba9bdc7eed5f281de6f4f459",
+  "generated": "2026-12-14 20:14",
+  "git_commit": "6185325b767a17a61fa275f9fd5f4550ac8b4311+uncommitted",
+  "rules_sha256": "681b6e6aca3906f6410112f12bc94c5e693879f56676d5182317cb6b78b098d8",
   "signs": [
     {
       "sign": "Hi",
@@ -20,7 +20,7 @@
       "not_measurable": [],
       "arms_score": 60.890464817689086,
       "timing_score": 23.625391239090074,
-      "handshape_score": 75.8335620676098,
+      "handshape_score": 77.98049584998752,
       "weakest": "right_wrist_deviation"
     },
     {
@@ -40,7 +40,7 @@
       "not_measurable": [],
       "arms_score": 80.59243765653119,
       "timing_score": 47.95615714617376,
-      "handshape_score": 42.050616100175304,
+      "handshape_score": 54.575441677818624,
       "weakest": "right_wrist_deviation"
     },
     {
@@ -62,7 +62,7 @@
       ],
       "arms_score": null,
       "timing_score": 84.1505839172537,
-      "handshape_score": 61.85934000699475,
+      "handshape_score": 75.60151784610179,
       "weakest": "right_shoulder_elevation"
     }
   ],

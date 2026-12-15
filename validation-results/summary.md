@@ -1,14 +1,14 @@
 # Standard validation summary
 
-Generated 2026-12-14 18:59 · code f45a24cab52e9054467f8cfefcd04dbd7eb70fb5+uncommitted · rules `bfc946e5bda4`
+Generated 2026-12-14 20:14 · code 6185325b767a17a61fa275f9fd5f4550ac8b4311+uncommitted · rules `681b6e6aca39`
 
 Each sign's verdict is conditional on that take: agreement of the suit with the two-phone video for that performance. The table sets the signs side by side; it is not a pooled test across signs. Scores: suit–video agreement, 50% = the pre-registered margin (descriptive).
 
 | Sign | Status | Decision | Confirmed | Not measurable | Arms & trunk | Timing | Handshape | Weakest angle |
 |---|---|---|---|---|---|---|---|---|
-| Hi | done | PARTIALLY EQUIVALENT | 1/9 | — | 61% | 24% | 76% | right wrist deviation |
-| Three | done | PARTIALLY EQUIVALENT | 1/9 | — | 81% | 48% | 42% | right wrist deviation |
-| Two | done | PARTIALLY EQUIVALENT | 1/9 | right wrist deviation | — | 84% | 62% | right shoulder elevation |
+| Hi | done | PARTIALLY EQUIVALENT | 1/9 | — | 61% | 24% | 78% | right wrist deviation |
+| Three | done | PARTIALLY EQUIVALENT | 1/9 | — | 81% | 48% | 55% | right wrist deviation |
+| Two | done | PARTIALLY EQUIVALENT | 1/9 | right wrist deviation | — | 84% | 76% | right shoulder elevation |
 
 ## Per angle (bias-corrected RMS, decision, agreement)
 

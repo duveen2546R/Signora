@@ -25,7 +25,7 @@ import numpy as np
 from .mixed_effects import ValidationError
 from .multiview import View
 from .trials import sha256
-from .video_replicates import ALL_JOINTS, AUGMENTATIONS, _box, _estimator
+from .video_replicates import ALL_JOINTS, AUGMENTATIONS, _box, _estimator, find_cache, save_cache
 
 MODEL = "yonigozlan/synthpose-vitpose-huge-hf"
 CACHE_VERSION = 1
@@ -98,15 +98,14 @@ def synthpose_elbows(video: str | Path, *, replicates: int, cache_dir: str | Pat
     video = Path(video)
     augmentations = AUGMENTATIONS[: replicates + 1]
     key = hashlib.sha256(json.dumps([CACHE_VERSION, MODEL, sha256(video), augmentations]).encode()).hexdigest()[:16]
-    cache = Path(cache_dir) / f"{video.stem}.synthpose.{key}.npz" if cache_dir else None
+    cache = find_cache(cache_dir, video.stem, f"synthpose.{key}.npz")
     if cache and cache.is_file():
         data = np.load(cache)
         points, scores = data["points"], data["scores"]
     else:
         points, scores = _extract(video, augmentations, progress)
         if cache:
-            cache.parent.mkdir(parents=True, exist_ok=True)
-            np.savez_compressed(cache, points=points, scores=scores)
+            save_cache(cache, points=points, scores=scores)
     return {side: (points[:, :, k].mean(axis=2), scores[:, :, k].min(axis=2)) for k, side in enumerate(("left", "right"))}
 
 

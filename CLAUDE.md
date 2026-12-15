@@ -199,7 +199,10 @@ feeding `decision`):
   every angle at its bound, not a CI), timing (90 ms), HaMeR handshape (excluded measures skipped).
   No score for unusable items (failed draws, noise-dominated fingers). Never feeds `decision`; word
   it as agreement of two measurements of this take, not suit accuracy
-  (`reports/Suit-video agreement score.md`).
+  (`reports/Suit-video agreement score.md`). Also `similarity.pck` (per-angle `pck` and mean): % of the sign window
+  whose offset-corrected difference is within the margin, shown as "Within margin" on the Analysis page;
+  descriptive only (autocorrelated frames, video noise not bias-corrected). Lin's CCC was tried and left
+  out: it reads ~0 for angles that barely move.
 
 Real data: `validationDataset/After/` (front 480p 30 fps, side 1080p 60 fps, FBX 60 fps; not
 synchronised — the pipeline syncs them). Results go to `validationDataset/After/results*/`.

@@ -172,12 +172,13 @@ export function SingleTakeResult({ job }) {
   const groups = similarity.groups ?? {}
   const parts = overall.parts ?? {}
   const timing = groups.timing?.score === null || groups.timing?.score === undefined ? null : groups.timing
+  // Hand location stays in the full report only: its body frame inherits the video's shoulder-keypoint offset.
   const cards = [['Upper body', parts.arms_trunk], ['Fingers', parts.handshape], ['Timing', timing]]
   const rows = [...Object.entries(groups.arms_trunk?.items ?? {}), ...Object.entries(groups.handshape?.items ?? {})]
+  const pck = similarity.pck ?? {}
   return (
     <section className="analysis__results" aria-labelledby="results-heading">
-      <div className="panel__head"><div><p className="analysis__eyebrow">{summary.performance_id}</p><h2 id="results-heading">Similarity score</h2></div>
-        {summary.single_take?.decision && <span className="status">{summary.single_take.decision}</span>}</div>
+      <div className="panel__head"><div><p className="analysis__eyebrow">{summary.performance_id}</p><h2 id="results-heading">Similarity score</h2></div></div>
       <ProblemList problems={summary.problems} />
       <div className="analysis__metrics" style={{ gridTemplateColumns: '1fr' }}><div>
         <span>Overall — upper body and fingers</span>
@@ -186,12 +187,14 @@ export function SingleTakeResult({ job }) {
       </div></div>
       <div className="analysis__metrics">{cards.map(([label, part]) => <div key={label}>
         <span>{label}</span><strong>{score(part?.score)}</strong><small>{part ? scoreRange(part.range) : 'not measured'}</small>
+        {label === 'Upper body' && pck.mean !== null && pck.mean !== undefined && <small>{score(pck.mean)} of the sign within margin (PCK)</small>}
       </div>)}</div>
       <div className="analysis__table-wrap"><table>
-        <thead><tr><th>Measure</th><th>Score</th><th>Range</th><th>Decision</th></tr></thead>
+        <thead><tr><th>Measure</th><th>Score</th><th>Range</th><th title="Share of the sign within the margin">Within margin</th><th>Decision</th></tr></thead>
         <tbody>{rows.map(([name, item]) => <tr key={name}>
           <td>{itemName(name)}</td><td><strong>{score(item.score)}</strong></td>
           <td>{item.score === null || item.score === undefined ? (item.reason ?? '—') : scoreRange(item.range)}</td>
+          <td>{score(item.pck)}</td>
           <td>{item.decision ?? '—'}</td>
         </tr>)}</tbody>
       </table></div>

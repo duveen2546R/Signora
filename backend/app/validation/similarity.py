@@ -28,11 +28,22 @@ LABEL = (
 )
 FORMULA = "100 * 2^-((RMS / margin)^2), with 100% at zero difference and 50% at the reported margin"
 RANGE_MEANING = "every item at its bound (conservative), not a confidence interval"
+PCK_LABEL = ("Share of the sign window in which the suit-video difference (after the pre-sign-hold offset) "
+             "stays within the margin. Descriptive: frames are autocorrelated, so it is not a test, and it "
+             "keeps the video's noise (the score removes its bias).")
 
 
 def score(error: float, margin: float) -> float:
     """Agreement in percent for a non-negative error; 50 at the margin."""
     return 100.0 * 2.0 ** -((error / margin) ** 2)
+
+
+def within_margin(differences, margin) -> float | None:
+    """PCK: percent of the sign window whose |difference| is within the margin, or None without data."""
+    if not differences or not _finite(margin) or margin <= 0:
+        return None
+    values = [abs(v) for v in differences if _finite(v)]
+    return 100.0 * sum(v <= margin for v in values) / len(values) if values else None
 
 
 def _finite(*values) -> bool:
@@ -104,6 +115,8 @@ def similarity_section(report: dict) -> dict:
                          decision=item.get("decision"), failed=item.get("failed_draw_fraction"))
         for name, item in (report.get("angles") or {}).items()
     }
+    for name, item in (report.get("angles") or {}).items():
+        angles[name]["pck"] = within_margin(item.get("observed_deg"), item.get("margin_deg"))
     for name, item in (report.get("unmeasurable") or {}).items():  # hidden from a camera: no score
         angles[name] = score_item(None, None, item.get("margin_deg"), decision=item.get("decision"), reason=item.get("reason"))
     rules = json.loads(MARGINS_FILE.read_text())
@@ -130,14 +143,28 @@ def similarity_section(report: dict) -> dict:
     else:
         groups["handshape"] = _unavailable("Handshape (HaMeR)", hamer.get("reason") or "No HaMeR handshape in the report.")
 
+    location = report.get("location") or {}
+    if location.get("status") == "ok":
+        items = {
+            name: score_item(p.get("rms_cm"), p.get("rms_ci_cm"), p.get("margin_cm"), decision=p.get("decision"),
+                             reason=p.get("reason") if p.get("status") == "ok" else p.get("reason") or "not measured", unit="cm")
+            for name, p in (location.get("points") or {}).items()
+        }
+        groups["location"] = _group(items, f"Hand location ({location.get('hand')} hand)", list(items))
+    else:
+        groups["location"] = _unavailable("Hand location", location.get("reason") or "No hand location in the report.")
+
     mode = (report.get("protocol") or {}).get("mode")
     label = LABEL
     if mode == "exploratory":
         label = "Exploratory suit–video agreement for this take, using the settings recorded in this report."
     elif mode != "standard":
         label = "Historical suit–video agreement for this take, using the margins recorded in this report."
+    pck = [item["pck"] for item in angles.values() if item.get("pck") is not None]
     return {"label": label, "formula": FORMULA, "headline": "arms_trunk", "groups": groups,
-            "overall": overall_score(groups)}
+            "overall": overall_score(groups),
+            "pck": {"label": PCK_LABEL, "mean": float(sum(pck) / len(pck)) if pck else None,
+                    "measured": len(pck), "total": len(angles)}}
 
 
 def overall_score(groups: dict) -> dict:
