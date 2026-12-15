@@ -204,6 +204,15 @@ feeding `decision`):
   descriptive only (autocorrelated frames, video noise not bias-corrected). Lin's CCC was tried and left
   out: it reads ~0 for angles that barely move.
 
+**Separate performances (exploratory):** Analysis page → *3D movement similarity* (`analysis_mode=separate_take_3d`,
+`app/validation/separate_take.py`, `separate_take_scoring.json`): two-phone video of one performance vs an FBX of a
+separate performance, each take analysed independently, matched by movement progress, 4 × 25 points, range for
+missing items, optional video-vs-video repetition baseline. Not suit accuracy; never uses the same-take protocol.
+Not yet run on recordings (see `backend/VALIDATION.md`).
+SynthPose shoulder joint centres (`anatomical_points.synthpose_shoulders` + `shoulder_centres`, acromion moved
+0.17 shoulder widths down the trunk): on in the separate-take mode; for equivalence an optional `shoulder_point`
+rule pre-registered in `equivalence_margins.json` on 2026-12-15 (confirmatory only for takes analysed after that commit).
+
 Real data: `validationDataset/After/` (front 480p 30 fps, side 1080p 60 fps, FBX 60 fps; not
 synchronised — the pipeline syncs them). Results go to `validationDataset/After/results*/`.
 `validationDataset/Action/` (front 1080p 60 fps, side 480p 30 fps) has no still hold before the

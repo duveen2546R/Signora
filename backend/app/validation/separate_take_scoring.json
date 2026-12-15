@@ -1,0 +1,98 @@
+{
+  "version": "separate-take-3d-v1",
+  "status": "provisional",
+  "label": "Exploratory 3D movement similarity of two separate performances of the same sign. Not suit accuracy and not sign comprehension: the signer's own variation between performances is included.",
+  "references": {
+    "paths": 0.25,
+    "posture": 15.0,
+    "palm": 15.0,
+    "handshape": 20.0
+  },
+  "reference_sources": {
+    "paths": "provisional: a quarter of a shoulder width (~9 cm); no agreed value yet",
+    "posture": "the same-take margin in equivalence_margins.json (15 deg)",
+    "palm": "PROVISIONAL_MARGINS.orientation_deg in conditional_equivalence.py (15 deg)",
+    "handshape": "the same-take finger margin (20 deg)"
+  },
+  "units": {
+    "paths": "shoulder widths",
+    "posture": "deg",
+    "palm": "deg",
+    "handshape": "deg"
+  },
+  "profiles": [
+    0.75,
+    1.0,
+    1.25
+  ],
+  "points_per_category": 25,
+  "items": {
+    "paths": [
+      "left_wrist",
+      "right_wrist",
+      "left_elbow",
+      "right_elbow"
+    ],
+    "posture": [
+      "left_elbow_flexion",
+      "right_elbow_flexion",
+      "left_shoulder_elevation",
+      "right_shoulder_elevation",
+      "left_shoulder_abduction",
+      "right_shoulder_abduction",
+      "left_wrist_deviation",
+      "right_wrist_deviation",
+      "trunk_twist"
+    ],
+    "palm": [
+      "left_hand",
+      "right_hand"
+    ],
+    "handshape": [
+      "left_thumb_flexion",
+      "left_thumb_opposition",
+      "left_index_flexion",
+      "left_middle_flexion",
+      "left_ring_flexion",
+      "left_pinky_flexion",
+      "right_thumb_flexion",
+      "right_thumb_opposition",
+      "right_index_flexion",
+      "right_middle_flexion",
+      "right_ring_flexion",
+      "right_pinky_flexion"
+    ]
+  },
+  "coverage": {
+    "min_fraction": 0.9
+  },
+  "phase": {
+    "samples": 101,
+    "hold_share": 0.05,
+    "hold_speed": 0.35,
+    "min_hold_s": 0.2
+  },
+  "rest_correction": {
+    "angles": [
+      "left_elbow_flexion",
+      "right_elbow_flexion"
+    ],
+    "rule": "each take relative to its own still hold before the sign (no data from the other take)",
+    "rationale": "The video reads a straight elbow ~25 deg bent (SynthPose/RTMW elbow point); correcting both takes from their own hold removes it. Shoulder angles are not corrected: their keypoint error changes with arm height and a constant correction doubled the shoulder-elevation gap on Hi, Three and Two."
+  },
+  "noise": {
+    "draws": 200,
+    "seed": 20261215
+  },
+  "handshape": {
+    "frames": 15,
+    "method": "HaMeR 3D on the video's own held frames vs the suit's own held frames; finger spread excluded as in the same-take protocol"
+  },
+  "shoulder_point_warning": "SynthPose shoulders unavailable: video shoulder points are the top of the shoulder (RTMW), not the joint centre; paths and shoulder angles carry this bias.",
+  "unverified": "The worked example in the external brief (69.4, 81.2, 87.5) uses reference values not in this repository; it has not been reproduced.",
+  "shoulder_point": {
+    "source": "synthpose_acromion",
+    "centre_offset_fraction": 0.17,
+    "rule": "Both video shoulders are SynthPose acromion markers moved down the trunk axis by 0.17 shoulder widths to the joint centre (anatomical_points.shoulder_centres); the suit already uses joint centres. Provisional offset, not fitted to any take."
+  }
+}

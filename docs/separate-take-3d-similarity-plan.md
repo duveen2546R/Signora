@@ -1,6 +1,6 @@
 # Plan: 3D movement similarity for separately recorded performances
 
-Status: proposed, not implemented (2026-12-15). Revised from the first draft with fixes from the
+Status: implemented 2026-12-15 except SynthPose shoulder centres (F3: warning only); tested on synthetic bodies only. Revised from the first draft with fixes from the
 Hi / Three / Two findings.
 
 ## Goal and scope

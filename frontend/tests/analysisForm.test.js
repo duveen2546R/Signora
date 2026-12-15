@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { buildAnalysisOptions, buildEquivalenceOptions } from '../src/analysisForm.js'
+import { buildAnalysisOptions, buildEquivalenceOptions, buildSeparateOptions } from '../src/analysisForm.js'
 
 function input() {
   return {
@@ -114,4 +114,33 @@ test('the equivalence upload needs all three files, the confirmation and paired 
     const values = take(); change(values)
     assert.throws(() => buildEquivalenceOptions(values), message)
   }
+})
+
+function separateInput() {
+  return {
+    files: { video: { name: 'front.mp4', size: 300 }, oblique: { name: 'side.mov', size: 300 }, suit: { name: 'hi.fbx', size: 200 } },
+    action: ' Hi ', confirmed: true,
+    windows: { video: { start: '', end: '' }, suit: { start: '1', end: '4.5' }, baseline: { start: '', end: '' } },
+  }
+}
+
+test('3D movement similarity builds a separate-performance request with independent windows', () => {
+  assert.deepEqual(buildSeparateOptions(separateInput()), {
+    action: 'Hi', pairing_confirmed: true, recording_relationship: 'separate_repetitions', analysis_mode: 'separate_take_3d',
+    reference_view: 'front', tolerance_profile: 'replication', windows: { suit: [1, 4.5] }, calibration_phase: [0, 0.15], synchronization: {},
+  })
+})
+
+test('3D movement similarity needs both videos, the FBX, the confirmation and a complete repetition pair', () => {
+  const missing = separateInput(); delete missing.files.oblique
+  assert.throws(() => buildSeparateOptions(missing), /side video/)
+  assert.throws(() => buildSeparateOptions({ ...separateInput(), confirmed: false }), /separate performance/)
+  const half = separateInput(); half.files.baseline_front = { name: 'again.mp4', size: 10 }
+  assert.throws(() => buildSeparateOptions(half), /both its front and its side/)
+  const window = separateInput(); window.windows.video = { start: '3', end: '' }
+  assert.throws(() => buildSeparateOptions(window), /Video window/)
+  const orphan = separateInput(); orphan.windows.baseline = { start: '1', end: '2' }
+  assert.throws(() => buildSeparateOptions(orphan), /Repetition window/)
+  const full = separateInput(); full.files.baseline_front = { name: 'a.mp4', size: 10 }; full.files.baseline_side = { name: 'b.mp4', size: 10 }
+  assert.equal(buildSeparateOptions(full).analysis_mode, 'separate_take_3d')
 })

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { api } from '../api/client'
-import { EQUIVALENCE_SOURCES, SOURCES, TAKE_SOURCES, buildAnalysisOptions, buildEquivalenceOptions } from '../analysisForm'
+import { BASELINE_SOURCES, EQUIVALENCE_SOURCES, SEPARATE_SOURCES, SOURCES, TAKE_SOURCES, buildAnalysisOptions, buildEquivalenceOptions, buildSeparateOptions } from '../analysisForm'
 
 
 const STAGES = { queued: 'Waiting for the comparison to start…', inspecting: 'Checking files and recording clocks…', extracting: 'Tracking the joints in your video…', scoring: 'Comparing motion and preparing the report…' }
@@ -203,8 +203,76 @@ export function SingleTakeResult({ job }) {
   )
 }
 
+const CATEGORY_LABEL = { paths: 'Paths', posture: 'Posture', palm: 'Palm orientation', handshape: 'Handshape' }
+const pts = (value) => Number.isFinite(value) ? value.toFixed(1) : '—'
+const ptsRange = (pair) => Array.isArray(pair) && Number.isFinite(pair[0]) ? `${pts(pair[0])}–${pts(pair[1])}` : '—'
+const difference = (value, unit) => Number.isFinite(value) ? `${value.toFixed(unit === 'shoulder widths' ? 3 : 1)}${unit === 'deg' ? '°' : ` ${unit}`}` : '—'
+const totalText = (section) => section?.total !== null && section?.total !== undefined ? `${pts(section.total)} / 100` : section?.range ? `${ptsRange(section.range)} / 100` : 'Unavailable'
+
+export function SeparateTakeResult({ job }) {
+  const summary = job.summary
+  const section = summary.score
+  const artifacts = summary.artifacts ?? {}
+  const download = (name) => api.analysisFile(job.jobId, name, true)
+  if (!section) {
+    return <section className="analysis__results" aria-labelledby="results-heading">
+      <p className="analysis__eyebrow">{summary.performance_id} · 3D movement similarity</p>
+      <h2 id="results-heading">Review the inputs</h2>
+      <ProblemList problems={[summary.reason ?? 'These performances could not be scored.', ...(summary.warnings ?? [])]} />
+      <p className="hint">No score is shown: the cameras could not measure the movement well enough. Check that both videos show the whole sign, that the side phone is 60–90° to the side, and that the signer holds still before the sign.</p>
+    </section>
+  }
+  const items = summary.items ?? {}
+  const baseline = summary.baseline
+  return (
+    <section className="analysis__results" aria-labelledby="results-heading">
+      <div className="panel__head"><div><p className="analysis__eyebrow">{summary.performance_id} · separate performances</p><h2 id="results-heading">3D movement similarity</h2></div><span className="status">Exploratory</span></div>
+      <ProblemList problems={summary.review} />
+      <div className="analysis__metrics" style={{ gridTemplateColumns: '1fr' }}><div>
+        <span>Suit performance vs video performance</span>
+        <strong>{totalText(section)}</strong>
+        <small>{section.withheld ? `Total withheld: ${section.withheld}` : section.status === 'partial' ? 'Range: some measures could not be compared (they count 0 in the lower and full points in the upper bound)' : 'All measures compared'}</small>
+        {baseline?.baseline && <small>Signer's own repetition (video vs video): {totalText(baseline.baseline)}</small>}
+      </div></div>
+      <div className="analysis__metrics">{Object.entries(section.categories ?? {}).map(([key, category]) => <div key={key}>
+        <span>{CATEGORY_LABEL[key] ?? key}</span>
+        <strong>{category.missing > 0 ? ptsRange(category.range) : pts(category.earned)} / {category.points}</strong>
+        <small>{category.missing > 0 ? `${pts(category.missing)} points not measured` : 'complete'}</small>
+      </div>)}</div>
+      <div className="analysis__table-wrap"><table>
+        <thead><tr><th>Category</th><th>Measure</th><th>Difference</th><th>Coverage</th><th>Points</th><th>Note</th></tr></thead>
+        <tbody>{Object.entries(items).flatMap(([category, entries]) => Object.entries(entries).map(([name, item]) => <tr key={`${category}-${name}`}>
+          <td>{CATEGORY_LABEL[category] ?? category}</td><td>{itemName(name)}</td>
+          <td>{difference(item.rms, item.unit)}</td>
+          <td>{Number.isFinite(item.coverage) ? `${Math.round(item.coverage * 100)}%` : '—'}</td>
+          <td>{pts(section.categories?.[category]?.contributions?.[name])}</td>
+          <td>{item.reason ?? (item.noise_rms > 0 ? `video noise removed: ${difference(item.noise_rms, item.unit)}` : item.method ?? '')}</td>
+        </tr>))}</tbody>
+      </table></div>
+      <h3>Timing (not in the score)</h3>
+      <div className="analysis__table-wrap"><table>
+        <thead><tr><th>Performance</th><th>Duration</th><th>Movements</th><th>Holds</th></tr></thead>
+        <tbody>{Object.entries(summary.windows ?? {}).map(([label, entry]) => <tr key={label}><td>{label}</td><td>{Number.isFinite(entry.duration_s) ? `${entry.duration_s.toFixed(2)} s` : '—'}</td><td>{entry.movements ?? '—'}</td><td>{entry.holds ?? '—'}</td></tr>)}</tbody>
+      </table></div>
+      <h3>Sensitivity to the references</h3>
+      <div className="analysis__table-wrap"><table>
+        <thead><tr><th>References</th><th>Paths</th><th>Posture</th><th>Palm</th><th>Handshape</th><th>Score</th></tr></thead>
+        <tbody>{(summary.profiles ?? []).map((profile) => <tr key={profile.multiplier}>
+          <td>×{profile.multiplier}</td><td>{difference(profile.reference?.paths, 'shoulder widths')}</td><td>{difference(profile.reference?.posture, 'deg')}</td><td>{difference(profile.reference?.palm, 'deg')}</td><td>{difference(profile.reference?.handshape, 'deg')}</td>
+          <td>{totalText(profile)}</td>
+        </tr>)}</tbody>
+      </table></div>
+      {summary.warnings?.length > 0 && <details className="analysis__advanced"><summary>Corrections and warnings</summary><ul>{summary.warnings.map((warning, index) => <li key={index}>{warning}</li>)}</ul></details>}
+      {artifacts.figure && <figure className="analysis__figure"><img src={api.analysisFile(job.jobId, artifacts.figure)} alt="Posture angles of the video and suit performances at matched movement progress" style={{ width: '100%', height: 'auto' }} /></figure>}
+      <p className="hint">{summary.label ?? 'Exploratory movement similarity of two separate performances.'} It is not suit accuracy and not sign comprehension. References are provisional ({summary.configuration?.version}).</p>
+      <p>{artifacts.summary && <a className="button button--ghost" href={download(artifacts.summary)}>Download summary (JSON)</a>} {artifacts.phases_csv && <a className="button button--ghost" href={download(artifacts.phases_csv)}>Download per-phase CSV</a>}</p>
+    </section>
+  )
+}
+
 export function Result({ job }) {
   const summary = job.summary
+  if (summary.comparison_kind === 'separate_take_3d') return <SeparateTakeResult job={job} />
   if (summary.comparison_kind === 'single_take_equivalence' && summary.status === 'refused') {
     return <section className="analysis__results" aria-labelledby="results-heading">
       <p className="analysis__eyebrow">{summary.performance_id}</p>
@@ -411,6 +479,7 @@ export default function Analysis() {
   const [toleranceProfile, setToleranceProfile] = useState('replication')
   const [mode, setMode] = useState('equivalence')
   const [confirmed, setConfirmed] = useState(false)
+  const [separateWindows, setSeparateWindows] = useState({ video: { start: '', end: '' }, suit: { start: '', end: '' }, baseline: { start: '', end: '' } })
   const [focal35mm, setFocal35mm] = useState('')
   const [verifiedTiming, setVerifiedTiming] = useState(false)
   const [timing, setTiming] = useState(INITIAL_TIMING)
@@ -475,7 +544,10 @@ export default function Analysis() {
     setError(null)
     try {
       let options, upload
-      if (mode === 'equivalence') {
+      if (mode === 'separate') {
+        options = buildSeparateOptions({ files, action, confirmed, windows: separateWindows, focal35mm })
+        upload = Object.fromEntries(['suit', 'video', 'oblique', 'baseline_front', 'baseline_side'].filter((key) => files[key]).map((key) => [key, files[key]]))
+      } else if (mode === 'equivalence') {
         options = buildEquivalenceOptions({ files, action, confirmed, focal35mm })
         upload = Object.fromEntries(['suit', 'video', 'oblique', 'noise_front', 'noise_oblique'].filter((key) => files[key]).map((key) => [key, files[key]]))
       } else {
@@ -496,13 +568,32 @@ export default function Analysis() {
         <div className="analysis__intro"><h2>From recording to evidence.</h2><p>Test whether the suit agrees with a two-phone video of the same take, joint by joint, or compare one video with an FBX for movement similarity.</p></div>
         {readiness && !readiness.ready && <p className="error" role="alert">{readiness.message}</p>}
         <div className="analysis__modes" role="radiogroup" aria-label="Analysis type">
-          {[['equivalence', 'Statistical equivalence', 'Two videos + one FBX of the same take'], ['comparison', 'Movement comparison', 'One video + one FBX']].map(([value, title, detail]) => <label key={value} className={`analysis__mode${mode === value ? ' analysis__mode--active' : ''}`}>
-            <input type="radio" name="analysis-mode" value={value} checked={mode === value} disabled={!!busy} onChange={() => { setMode(value); setError(null) }} />
+          {[['equivalence', 'Statistical equivalence', 'Two videos + one FBX of the same take'], ['separate', '3D movement similarity', 'Two videos + one FBX of a separate performance'], ['comparison', 'Movement comparison', 'One video + one FBX']].map(([value, title, detail]) => <label key={value} className={`analysis__mode${mode === value ? ' analysis__mode--active' : ''}`}>
+            <input type="radio" name="analysis-mode" value={value} checked={mode === value} disabled={!!busy} onChange={() => { setMode(value); setConfirmed(false); setError(null) }} />
             <strong>{title}</strong><span>{detail}</span>
           </label>)}
         </div>
         <form onSubmit={submit}>
-          {mode === 'equivalence' ? <fieldset disabled={!!busy} className="analysis__form"><legend className="analysis__eyebrow">01 · Upload one take</legend>
+          {mode === 'separate' ? <fieldset disabled={!!busy} className="analysis__form"><legend className="analysis__eyebrow">01 · Upload two performances</legend>
+            <p className="hint">Film performance A with two phones (front and side) and record a separate performance B of the same sign with the suit. Each is analysed on its own; the movements are then matched by progress through the sign. Hold still for about a second before each sign.</p>
+            <label className="field">Sign name<input value={action} onChange={(e) => setAction(e.target.value)} maxLength={120} placeholder="For example: Hi" /></label>
+            <div className="analysis__uploads">{[...SEPARATE_SOURCES, ...BASELINE_SOURCES].map((source, index) => <div className="analysis__upload" key={source.key}>
+              <span className="analysis__number">0{index + 1}</span><h3>{source.title}</h3><p className="hint">{source.hint}</p>
+              <label className="field">Select the {source.label}<input type="file" accept={source.accept} onChange={(e) => selectFile(source.key, e.target.files?.[0] ?? null)} /></label>
+              {files[source.key] && <p className="analysis__filename">{files[source.key].name} · {(files[source.key].size / 1024 / 1024).toFixed(1)} MB</p>}
+            </div>)}</div>
+            <details className="analysis__advanced"><summary>Optional: trim each performance and focal length</summary>
+              {[['video', 'Video performance (front-video seconds)'], ['suit', 'Suit FBX (seconds)'], ['baseline', 'Repetition (its front-video seconds)']].map(([key, title]) => <div className="analysis__times" key={key}>
+                <label className="field">{title} — start<input type="number" min="0" step="0.01" value={separateWindows[key].start} onChange={(e) => setSeparateWindows((current) => ({ ...current, [key]: { ...current[key], start: e.target.value } }))} placeholder="Automatic" /></label>
+                <label className="field">end<input type="number" min="0" step="0.01" value={separateWindows[key].end} onChange={(e) => setSeparateWindows((current) => ({ ...current, [key]: { ...current[key], end: e.target.value } }))} placeholder="Automatic" /></label>
+              </div>)}
+              <label className="field">Phone focal length, 35 mm-equivalent<input type="number" min="8" max="300" step="0.1" value={focal35mm} onChange={(e) => setFocal35mm(e.target.value)} placeholder="Read from the video when available" /></label>
+            </details>
+            <label className="analysis__check"><input type="checkbox" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} /><span>The two videos show the same performance. The FBX shows a separate performance of the same sign.</span></label>
+            <p className="hint">Exploratory: this measures how similar two performances are, including the signer's own variation. It is not suit accuracy (use Statistical equivalence for that) and not sign comprehension.</p>
+            {error && <p className="error" role="alert">{error}</p>}
+            <div className="analysis__submit"><button className="button" type="submit" disabled={readiness && !readiness.ready}>{uploading ? 'Uploading recordings…' : 'Run 3D movement similarity'}</button><p className="hint">New videos take about an hour (keypoints and elbow points); videos analysed before are reused.</p></div>
+          </fieldset> : mode === 'equivalence' ? <fieldset disabled={!!busy} className="analysis__form"><legend className="analysis__eyebrow">01 · Upload one take</legend>
             <p className="hint">Upload the suit FBX and the two phone videos of the same performance. The videos and the FBX do not need to start together; they are synchronised automatically. Hold still for about a second before and after the sign: those frames measure the video’s own noise.</p>
             <label className="field">Sign name<input value={action} onChange={(e) => setAction(e.target.value)} maxLength={120} placeholder="For example: After — take 01" /></label>
             <div className="analysis__uploads">{TAKE_SOURCES.map((source, index) => <div className="analysis__upload" key={source.key}>

@@ -104,3 +104,38 @@ test('single-take results show the problems, the overall similarity score and ea
     await server.close()
   }
 })
+
+test('separate-performance results show the score or range, categories, sensitivity and a review state', async () => {
+  const server = await createServer({ server: { middlewareMode: true, watch: null, hmr: false, ws: false }, appType: 'custom' })
+  try {
+    const { Result } = await server.ssrLoadModule('/src/pages/Analysis.jsx')
+    const category = (earned, missing = 0) => ({ earned, missing, range: [earned, earned + missing], points: 25, contributions: { right_wrist: earned } })
+    const partial = { total: null, range: [63, 83], status: 'partial', multiplier: 1, reference: { paths: 0.25, posture: 15, palm: 15, handshape: 20 },
+      categories: { paths: category(20), posture: category(22), palm: category(21), handshape: category(0, 20) } }
+    const summary = {
+      performance_id: 'A very long sign name that still has to fit on a small screen', comparison_kind: 'separate_take_3d', status: 'ok',
+      score: partial, profiles: [{ ...partial, multiplier: 0.75 }, partial, { ...partial, multiplier: 1.25, range: [70, 88] }],
+      items: { paths: { right_wrist: { rms: 0.12, unit: 'shoulder widths', coverage: 0.97, noise_rms: 0.02 } }, handshape: { right_thumb_flexion: { rms: null, unit: 'deg', coverage: 0, reason: 'HaMeR is not installed here' } } },
+      windows: { video: { duration_s: 3.2, movements: 2, holds: 1 }, suit: { duration_s: 2.9, movements: 2, holds: 1 } },
+      baseline: { baseline: { total: 81.2 } }, warnings: ['top of shoulder'], label: 'Exploratory 3D movement similarity.',
+      artifacts: { summary: 'summary.json', phases_csv: 'separate_take_phases.csv', figure: 'separate_take_movement.png' },
+    }
+    const html = renderToStaticMarkup(createElement(Result, { job: { jobId: 'job', summary } }))
+    assert.match(html, /3D movement similarity/)
+    assert.match(html, /63\.0–83\.0 \/ 100/)
+    assert.match(html, /81\.2 \/ 100/)  // repetition baseline
+    assert.match(html, /Palm orientation/)
+    assert.match(html, /HaMeR is not installed here/)
+    assert.match(html, /×1\.25/)
+    assert.match(html, /separate_take_phases\.csv/)
+    assert.doesNotMatch(html, /EQUIVALENT/)  // no pass/fail badges
+
+    const review = renderToStaticMarkup(createElement(Result, { job: { jobId: 'job', summary: {
+      performance_id: 'Hi', comparison_kind: 'separate_take_3d', status: 'review', score: null, reason: 'Fewer than 50 confident keypoints', artifacts: {},
+    } } }))
+    assert.match(review, /Review the inputs/)
+    assert.match(review, /Fewer than 50 confident keypoints/)
+  } finally {
+    await server.close()
+  }
+})

@@ -64,7 +64,10 @@ class Options(BaseModel):
     recording_relationship: Literal[
         "same_performance", "separate_repetitions", "unknown"
     ] = "unknown"
-    windows: dict[Literal["suit", "non_suit", "video"], tuple[float, float]] = Field(
+    # None keeps the original behaviour; "separate_take_3d" compares a two-phone performance with an
+    # FBX of a separate performance of the same sign (app/validation/separate_take.py).
+    analysis_mode: Literal["separate_take_3d"] | None = None
+    windows: dict[Literal["suit", "non_suit", "video", "baseline"], tuple[float, float]] = Field(
         default_factory=dict
     )
     reference_view: Literal["automatic", "front"] = "automatic"
@@ -101,6 +104,13 @@ class Options(BaseModel):
             raise ValueError(
                 "Statistical equivalence compares the FBX with videos of the exact same performance."
             )
+        if self.analysis_mode == "separate_take_3d":
+            if self.recording_relationship != "separate_repetitions":
+                raise ValueError("3D movement similarity compares separate performances: choose separate repetitions.")
+            if self.tolerance_profile == "statistical_equivalence":
+                raise ValueError("Statistical equivalence needs the same performance; it is not available for separate performances.")
+        elif "baseline" in self.windows:
+            raise ValueError("A baseline window is only used by 3D movement similarity.")
         if self.calibration_phase[1] > 1:
             raise ValueError(
                 "Calibration interval must be within 0–100% of the action."
@@ -150,9 +160,12 @@ async def create_analysis(
     oblique_video: UploadFile | None = None,
     noise_front_video: UploadFile | None = None,
     noise_oblique_video: UploadFile | None = None,
+    baseline_reference_video: UploadFile | None = None,
+    baseline_oblique_video: UploadFile | None = None,
     options: str = Form("{}"),
 ):
-    uploads = (motioncapture_fbx, old_fbx, reference_video, oblique_video, noise_front_video, noise_oblique_video)
+    uploads = (motioncapture_fbx, old_fbx, reference_video, oblique_video, noise_front_video, noise_oblique_video,
+               baseline_reference_video, baseline_oblique_video)
     directory = None
     accepted = False
     try:
@@ -165,6 +178,15 @@ async def create_analysis(
                 error["msg"].removeprefix("Value error, ") for error in exc.errors()
             )
             raise HTTPException(400, message) from exc
+        if parsed.analysis_mode == "separate_take_3d":
+            if oblique_video is None:
+                raise HTTPException(400, "3D movement similarity needs the side video of the same performance as the front video.")
+            if old_fbx is not None or noise_front_video is not None or noise_oblique_video is not None:
+                raise HTTPException(400, "3D movement similarity takes one FBX and two videos (plus an optional repetition pair).")
+            if (baseline_reference_video is None) != (baseline_oblique_video is None):
+                raise HTTPException(400, "The repetition baseline needs both its front and its side video.")
+        elif baseline_reference_video is not None or baseline_oblique_video is not None:
+            raise HTTPException(400, "Repetition-baseline videos are only used by 3D movement similarity.")
         if parsed.tolerance_profile == "statistical_equivalence":
             if oblique_video is None:
                 raise HTTPException(400, "Statistical equivalence needs a second video of the same performance, 70–90° to the side (at least 30°).")
@@ -195,6 +217,8 @@ async def create_analysis(
             "oblique_video": "oblique" + suffix(oblique_video),
             "noise_front_video": "noise_front" + suffix(noise_front_video),
             "noise_oblique_video": "noise_oblique" + suffix(noise_oblique_video),
+            "baseline_reference_video": "baseline_reference" + suffix(baseline_reference_video),
+            "baseline_oblique_video": "baseline_oblique" + suffix(baseline_oblique_video),
         }
         videos = {".mp4", ".mov", ".m4v"}
         names = {}
@@ -205,6 +229,8 @@ async def create_analysis(
             (oblique_video, "oblique_video", videos, VIDEO_LIMIT),
             (noise_front_video, "noise_front_video", videos, VIDEO_LIMIT),
             (noise_oblique_video, "noise_oblique_video", videos, VIDEO_LIMIT),
+            (baseline_reference_video, "baseline_reference_video", videos, VIDEO_LIMIT),
+            (baseline_oblique_video, "baseline_oblique_video", videos, VIDEO_LIMIT),
         ):
             if upload is None:
                 del files[key]
@@ -271,6 +297,7 @@ def analysis_file(job_id: str, filename: str, download: bool = False):
         "summary.json",
         artifacts.get("single_take_plot"),
         artifacts.get("single_take_report"),
+        *((artifacts.get("phases_csv"), artifacts.get("figure")) if summary.get("comparison_kind") == "separate_take_3d" else ()),
         artifacts.get("trajectories_plot"),
         artifacts.get("angles_plot"),
         "manifest.json",

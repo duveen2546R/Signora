@@ -1,4 +1,4 @@
-"""Anatomical elbow centre from SynthPose, for the signing arm.
+"""Anatomical elbow and shoulder centres from SynthPose.
 
 RTMW's elbow keypoint sits away from the joint centre, and the offset is positional, so its angle
 error changes with arm posture and the pre-sign-hold angle offset cannot remove it. SynthPose
@@ -11,6 +11,14 @@ phone, where SynthPose's guesses failed the hold coverage; its wrist styloids di
 consistently across the two phones (0% of sign frames passed), so the wrist stays RTMW.
 Same person box (YOLOX) and the same six test-time augmentations as video_replicates; cached per
 video hash next to the RTMW cache.
+
+Shoulders: RTMW's shoulder keypoint is the top of the shoulder, not the glenohumeral joint centre
+the suit skeleton rotates about (sign 2: ~0.35 shoulder widths above it), so shoulder angles read
+about half the real elevation and the error changes with arm height. SynthPose's acromion markers
+(`lshoulder`, `rshoulder`) are a well-defined surface landmark; `shoulder_centres` then moves each
+one down the trunk axis by a fixed share of the shoulder width, a regression-style joint-centre
+offset of the kind used in clinical upper-limb models (e.g. Rab et al., Gait & Posture 2002). The
+share is a provisional setting, not fitted to any take.
 """
 
 from __future__ import annotations
@@ -30,9 +38,20 @@ from .video_replicates import ALL_JOINTS, AUGMENTATIONS, _box, _estimator, find_
 MODEL = "yonigozlan/synthpose-vitpose-huge-hf"
 CACHE_VERSION = 1
 MARKERS = ("lelbow", "melbow")  # lateral, medial epicondyle
+SHOULDER_MARKERS = ("shoulder",)  # acromion
+SHOULDER_CACHE_VERSION = 1
+SHOULDER_CENTRE_FRACTION = 0.17  # joint centre below the acromion, as a share of the shoulder width
 
 
-def _extract(video: Path, augmentations, progress=None) -> tuple[np.ndarray, np.ndarray]:
+def _elbow_label(side: str, marker: str) -> str:
+    return f"{side[0]}_{marker}"
+
+
+def _shoulder_label(side: str, marker: str) -> str:
+    return f"{side[0]}{marker}"
+
+
+def _extract(video: Path, augmentations, progress=None, markers=MARKERS, label=_elbow_label) -> tuple[np.ndarray, np.ndarray]:
     """(augmentations, frames, sides, markers, 2) pixels and (..., sides, markers) scores."""
     import cv2
     import torch
@@ -40,12 +59,12 @@ def _extract(video: Path, augmentations, progress=None) -> tuple[np.ndarray, np.
     try:
         from transformers import AutoProcessor, VitPoseForPoseEstimation
     except ImportError as exc:
-        raise ValidationError("The SynthPose elbow needs transformers with ViTPose support.") from exc
+        raise ValidationError("SynthPose needs transformers with ViTPose support.") from exc
     device = "mps" if torch.backends.mps.is_available() else "cuda" if torch.cuda.is_available() else "cpu"
     processor = AutoProcessor.from_pretrained(MODEL)
     model = VitPoseForPoseEstimation.from_pretrained(MODEL).to(device).eval()
     labels = [model.config.id2label[i] for i in range(len(model.config.id2label))]
-    index = {(side, marker): labels.index(f"{side[0]}_{marker}") for side in ("left", "right") for marker in MARKERS}
+    index = {(side, marker): labels.index(label(side, marker)) for side in ("left", "right") for marker in markers}
     detector = _estimator()
     capture = cv2.VideoCapture(str(video))
     width, height = int(capture.get(cv2.CAP_PROP_FRAME_WIDTH)), int(capture.get(cv2.CAP_PROP_FRAME_HEIGHT))
@@ -56,8 +75,8 @@ def _extract(video: Path, augmentations, progress=None) -> tuple[np.ndarray, np.
         ok, frame = capture.read()
         if not ok:
             break
-        p = np.full((len(augmentations), 2, len(MARKERS), 2), np.nan)
-        s = np.zeros((len(augmentations), 2, len(MARKERS)))
+        p = np.full((len(augmentations), 2, len(markers), 2), np.nan)
+        s = np.zeros((len(augmentations), 2, len(markers)))
         boxes = np.asarray(detector.det_model(frame), dtype=float).reshape(-1, 4)
         if len(boxes):
             box = boxes[np.argmax((boxes[:, 2] - boxes[:, 0]) * (boxes[:, 3] - boxes[:, 1]))]
@@ -78,7 +97,7 @@ def _extract(video: Path, augmentations, progress=None) -> tuple[np.ndarray, np.
                 for (a, _), result in zip(group, processor.post_process_pose_estimation(outputs, boxes=coco)[0]):
                     kp, sc = result["keypoints"].cpu().numpy(), result["scores"].cpu().numpy()
                     for k, side in enumerate(("left", "right")):
-                        for m, marker in enumerate(MARKERS):
+                        for m, marker in enumerate(markers):
                             # In the mirrored image the model sees the signer's right side as its left.
                             j = index[(("right", "left")[k] if mirror else side, marker)]
                             x, y = kp[j]
@@ -109,17 +128,35 @@ def synthpose_elbows(video: str | Path, *, replicates: int, cache_dir: str | Pat
     return {side: (points[:, :, k].mean(axis=2), scores[:, :, k].min(axis=2)) for k, side in enumerate(("left", "right"))}
 
 
-def apply_elbow(primary: View, replicates: tuple[View, ...], elbows: dict, side: str) -> tuple[View, tuple[View, ...]]:
-    """The views with `side`'s elbow moved to the SynthPose epicondyle midpoint.
+def synthpose_shoulders(video: str | Path, *, replicates: int, cache_dir: str | Path | None = None, progress=None) -> dict:
+    """Acromion markers {"left"|"right": ((augmentations, frames, 2) pixels, (augmentations, frames) scores)}.
+
+    Cached separately from the elbows (its own key and file prefix), so existing elbow caches stay valid.
+    """
+    video = Path(video)
+    augmentations = AUGMENTATIONS[: replicates + 1]
+    key = hashlib.sha256(json.dumps(["shoulder", SHOULDER_CACHE_VERSION, MODEL, sha256(video), augmentations]).encode()).hexdigest()[:16]
+    cache = find_cache(cache_dir, video.stem, f"synthpose-shoulder.{key}.npz")
+    if cache and cache.is_file():
+        data = np.load(cache)
+        points, scores = data["points"], data["scores"]
+    else:
+        points, scores = _extract(video, augmentations, progress, SHOULDER_MARKERS, _shoulder_label)
+        if cache:
+            save_cache(cache, points=points, scores=scores)
+    return {side: (points[:, :, k, 0], scores[:, :, k, 0]) for k, side in enumerate(("left", "right"))}
+
+
+def _replace_column(primary: View, replicates: tuple[View, ...], joint: str, points: np.ndarray, scores: np.ndarray):
+    """Views with one keypoint column replaced by SynthPose's.
 
     Scores are put on the view's own normalised confidence scale (95th percentile -> 1), like the
     RTMW columns, so the triangulation gates treat the new point alike.
     """
-    j = ALL_JOINTS.index(f"{side}_elbow")
-    points, scores = elbows[side]
+    j = ALL_JOINTS.index(joint)
     views = (primary, *replicates)
     if points.shape[1] != len(primary.times) or points.shape[0] < len(views):
-        raise ValidationError("The SynthPose elbow does not match the RTMW frames; delete the pose cache and re-run.")
+        raise ValidationError("The SynthPose points do not match the RTMW frames; delete the pose cache and re-run.")
     reference = scores[0][scores[0] > 0]
     scale = float(np.nanpercentile(reference, 95)) if reference.size else 1.0
     out = []
@@ -129,3 +166,41 @@ def apply_elbow(primary: View, replicates: tuple[View, ...], elbows: dict, side:
         confidence[:, j] = np.clip(np.nan_to_num(scores[a] / max(scale, 1e-6)), 0, 1)
         out.append(replace(view, uv=uv, confidence=confidence))
     return out[0], tuple(out[1:])
+
+
+def apply_elbow(primary: View, replicates: tuple[View, ...], elbows: dict, side: str) -> tuple[View, tuple[View, ...]]:
+    """The views with `side`'s elbow moved to the SynthPose epicondyle midpoint."""
+    return _replace_column(primary, replicates, f"{side}_elbow", *elbows[side])
+
+
+def apply_shoulders(primary: View, replicates: tuple[View, ...], shoulders: dict) -> tuple[View, tuple[View, ...]]:
+    """The views with both shoulder keypoints moved to SynthPose's acromion markers.
+
+    Both sides, because the trunk frame and every shoulder angle use the two shoulders together.
+    The 3D joint-centre offset is applied after triangulation (`shoulder_centres`).
+    """
+    for side in ("left", "right"):
+        primary, replicates = _replace_column(primary, replicates, f"{side}_shoulder", *shoulders[side])
+    return primary, replicates
+
+
+def shoulder_centres(xyz: np.ndarray, joints: tuple[str, ...], fraction: float = SHOULDER_CENTRE_FRACTION) -> np.ndarray:
+    """(frames, joints, 3) with both acromion points moved down the trunk axis to the joint centres.
+
+    Down = from the shoulder midpoint towards the hip midpoint, made perpendicular to the shoulder
+    line; the distance is `fraction` of that frame's shoulder width, so it is scale-free and works
+    in any frame or handedness. Both shoulders move alike, so the shoulder line (trunk twist) and
+    shoulder width are unchanged.
+    """
+    out = xyz.copy()
+    left, right = joints.index("left_shoulder"), joints.index("right_shoulder")
+    across = xyz[:, right] - xyz[:, left]
+    width = np.linalg.norm(across, axis=-1, keepdims=True)
+    lateral = across / np.where(width > 0, width, np.nan)
+    hips = (xyz[:, joints.index("left_hip")] + xyz[:, joints.index("right_hip")]) / 2
+    down = hips - (xyz[:, left] + xyz[:, right]) / 2
+    down = down - np.sum(down * lateral, axis=-1, keepdims=True) * lateral
+    down = down / np.linalg.norm(down, axis=-1, keepdims=True)
+    for column in (left, right):
+        out[:, column] = xyz[:, column] + fraction * width * down
+    return out

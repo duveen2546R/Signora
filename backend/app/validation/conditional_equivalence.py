@@ -977,6 +977,7 @@ def evaluate_conditional(
     bone_lengths: bool = False,
     position_offset: bool = False,
     focal_prior_sd: float = FOCAL_PRIOR_SD,
+    shoulder_centre_fraction: float | None = None,
     alpha: float = 0.05,
     seed: int = 20261029,
 ) -> dict:
@@ -1049,13 +1050,24 @@ def evaluate_conditional(
         if still.sum() < 10:
             raise ValidationError("Constant bone lengths need at least ten still frames of the rest pose in the video.")
     # Positional offset rule (joint_offsets.py): the shoulder points moved by their hold offsets.
-    adjust = None
+    # Shoulder joint-centre rule (anatomical_points.shoulder_centres): the views' shoulder columns are
+    # SynthPose acromion markers, moved down to the joint centres in 3D in every reconstruction
+    # (observed, Monte Carlo draws, replicates), before any positional offset.
+    adjusters = []
+    if shoulder_centre_fraction is not None:
+        from .anatomical_points import shoulder_centres
+
+        adjusters.append(lambda joints: shoulder_centres(joints, CASE_JOINTS, shoulder_centre_fraction))
     if position_offset:
         if hold is None:
             raise ValidationError("The positional offset rule needs the pre-sign hold (offset_rule pre_sign_hold).")
-
+        adjusters.append(lambda joints: apply_position_offsets(joints, fbx_xyz, hold)[0])
+    adjust = None
+    if adjusters:
         def adjust(video_joints: np.ndarray) -> np.ndarray:
-            return apply_position_offsets(video_joints, fbx_xyz, hold)[0]
+            for step in adjusters:
+                video_joints = step(video_joints)
+            return video_joints
 
     raw, observed_video = _measure(calibration.cameras, first.times, uv, confidence, motion, lag, fbx_angles, still, adjust)
     unmeasurable = {}
@@ -1478,7 +1490,8 @@ def evaluate_conditional(
             "window_s": [float(motion.times[start]), float(motion.times[stop - 1])],
             "offset_rule": offset_rule(),
             "rest_window_s": None if hold is None else [float(motion.times[hold.start]), float(motion.times[hold.stop - 1])],
-            "position_offsets": None if adjust is None else _position_offset_report(
+            "shoulder_centre_fraction": shoulder_centre_fraction,
+            "position_offsets": None if not position_offset else _position_offset_report(
                 _video_on_fbx_clock(calibration.cameras, first.times, uv, confidence, motion, lag, still), fbx_xyz, hold,
             ),
             "bone_lengths": None if still is None else _bone_length_report(

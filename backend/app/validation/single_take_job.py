@@ -25,7 +25,7 @@ from .multiview import FOCAL_PRIOR_SD, focal_from_35mm, intrinsics, lowpass, sig
 from .similarity import headline_text, similarity_section
 from .trials import sha256
 from .video_metadata import camera_metadata
-from .anatomical_points import apply_elbow, synthpose_elbows
+from .anatomical_points import apply_elbow, apply_shoulders, synthpose_elbows, synthpose_shoulders
 from .video_replicates import extract_replicated_views
 
 # Phone main cameras are ~26 mm-equivalent for photos; the 16:9 video crop and stabilisation
@@ -133,6 +133,21 @@ def elbow_point_rule(path=MARGINS_FILE) -> str | None:
     return rule
 
 
+def shoulder_point_rule(path=MARGINS_FILE) -> dict | None:
+    """Pre-registered shoulder point, or None (the default) for RTMW's top-of-shoulder keypoint.
+
+    {"source": "synthpose_acromion", "centre_offset_fraction": f}: both shoulders become SynthPose
+    acromion markers moved f shoulder widths down the trunk to the joint centre. Off unless added
+    to equivalence_margins.json in a commit made before the takes it applies to are analysed.
+    """
+    rule = json.loads(Path(path).read_text()).get("shoulder_point")
+    if rule is None:
+        return None
+    if rule.get("source") != "synthpose_acromion" or not 0 < float(rule.get("centre_offset_fraction", 0)) < 0.5:
+        raise ValidationError(f"Unknown shoulder point rule {rule!r}.")
+    return rule
+
+
 def camera_focals(front_video, oblique_video, focal_35mm=None) -> tuple[tuple[float, float], float, list]:
     """35 mm-equivalent focal per video, the focal prior's log-SD, and where each value came from.
 
@@ -229,6 +244,19 @@ def run_single_take(
                 front, front_reps = apply_elbow(front, front_reps, points, side)
             else:
                 oblique, oblique_reps = apply_elbow(oblique, oblique_reps, points, side)
+    shoulder_rule = shoulder_point_rule()
+    shoulder = None
+    if shoulder_rule:
+        # Pre-registered (when present): both shoulders at the joint centre below SynthPose's acromion.
+        for label, path in (("front", front_video), ("oblique", oblique_video)):
+            progress(f"Locating the shoulder joint centres with SynthPose ({label})...")
+            points = synthpose_shoulders(path, replicates=replicates, cache_dir=cache,
+                                         progress=lambda i, n: progress(f"  {label}: frame {i}/{n}") if i % 60 == 0 else None)
+            if label == "front":
+                front, front_reps = apply_shoulders(front, front_reps, points)
+            else:
+                oblique, oblique_reps = apply_shoulders(oblique, oblique_reps, points)
+        shoulder = {"model": "SynthPose (ViTPose-H) acromion", "centre_offset_fraction": float(shoulder_rule["centre_offset_fraction"])}
     K1 = intrinsics(*front.size, focal_from_35mm(focal[0], *front.size))
     K2 = intrinsics(*oblique.size, focal_from_35mm(focal[1], *oblique.size))
 
@@ -241,6 +269,7 @@ def run_single_take(
         "focal_source": focal_source,
         "focal_prior_sd": focal_prior_sd,
         "elbow_point": elbow,
+        "shoulder_point": shoulder,
         "focal_refined": refine_focal,
         "margins_deg": load_margins(),
         "primary_claim": primary_claim(),
@@ -251,6 +280,7 @@ def run_single_take(
             (front, oblique), noise, tuple(zip(front_reps, oblique_reps)), K1, K2, motion,
             still_s=still_s, refine_focal=refine_focal, draws=draws, secondary_draws=secondary_draws,
             bone_lengths=bone_lengths, position_offset=position_offset, focal_prior_sd=focal_prior_sd,
+            shoulder_centre_fraction=None if shoulder is None else shoulder["centre_offset_fraction"],
         )
     except ValidationError as exc:
         # A refused take has no verdict; record why, so the refusal is itself a reportable outcome.

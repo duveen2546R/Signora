@@ -106,3 +106,49 @@ export function buildAnalysisOptions({ files, action, pairing, relationship = 'u
   }
   return { action: action.trim() || 'Action comparison', pairing_confirmed: true, recording_relationship: relationship, reference_view: referenceView, tolerance_profile: toleranceProfile, windows: selectedWindows, calibration_phase: calibrationPhase, synchronization, ...(focal !== null ? { focal_35mm: focal } : {}) }
 }
+
+// 3D movement similarity: a two-phone performance and an FBX of a separate performance of the same
+// sign, plus an optional second two-phone performance as the signer's own repetition baseline.
+export const SEPARATE_SOURCES = [
+  { key: 'video', title: 'Front video', label: 'front video', accept: '.mp4,.mov,.m4v', limit: 250, required: true, hint: 'Performance A, phone facing the signer · up to 250 MB' },
+  { key: 'oblique', title: 'Side video', label: 'side video', accept: '.mp4,.mov,.m4v', limit: 250, required: true, hint: 'The same performance A from a second phone, 70–90° to the side' },
+  { key: 'suit', title: 'Suit FBX', label: 'suit FBX', accept: '.fbx', limit: 100, required: true, hint: 'A separate performance B of the same sign · up to 100 MB' },
+]
+export const BASELINE_SOURCES = [
+  { key: 'baseline_front', title: 'Repetition — front video (optional)', label: 'repetition front video', accept: '.mp4,.mov,.m4v', limit: 250, hint: 'A third performance C, same two phones: shows how much the signer varies' },
+  { key: 'baseline_side', title: 'Repetition — side video (optional)', label: 'repetition side video', accept: '.mp4,.mov,.m4v', limit: 250, hint: 'Performance C from the side phone' },
+]
+
+function readWindow(entry, title) {
+  if (!entry || (entry.start === '' && entry.end === '')) return null
+  if (entry.start === '' || entry.end === '') throw new Error(`${title}: enter both start and end, or leave both blank.`)
+  const start = Number(entry.start), end = Number(entry.end)
+  if (!Number.isFinite(start) || !Number.isFinite(end) || start < 0 || end <= start) throw new Error(`${title}: the end must be later than the start.`)
+  return [start, end]
+}
+
+export function buildSeparateOptions({ files, action, confirmed, windows = {}, focal35mm = '' }) {
+  for (const source of SEPARATE_SOURCES) {
+    if (!files[source.key]) throw new Error(`Select the ${source.label} to continue.`)
+    checkFile(source, files[source.key])
+  }
+  for (const source of BASELINE_SOURCES) if (files[source.key]) checkFile(source, files[source.key])
+  if (!files.baseline_front !== !files.baseline_side) throw new Error('The repetition baseline needs both its front and its side video.')
+  if (!confirmed) throw new Error('Confirm that the two videos show the same performance and the FBX shows a separate performance of the same sign.')
+  let focal = null
+  if (focal35mm !== '') {
+    focal = Number(focal35mm)
+    if (!Number.isFinite(focal) || focal <= 8 || focal >= 300) throw new Error('Enter a 35 mm-equivalent focal length between 8 and 300 mm, or leave it blank.')
+  }
+  const selected = {}
+  for (const [key, title] of [['video', 'Video window'], ['suit', 'FBX window'], ['baseline', 'Repetition window']]) {
+    const value = readWindow(windows[key], title)
+    if (value) selected[key] = value
+  }
+  if (selected.baseline && !files.baseline_front) throw new Error('Repetition window: upload the repetition videos or clear the window.')
+  return {
+    action: action.trim() || '3D movement similarity', pairing_confirmed: true, recording_relationship: 'separate_repetitions',
+    analysis_mode: 'separate_take_3d', reference_view: 'front', tolerance_profile: 'replication', windows: selected,
+    calibration_phase: [0, 0.15], synchronization: {}, ...(focal !== null ? { focal_35mm: focal } : {}),
+  }
+}

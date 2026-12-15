@@ -226,6 +226,62 @@ def take_problems(report: dict) -> list[str]:
     return problems
 
 
+def process_separate_take(directory: Path, options: dict, paths: dict, action_name: str) -> None:
+    """3D movement similarity of a two-phone performance and an FBX of a separate performance.
+
+    Never touches the same-take protocol (run_single_take, statistical equivalence). A take that
+    cannot be measured (sync, calibration, coverage) ends as a completed report with a review
+    message and no score; only unreadable files or crashes fail the job.
+    """
+    from app.validation.separate_take import SUMMARY, run_separate_take
+
+    if "oblique_video" not in paths:
+        raise ValidationError("3D movement similarity needs the side video of the same performance as the front video.")
+    results_dir = directory / "results"
+    if results_dir.exists():
+        import shutil
+        shutil.rmtree(results_dir)
+    results_dir.mkdir(parents=True)
+    stage = {"name": "extracting"}
+    lock = threading.Lock()
+    stopped = threading.Event()
+    write_status(directory, stage["name"])
+
+    def heartbeat() -> None:
+        while not stopped.wait(HEARTBEAT_S):
+            with lock:
+                if not stopped.is_set():
+                    write_status(directory, stage["name"])
+
+    def progress(message: str) -> None:
+        print(message, flush=True)
+        if message.startswith("Matching"):
+            with lock:
+                stage["name"] = "scoring"
+                write_status(directory, "scoring")
+
+    windows = {key: tuple(value) for key, value in (options.get("windows") or {}).items()}
+    beat = threading.Thread(target=heartbeat, daemon=True)
+    beat.start()
+    try:
+        run_separate_take(
+            paths["reference_video"], paths["oblique_video"], paths["suit_fbx"], results_dir,
+            sign=action_name, cache_dir=settings.pose_cache_dir, focal_35mm=options.get("focal_35mm"),
+            windows=windows, baseline_front=paths.get("baseline_reference_video"),
+            baseline_side=paths.get("baseline_oblique_video"), progress=progress,
+        )
+    except ValidationError as exc:
+        (results_dir / SUMMARY).write_text(json.dumps({
+            "performance_id": action_name, "comparison_kind": "separate_take_3d", "status": "review",
+            "exploratory": True, "reason": str(exc), "score": None, "artifacts": {"summary": SUMMARY},
+        }, indent=2))
+    finally:
+        with lock:
+            stopped.set()
+        beat.join()
+    write_status(directory, "done")
+
+
 def process_single_take(directory: Path, options: dict, paths: dict, action_name: str) -> None:
     from app.validation.preflight import preflight
     from app.validation.single_take_job import REFUSED, run_single_take
@@ -404,6 +460,9 @@ def process(directory: Path):
             )
     finally:
         capture.release()
+    if options.get("analysis_mode") == "separate_take_3d":
+        process_separate_take(directory, options, paths, action_name)
+        return
     if options.get("tolerance_profile") == "statistical_equivalence":
         process_single_take(directory, options, paths, action_name)
         return

@@ -414,3 +414,37 @@ it is reported but not primary. The whole-curve band never passed (frame-level v
 2–5°). Mean-interval coverage falls to ~0.73–0.79 when detector noise in motion exceeds the
 noise at rest (1.5×), the method's main untestable assumption; a noise recording that includes
 slow movement mitigates it.
+
+## SynthPose shoulder joint centre (pre-registered 2026-12-15)
+
+`single_take_job.shoulder_point_rule` reads `shoulder_point` from `equivalence_margins.json`
+(`{"source": "synthpose_acromion", "centre_offset_fraction": 0.17}`, added 2026-12-15). Confirmatory
+only for takes analysed after the commit that adds it; Hi, Three and Two were seen before, so applying
+it to them is exploratory. Both shoulders become SynthPose acromion markers moved
+down to the joint centre in every reconstruction (observed, Monte Carlo draws, replicates), via the
+same `adjust` hook as the positional offset rule. The 0.17 share is provisional (a clinical-model style
+offset), not fitted to Hi, Three or Two. Not yet run on any recording.
+
+## 3D movement similarity of separate performances (exploratory)
+
+Analysis page → *3D movement similarity*, `analysis_mode=separate_take_3d`, code in
+`app/validation/separate_take.py`, settings in `app/validation/separate_take_scoring.json`
+(`separate-take-3d-v1`, provisional references). Plan: `docs/separate-take-3d-similarity-plan.md`.
+
+- Inputs: front + side video of performance A, suit FBX of a separate performance B of the same sign,
+  optional front + side video of a third performance C (the signer's own repetition baseline).
+- Independence: `video_take` never sees the FBX and `suit_take` never sees a video; each finds its own
+  sign window, still hold, signing hand, held handshape, rest correction and noise model.
+- Matching: progress 0–100% by arm-path length while moving plus a fixed 5% per still hold, so speed
+  and hold length do not shift the match.
+- Score: four categories × 25 points (paths in shoulder widths, posture, palm orientation, HaMeR 3D
+  handshape), `similarity.score` per item; missing items give a range; sensitivity at ×0.75/×1/×1.25.
+  Video noise inflation is estimated (200 simulated re-measurements) and removed from each RMS.
+- Only the elbow angles are rest-corrected (each take against its own hold); shoulder angles are not.
+- Video shoulders are SynthPose acromion markers moved 0.17 shoulder widths down the trunk axis to the
+  joint centre (`anatomical_points.shoulder_centres`, setting `shoulder_point`); if SynthPose cannot run
+  the RTMW top-of-shoulder point is used with a warning. Adds ~30 min per new video (cached).
+- Verified only on synthetic bodies (`tests/test_separate_take.py`); not yet run on recordings, and no
+  genuine independent set has been reviewed. The brief's worked example (69.4 / 81.2 / 87.5) has not
+  been reproduced: its reference values are not in this repository. Never word the score as suit
+  accuracy: the signer's variation between performances is included.
