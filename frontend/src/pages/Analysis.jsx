@@ -204,9 +204,10 @@ export function SingleTakeResult({ job }) {
 }
 
 const CATEGORY_LABEL = { paths: 'Paths', posture: 'Posture', palm: 'Palm orientation', handshape: 'Handshape' }
+const PARAMETER_LABEL = { handshape: 'Handshape', location: 'Location', orientation: 'Orientation', movement: 'Movement' }
 const pts = (value) => Number.isFinite(value) ? value.toFixed(1) : '—'
 const ptsRange = (pair) => Array.isArray(pair) && Number.isFinite(pair[0]) ? `${pts(pair[0])}–${pts(pair[1])}` : '—'
-const difference = (value, unit) => Number.isFinite(value) ? `${value.toFixed(unit === 'shoulder widths' ? 3 : 1)}${unit === 'deg' ? '°' : ` ${unit}`}` : '—'
+const difference = (value, unit) => Number.isFinite(value) ? `${value.toFixed(unit === 'deg' ? 1 : 3)}${unit === 'deg' ? '°' : ` ${unit}`}` : '—'
 const totalText = (section) => section?.total !== null && section?.total !== undefined ? `${pts(section.total)} / 100` : section?.range ? `${ptsRange(section.range)} / 100` : 'Unavailable'
 
 export function SeparateTakeResult({ job }) {
@@ -224,10 +225,35 @@ export function SeparateTakeResult({ job }) {
   }
   const items = summary.items ?? {}
   const baseline = summary.baseline
+  const sign = summary.sign_parameters
   return (
     <section className="analysis__results" aria-labelledby="results-heading">
       <div className="panel__head"><div><p className="analysis__eyebrow">{summary.performance_id} · separate performances</p><h2 id="results-heading">3D movement similarity</h2></div><span className="status">Exploratory</span></div>
       <ProblemList problems={summary.review} />
+      {sign?.score && <>
+        <div className="analysis__metrics" style={{ gridTemplateColumns: '1fr' }}><div>
+          <span>Same sign? Handshape, location, orientation and movement in the main part of the sign</span>
+          <strong>{totalText(sign.score)}</strong>
+          <small>Only the main part counts: the move into and out of the sign, speed, timing and which joint moves first are left out, because two performances never match exactly.{sign.movement_applicable === false ? ' This sign holds still in its main part, so the score comes from handshape, location and orientation.' : ''}</small>
+          {baseline?.parameters?.score && <small>Signer's own repetition (video vs video): {totalText(baseline.parameters.score)}</small>}
+        </div></div>
+        <div className="analysis__metrics">{Object.entries(sign.score.categories ?? {}).map(([key, category]) => <div key={key}>
+          <span>{PARAMETER_LABEL[key] ?? key}</span>
+          <strong>{category.applicable === false ? 'Not applicable' : `${category.missing > 0 ? ptsRange(category.range) : pts(category.earned)} / ${category.points}`}</strong>
+          <small>{category.applicable === false ? 'no movement in the main part' : category.missing > 0 ? `${pts(category.missing)} points not measured` : 'complete'}</small>
+        </div>)}</div>
+        <div className="analysis__table-wrap"><table>
+          <thead><tr><th>Parameter</th><th>Measure</th><th>Difference</th><th>Points</th><th>Note</th></tr></thead>
+          <tbody>{Object.entries(sign.items ?? {}).flatMap(([category, entries]) => Object.entries(entries).map(([name, item]) => <tr key={`sign-${category}-${name}`}>
+            <td>{PARAMETER_LABEL[category] ?? category}</td><td>{itemName(name)}</td>
+            <td>{item.unit === 'share of the larger' && Number.isFinite(item.value) ? `${Math.round(item.value * 100)}%` : difference(item.value, item.unit)}</td>
+            <td>{pts(sign.score.categories?.[category]?.contributions?.[name])}</td>
+            <td>{item.reason ?? ''}</td>
+          </tr>))}</tbody>
+        </table></div>
+        {sign.notes?.length > 0 && <p className="hint">{sign.notes.join(' ')}</p>}
+        <h3>Frame-by-frame similarity (stricter: includes how the arm travels)</h3>
+      </>}
       <div className="analysis__metrics" style={{ gridTemplateColumns: '1fr' }}><div>
         <span>Suit performance vs video performance</span>
         <strong>{totalText(section)}</strong>
@@ -258,7 +284,7 @@ export function SeparateTakeResult({ job }) {
       <div className="analysis__table-wrap"><table>
         <thead><tr><th>References</th><th>Paths</th><th>Posture</th><th>Palm</th><th>Handshape</th><th>Score</th></tr></thead>
         <tbody>{(summary.profiles ?? []).map((profile) => <tr key={profile.multiplier}>
-          <td>×{profile.multiplier}</td><td>{difference(profile.reference?.paths, 'shoulder widths')}</td><td>{difference(profile.reference?.posture, 'deg')}</td><td>{difference(profile.reference?.palm, 'deg')}</td><td>{difference(profile.reference?.handshape, 'deg')}</td>
+          <td>×{profile.multiplier}</td><td>{difference(profile.reference?.paths, summary.configuration?.units?.paths ?? 'arm lengths')}</td><td>{difference(profile.reference?.posture, 'deg')}</td><td>{difference(profile.reference?.palm, 'deg')}</td><td>{difference(profile.reference?.handshape, 'deg')}</td>
           <td>{totalText(profile)}</td>
         </tr>)}</tbody>
       </table></div>

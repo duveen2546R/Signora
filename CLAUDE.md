@@ -87,7 +87,8 @@ Further rules added 2026-12-14 (confirmatory only for takes analysed after they 
 self-calibration had drifted to ~900 vs ~2,500 px on identical lenses), `offset_check` (pre- vs
 post-sign hold offset differing by more than half the margin → INCONCLUSIVE "offset unstable"),
 `elbow_point` = `synthpose_signing_arm` (`anatomical_points.py`: SynthPose epicondyle midpoint for the
-signing arm's elbow, cached as `<video>.synthpose.<key>.npz`; adds ~30 min per sign on Apple MPS).
+signing arm's elbow; one SynthPose pass returns elbows and shoulders together, cached as
+`<video>.synthpose-arms.<key>.npz` (older `.synthpose.` elbow caches are still read); ~35 min per new sign on Apple MPS).
 An inverted RMS interval (lower > upper) is INCONCLUSIVE with a reason, never NOT EQUIVALENT
 (bug fix: the ~190° right wrist on Hi and Three).
 `finger_protocol.comparison` = `hamer_3d` (2026-12-14): the HaMeR handshape is decided by
@@ -208,7 +209,11 @@ feeding `decision`):
 `app/validation/separate_take.py`, `separate_take_scoring.json`): two-phone video of one performance vs an FBX of a
 separate performance, each take analysed independently, matched by movement progress, 4 × 25 points, range for
 missing items, optional video-vs-video repetition baseline. Not suit accuracy; never uses the same-take protocol.
-Not yet run on recordings (see `backend/VALIDATION.md`).
+Headline = sign-parameter score over each take's own main part (handshape, location, orientation, and
+movement inside the main part; transitions, speed and coordination left out; no movement parameter for
+held signs, total rescaled to 100; a hand moves when its wrist travels ≥ 0.06 arm lengths or an arm angle swings ≥ 4°
+above 1.5 Hz, added after the man's Hi wave was missed); frame-by-frame score kept as detail. First real set `ValidationDataset2/Two`
+(man's video vs the woman's suit FBX): sign parameters 60/100, frame-by-frame 66/100 (`backend/VALIDATION.md`).
 SynthPose shoulder joint centres (`anatomical_points.synthpose_shoulders` + `shoulder_centres`, acromion moved
 0.17 shoulder widths down the trunk): on in the separate-take mode; for equivalence an optional `shoulder_point`
 rule pre-registered in `equivalence_margins.json` on 2026-12-15 (confirmatory only for takes analysed after that commit).

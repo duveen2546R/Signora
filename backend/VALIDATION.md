@@ -423,7 +423,41 @@ only for takes analysed after the commit that adds it; Hi, Three and Two were se
 it to them is exploratory. Both shoulders become SynthPose acromion markers moved
 down to the joint centre in every reconstruction (observed, Monte Carlo draws, replicates), via the
 same `adjust` hook as the positional offset rule. The 0.17 share is provisional (a clinical-model style
-offset), not fitted to Hi, Three or Two. Not yet run on any recording.
+offset), not fitted to Hi, Three or Two.
+
+Exploratory re-run on Hi, Three, Two (2026-12-16, `validation-results-shoulder/`, old results in
+`validation-results/`): right shoulder **abduction** improved (Two 11.5 → 3.8°, Three 11.7 → 6.0°,
+Hi 25.7 → 23.8°) but right shoulder **elevation**, the angle that stopped all three, did not (Two
+18.6 → 16.9°, Three 17.3 → 16.3°, Hi 18.0 → 20.7°), so every sign still stops at the shoulder group.
+Agreement score: Two 80.2 → 82.3, Three 67.6 → 66.3, Hi 69.4 → 69.4. Elevation and trunk twist are
+the angles that use the hips (trunk axis, hip line), and the far hip is often lost or misplaced by
+the side phone (rebuilt in 34–81% of the sign in the separate-take runs), so the remaining elevation
+error may come from the hips rather than the shoulder point (hypothesis, not tested).
+Bug fixed during the run: `shoulder_centres` lost the shoulder whenever a hip was missing; a frame
+without hips now borrows the trunk direction of its neighbours (regression test). Open issue: on Three
+one of the five pose replicates lost a hip through the whole pre-sign hold, so its elevation and
+trunk-twist offsets are undefined, the replicate check has no bounds, and the RMS-equivalent trunk
+twist (4.1°) turns INCONCLUSIVE, making the whole take INCONCLUSIVE (with the RTMW shoulders the
+calibration differed slightly and the hip held). Not changed: dropping a failed replicate would be a
+protocol change made after seeing the data.
+Hip hypothesis tested 2026-12-16 (diagnostic, scratch only): elevation and trunk twist measured
+against a fixed trunk axis (take-median hip offset from the shoulder midpoint, identically for suit and
+video) changed right shoulder elevation by ≤ 1.4° (Two 16.9 → 16.2°, Three 16.3 → 14.9°, Hi 20.7 →
+19.8°): the hips are **not** the cause (Three's trunk twist became EQUIVALENT again, confirming that its
+INCONCLUSIVE came from the lost replicate hip). The remaining error is a range difference: after the
+hold offset the video's right shoulder elevation covers only ~60% of the suit's change (Two 34° vs 50°,
+Three 37° vs 52°; slope 0.61–0.62; Hi 0.32), and the signing hand's largest disagreement is height
+(20–27 cm "up" vs 3–12 cm lateral/forward). The front phone sees height directly, so this points at
+the suit raising the upper arm further than the video sees, or at the video under-reading a raised
+arm. **Decided by the image-space overlay (2026-12-17, exploratory):** the suit projected onto each
+phone (camera fitted without the right arm) at peak elevation (suit 55–57°) lies on the real arm in
+the side view (elbow within ~3 cm, wrist ~4 cm; `validation-results-shoulder/{Two,Three}/image-space/
+peak_elevation_overlay.jpg`), and the image-plane right upper-arm direction agrees to 3–8° RMS in
+every view of all three signs (`validation-results/*/image-space/image_space.json`). The suit's arm
+direction therefore matches what each camera sees; the 16–20° elevation error is introduced by the
+two-view 3D reconstruction (board-free calibration, 48–61° baseline), which under-reads a forward-raised
+upper arm. The suit's upper-arm bone is also shorter than the signer's (suit elbow ~8 cm high in the
+hold), which does not affect angles.
 
 ## 3D movement similarity of separate performances (exploratory)
 
@@ -435,8 +469,47 @@ Analysis page → *3D movement similarity*, `analysis_mode=separate_take_3d`, co
   optional front + side video of a third performance C (the signer's own repetition baseline).
 - Independence: `video_take` never sees the FBX and `suit_take` never sees a video; each finds its own
   sign window, still hold, signing hand, held handshape, rest correction and noise model.
-- Matching: progress 0–100% by arm-path length while moving plus a fixed 5% per still hold, so speed
-  and hold length do not shift the match.
+- Matching: dynamic time warping on smoothed elbow/shoulder angles and paths (band 30%), 101 pairs
+  spread by movement, so speed and hold length do not shift the match.
+- Per take (no data from the other take): paths from the own shoulder in own-arm-length units (suit
+  and video shoulder placement and proportions differ: Two upper arm 0.41 vs 0.73 shoulder widths);
+  elbows, wrists and palms relative to the own still hold (palm definitions differed 27–50° at rest); a hip
+  the two phones disagree on is rebuilt from the rigid trunk.
+- First real take, `ValidationDataset2/Two` (new two-phone performance vs the suit's earlier Two.fbx):
+  **66 / 100** (paths 18.2, posture 19.7, palm 12.6, handshape 15.8; 58–73 across the ×0.75–×1.25
+  references; wrist deviation also corrected from each take's own hold).
+- **Sign-parameter score (headline, added 2026-12-15 after Two):** the four manual parameters per hand
+  over each take's own **main part** (signing hand at ≥80% of its furthest distance from rest):
+  handshape (HaMeR vs suit), location (wrist from the own shoulder, 0.15 arm lengths), palm orientation
+  (relative to the own hold, 20°) and movement **inside** the main part (motion faster than 1.5 Hz, edges
+  trimmed 0.2 s; size 25%, axis 20°). Approach, return, speed, timing and coordination are left out.
+  A sign that holds still in its main part in both takes has no movement parameter; the total is
+  rescaled from 75 to 100. Two (held sign; man's video vs woman's suit FBX, two signers): **60 / 100**
+  (handshape 15.8, location 16.1, orientation 12.8 of 25 each; 50–68 across ×0.75–×1.25);
+  frame-by-frame 66. Held-pose frames showed the gap is signer style (hand close to the body, palm
+  forward vs reaching forward, palm turned). The fixes above were made after seeing this take; the mode stays exploratory.
+  Same settings, run 2026-12-16 (both FBX are again the woman's earlier captures): **Three 62 / 100**
+  (handshape 18.2, location 14.7, orientation 13.6; 49–71; right pinky 67° apart; frame-by-frame
+  64–80) and **Hi 55 / 100** (handshape 17.7, location 8.8, orientation 15.4, movement 12.9; 45–63;
+  right hand 0.25 arm lengths away, right palm 27°, right thumb flexion 32°; frame-by-frame 68–80; side
+  phone only 48° from the front). The man waves about three times inside the main part, the suit
+  performance does not. **Arm-swing movement check (2026-12-16, after Hi):** the first run called Hi
+  "held" because the wave (~1.5 Hz) moved the wrist path 0.044 arm lengths, no more than the man's
+  still left hand's video noise (0.043). A hand now also counts as moving when an arm angle (shoulder
+  elevation/abduction, elbow, wrist deviation) swings ≥ 4° faster than 1.5 Hz inside the trimmed main
+  part (`still_angle`; every held performance read ≤ 2.6°, the Hi wave 6.6°). Movement items are the
+  swing size (share of the larger, 25%) and the joint pattern of the swing (angle between the two
+  takes' per-joint swing vectors, 20°; one-sided movement scores as 40°). Two and Three are unchanged.
+  **Repetition baseline, Two (2026-12-16):** the man recorded Two twice (`TwoFront1/Side1`,
+  `TwoFront2/Side2`). Sign parameters: man take 1 vs take 2 **92 / 100** (86–95; handshape 24.3,
+  location 20.6, orientation 23.9), suit vs take 1 **60** (50–68), suit vs take 2 **59** (49–68);
+  frame-by-frame 84–96 vs 66 and 67. The suit score is stable across video takes but well below the
+  signer's own repetition. The same items differ against both takes (right ring 38°, pinky 34°,
+  middle 17–18°, right palm 37°, thumbs 21–28°), i.e. a systematic difference between the woman's
+  suit performance and the man, not video noise. In the same-take analysis of the woman's Two the suit
+  matched her own video's HaMeR pinky to 5.1°, so the ring/pinky gap is most likely signer style; the
+  ~22° thumb matches the known glove thumb residual. Results: `ValidationDataset2/Two/results-take1-with-take2/`,
+  `results-take2/`.
 - Score: four categories × 25 points (paths in shoulder widths, posture, palm orientation, HaMeR 3D
   handshape), `similarity.score` per item; missing items give a range; sensitivity at ×0.75/×1/×1.25.
   Video noise inflation is estimated (200 simulated re-measurements) and removed from each RMS.
@@ -444,7 +517,6 @@ Analysis page → *3D movement similarity*, `analysis_mode=separate_take_3d`, co
 - Video shoulders are SynthPose acromion markers moved 0.17 shoulder widths down the trunk axis to the
   joint centre (`anatomical_points.shoulder_centres`, setting `shoulder_point`); if SynthPose cannot run
   the RTMW top-of-shoulder point is used with a warning. Adds ~30 min per new video (cached).
-- Verified only on synthetic bodies (`tests/test_separate_take.py`); not yet run on recordings, and no
-  genuine independent set has been reviewed. The brief's worked example (69.4 / 81.2 / 87.5) has not
+- Tested on synthetic bodies (`tests/test_separate_take.py`) and one real independent set (Two above). The brief's worked example (69.4 / 81.2 / 87.5) has not
   been reproduced: its reference values are not in this repository. Never word the score as suit
   accuracy: the signer's variation between performances is included.

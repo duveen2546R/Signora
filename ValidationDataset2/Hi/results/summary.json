@@ -1,0 +1,1260 @@
+{
+  "performance_id": "Hi",
+  "comparison_kind": "separate_take_3d",
+  "status": "ok",
+  "exploratory": true,
+  "label": "Exploratory 3D movement similarity of two separate performances of the same sign. Not suit accuracy and not sign comprehension: the signer's own variation between performances is included.",
+  "configuration": {
+    "version": "separate-take-3d-v1",
+    "status": "provisional",
+    "references": {
+      "paths": 0.25,
+      "posture": 15.0,
+      "palm": 15.0,
+      "handshape": 20.0
+    },
+    "units": {
+      "paths": "arm lengths",
+      "posture": "deg",
+      "palm": "deg",
+      "handshape": "deg"
+    },
+    "profiles": [
+      0.75,
+      1.0,
+      1.25
+    ],
+    "coverage": {
+      "min_fraction": 0.9
+    },
+    "rest_correction": [
+      "left_elbow_flexion",
+      "right_elbow_flexion",
+      "left_wrist_deviation",
+      "right_wrist_deviation"
+    ],
+    "unverified": "The worked example in the external brief (69.4, 81.2, 87.5) uses reference values not in this repository; it has not been reproduced."
+  },
+  "sources": {
+    "front_video": "1f7ce4c387c8904f68e57c2bc85f459ca508ea47c0649b4d491e29c611524f25",
+    "side_video": "bbe3fc42bc230953dbe566b2a0b72af4326bae39e7553791a2cbacc9459ab499",
+    "suit_fbx": "758c5e5277ff8489ecfd7def33f47dd817a33ed94c4261960571bce1c4dc1f58"
+  },
+  "windows": {
+    "video": {
+      "duration_s": 4.183,
+      "window_s": [
+        4.118,
+        8.287
+      ],
+      "holds": 1,
+      "movements": 1,
+      "hold_s": [
+        0.4
+      ],
+      "hold_frames": [
+        [
+          473,
+          497
+        ]
+      ]
+    },
+    "suit": {
+      "duration_s": 4.167,
+      "window_s": [
+        6.117,
+        10.267
+      ],
+      "holds": 1,
+      "movements": 2,
+      "hold_s": [
+        1.867
+      ],
+      "hold_frames": [
+        [
+          423,
+          535
+        ]
+      ]
+    }
+  },
+  "corrections": {
+    "video": {
+      "left_elbow_flexion": 17.968883233935994,
+      "right_elbow_flexion": 19.39818477742147,
+      "left_wrist_deviation": 2.5032863333271314,
+      "right_wrist_deviation": 14.274129576044645,
+      "left_hand": 130.23274736122974,
+      "right_hand": 113.24436905743879
+    },
+    "suit": {
+      "left_elbow_flexion": 5.021976254270355,
+      "right_elbow_flexion": 4.98351755029076,
+      "left_wrist_deviation": 19.877581862529283,
+      "right_wrist_deviation": 14.117244133346675,
+      "left_hand": 143.7182337329193,
+      "right_hand": 104.82683723474376
+    }
+  },
+  "diagnostics": {
+    "video": {
+      "view_lag_s": -1.5191471365156644,
+      "signing_hand": "right",
+      "elbow_point": "SynthPose epicondyle midpoint (right arm)",
+      "shoulder_point": "SynthPose acromion, joint centre 0.17 shoulder widths below",
+      "focal_35mm": [
+        28.002,
+        29.079
+      ],
+      "focal_source": [
+        "video metadata",
+        "video metadata"
+      ],
+      "triangulated_fraction": 0.9968332160450387,
+      "pairs": 1220,
+      "inlier_fraction": 1.0,
+      "reprojection_rms_px": 6.298265228550552,
+      "bone_length_cv": 0.03566414027921951,
+      "baseline_angle_deg": 48.49005357437123,
+      "hip_rebuilt_fraction": 0.3386454183266932,
+      "noise_px_median": 2.3642206237479257
+    },
+    "suit": {
+      "fps": 60.0,
+      "glitch_frames_trimmed": [
+        798
+      ]
+    }
+  },
+  "handshape": {
+    "video": {
+      "left": {
+        "status": "ok",
+        "method": "HaMeR 3D (front view)",
+        "held_found": false,
+        "frames": 15,
+        "values": {
+          "thumb_flexion": 9.567515835482975,
+          "thumb_opposition": 26.72139851680818,
+          "index_flexion": 45.738999828121315,
+          "middle_flexion": 44.35763926908611,
+          "ring_flexion": 39.081928318897134,
+          "pinky_flexion": 38.34181656854628
+        }
+      },
+      "right": {
+        "status": "ok",
+        "method": "HaMeR 3D (front view)",
+        "held_found": true,
+        "frames": 15,
+        "values": {
+          "thumb_flexion": 6.568538780871286,
+          "thumb_opposition": 17.18939219783094,
+          "index_flexion": 35.24376499681904,
+          "middle_flexion": 28.341405993747912,
+          "ring_flexion": 24.3136179689661,
+          "pinky_flexion": 33.8628378701924
+        }
+      }
+    },
+    "suit": {
+      "left": {
+        "status": "ok",
+        "method": "suit finger bones",
+        "values": {
+          "thumb_flexion": 34.61867090821317,
+          "thumb_opposition": 48.25786702381541,
+          "index_flexion": 42.64142330125769,
+          "middle_flexion": 41.08913554829031,
+          "ring_flexion": 34.95116861265468,
+          "pinky_flexion": 44.708050162010544
+        },
+        "held_found": false,
+        "frames": 250
+      },
+      "right": {
+        "status": "ok",
+        "method": "suit finger bones",
+        "values": {
+          "thumb_flexion": 38.18413125208806,
+          "thumb_opposition": 35.78147559734913,
+          "index_flexion": 26.8149205610708,
+          "middle_flexion": 19.900763453789523,
+          "ring_flexion": 10.445342525171535,
+          "pinky_flexion": 17.60724261569299
+        },
+        "held_found": true,
+        "frames": 132
+      }
+    }
+  },
+  "warnings": [
+    "video: a hip was rebuilt from the rest of the trunk in 34% of the sign (the two phones disagreed on where it is, usually the side phone's far hip)."
+  ],
+  "review": [],
+  "items": {
+    "paths": {
+      "left_wrist": {
+        "unit": "arm lengths",
+        "coverage": 1.0,
+        "raw_rms": 0.10661224251423823,
+        "rms": 0.10576017451906827,
+        "noise_rms": 0.013451979022098059,
+        "noise_corrected": true
+      },
+      "right_wrist": {
+        "unit": "arm lengths",
+        "coverage": 0.9702970297029703,
+        "raw_rms": 0.22548311379961825,
+        "rms": 0.22548311379961825,
+        "noise_rms": 0.0,
+        "noise_corrected": true
+      },
+      "left_elbow": {
+        "unit": "arm lengths",
+        "coverage": 1.0,
+        "raw_rms": 0.10099417162084134,
+        "rms": 0.10008561096237707,
+        "noise_rms": 0.013516404095308054,
+        "noise_corrected": true
+      },
+      "right_elbow": {
+        "unit": "arm lengths",
+        "coverage": 1.0,
+        "raw_rms": 0.3066776038877913,
+        "rms": 0.3041835667278127,
+        "noise_rms": 0.03903217210332195,
+        "noise_corrected": true
+      }
+    },
+    "posture": {
+      "left_elbow_flexion": {
+        "unit": "deg",
+        "coverage": 1.0,
+        "raw_rms": 2.6113799037765837,
+        "rms": 2.344027258820278,
+        "noise_rms": 1.1510174680497656,
+        "noise_corrected": true
+      },
+      "right_elbow_flexion": {
+        "unit": "deg",
+        "coverage": 0.9702970297029703,
+        "raw_rms": 16.192767004557215,
+        "rms": 16.054118940350396,
+        "noise_rms": 2.1144664369432506,
+        "noise_corrected": true
+      },
+      "left_shoulder_elevation": {
+        "unit": "deg",
+        "coverage": 1.0,
+        "raw_rms": 0.8376488022293321,
+        "rms": 0.7799207144826655,
+        "noise_rms": 0.3055800958784509,
+        "noise_corrected": true
+      },
+      "right_shoulder_elevation": {
+        "unit": "deg",
+        "coverage": 1.0,
+        "raw_rms": 10.851021486370305,
+        "rms": 10.79621600196238,
+        "noise_rms": 1.0892140912793313,
+        "noise_corrected": true
+      },
+      "left_shoulder_abduction": {
+        "unit": "deg",
+        "coverage": 1.0,
+        "raw_rms": 2.069138230565903,
+        "rms": 1.9216907919907755,
+        "noise_rms": 0.7670968108180751,
+        "noise_corrected": true
+      },
+      "right_shoulder_abduction": {
+        "unit": "deg",
+        "coverage": 1.0,
+        "raw_rms": 13.090209333591199,
+        "rms": 12.994914620567535,
+        "noise_rms": 1.576633883118798,
+        "noise_corrected": true
+      },
+      "left_wrist_deviation": {
+        "unit": "deg",
+        "coverage": 1.0,
+        "raw_rms": 1.1270566810775717,
+        "rms": 0.0,
+        "noise_rms": 1.5984162952807013,
+        "noise_corrected": true
+      },
+      "right_wrist_deviation": {
+        "unit": "deg",
+        "coverage": 0.9702970297029703,
+        "raw_rms": 6.615598105653032,
+        "rms": 6.300066024349888,
+        "noise_rms": 2.0187388103348574,
+        "noise_corrected": true
+      },
+      "trunk_twist": {
+        "unit": "deg",
+        "coverage": 1.0,
+        "raw_rms": 6.2381810185803905,
+        "rms": 6.079481136113513,
+        "noise_rms": 1.3981457492753149,
+        "noise_corrected": true
+      }
+    },
+    "palm": {
+      "left_hand": {
+        "unit": "deg",
+        "coverage": 1.0,
+        "raw_rms": 4.292717064848112,
+        "rms": 3.1979024807908853,
+        "noise_rms": 2.863710795836356,
+        "noise_corrected": true
+      },
+      "right_hand": {
+        "unit": "deg",
+        "coverage": 0.8514851485148515,
+        "raw_rms": 38.75570753265257,
+        "rms": null,
+        "reason": "Measured in 85% of the matched movement (90% needed)."
+      }
+    },
+    "handshape": {
+      "left_thumb_flexion": {
+        "unit": "deg",
+        "rms": 25.051155072730193,
+        "coverage": 1.0,
+        "method": "HaMeR 3D (front view) vs suit finger bones",
+        "raw_rms": 25.051155072730193
+      },
+      "left_thumb_opposition": {
+        "unit": "deg",
+        "rms": 21.53646850700723,
+        "coverage": 1.0,
+        "method": "HaMeR 3D (front view) vs suit finger bones",
+        "raw_rms": 21.53646850700723
+      },
+      "left_index_flexion": {
+        "unit": "deg",
+        "rms": 3.0975765268636266,
+        "coverage": 1.0,
+        "method": "HaMeR 3D (front view) vs suit finger bones",
+        "raw_rms": 3.0975765268636266
+      },
+      "left_middle_flexion": {
+        "unit": "deg",
+        "rms": 3.268503720795799,
+        "coverage": 1.0,
+        "method": "HaMeR 3D (front view) vs suit finger bones",
+        "raw_rms": 3.268503720795799
+      },
+      "left_ring_flexion": {
+        "unit": "deg",
+        "rms": 4.130759706242451,
+        "coverage": 1.0,
+        "method": "HaMeR 3D (front view) vs suit finger bones",
+        "raw_rms": 4.130759706242451
+      },
+      "left_pinky_flexion": {
+        "unit": "deg",
+        "rms": 6.3662335934642655,
+        "coverage": 1.0,
+        "method": "HaMeR 3D (front view) vs suit finger bones",
+        "raw_rms": 6.3662335934642655
+      },
+      "right_thumb_flexion": {
+        "unit": "deg",
+        "rms": 31.61559247121677,
+        "coverage": 1.0,
+        "method": "HaMeR 3D (front view) vs suit finger bones",
+        "raw_rms": 31.61559247121677
+      },
+      "right_thumb_opposition": {
+        "unit": "deg",
+        "rms": 18.592083399518188,
+        "coverage": 1.0,
+        "method": "HaMeR 3D (front view) vs suit finger bones",
+        "raw_rms": 18.592083399518188
+      },
+      "right_index_flexion": {
+        "unit": "deg",
+        "rms": 8.428844435748239,
+        "coverage": 1.0,
+        "method": "HaMeR 3D (front view) vs suit finger bones",
+        "raw_rms": 8.428844435748239
+      },
+      "right_middle_flexion": {
+        "unit": "deg",
+        "rms": 8.44064253995839,
+        "coverage": 1.0,
+        "method": "HaMeR 3D (front view) vs suit finger bones",
+        "raw_rms": 8.44064253995839
+      },
+      "right_ring_flexion": {
+        "unit": "deg",
+        "rms": 13.868275443794564,
+        "coverage": 1.0,
+        "method": "HaMeR 3D (front view) vs suit finger bones",
+        "raw_rms": 13.868275443794564
+      },
+      "right_pinky_flexion": {
+        "unit": "deg",
+        "rms": 16.25559525449941,
+        "coverage": 1.0,
+        "method": "HaMeR 3D (front view) vs suit finger bones",
+        "raw_rms": 16.25559525449941
+      }
+    }
+  },
+  "sign_parameters": {
+    "items": {
+      "handshape": {
+        "left_thumb_flexion": {
+          "value": 25.051155072730193,
+          "unit": "deg",
+          "reference": 20.0
+        },
+        "left_thumb_opposition": {
+          "value": 21.53646850700723,
+          "unit": "deg",
+          "reference": 20.0
+        },
+        "left_index_flexion": {
+          "value": 3.0975765268636266,
+          "unit": "deg",
+          "reference": 20.0
+        },
+        "left_middle_flexion": {
+          "value": 3.268503720795799,
+          "unit": "deg",
+          "reference": 20.0
+        },
+        "left_ring_flexion": {
+          "value": 4.130759706242451,
+          "unit": "deg",
+          "reference": 20.0
+        },
+        "left_pinky_flexion": {
+          "value": 6.3662335934642655,
+          "unit": "deg",
+          "reference": 20.0
+        },
+        "right_thumb_flexion": {
+          "value": 31.61559247121677,
+          "unit": "deg",
+          "reference": 20.0
+        },
+        "right_thumb_opposition": {
+          "value": 18.592083399518188,
+          "unit": "deg",
+          "reference": 20.0
+        },
+        "right_index_flexion": {
+          "value": 8.428844435748239,
+          "unit": "deg",
+          "reference": 20.0
+        },
+        "right_middle_flexion": {
+          "value": 8.44064253995839,
+          "unit": "deg",
+          "reference": 20.0
+        },
+        "right_ring_flexion": {
+          "value": 13.868275443794564,
+          "unit": "deg",
+          "reference": 20.0
+        },
+        "right_pinky_flexion": {
+          "value": 16.25559525449941,
+          "unit": "deg",
+          "reference": 20.0
+        }
+      },
+      "location": {
+        "left_hand": {
+          "value": 0.13598401355809162,
+          "unit": "arm lengths",
+          "reference": 0.15
+        },
+        "right_hand": {
+          "value": 0.25259117007449094,
+          "unit": "arm lengths",
+          "reference": 0.15
+        }
+      },
+      "orientation": {
+        "left_hand": {
+          "value": 5.232538867348112,
+          "unit": "deg",
+          "reference": 20.0
+        },
+        "right_hand": {
+          "value": 27.060470332891207,
+          "unit": "deg",
+          "reference": 20.0
+        }
+      },
+      "movement": {
+        "left_size": {
+          "value": 0.0,
+          "unit": "share of the larger",
+          "reference": 0.25
+        },
+        "left_joints": {
+          "value": 0.0,
+          "unit": "deg",
+          "reference": 20.0
+        },
+        "right_size": {
+          "value": 0.8162486570650466,
+          "unit": "share of the larger",
+          "reference": 0.25
+        },
+        "right_joints": {
+          "value": 40.0,
+          "unit": "deg",
+          "reference": 20.0
+        }
+      }
+    },
+    "notes": [
+      "The right hand moves in its main part in the video performance only."
+    ],
+    "movement_applicable": true,
+    "main_part": {
+      "video": {
+        "times_s": [
+          4.69,
+          6.89
+        ],
+        "frames": 133,
+        "signing_hand": "right"
+      },
+      "suit": {
+        "times_s": [
+          6.67,
+          9.3
+        ],
+        "frames": 159,
+        "signing_hand": "right"
+      }
+    },
+    "profiles": [
+      {
+        "multiplier": 0.75,
+        "categories": {
+          "handshape": {
+            "name": "Handshape",
+            "applicable": true,
+            "earned": 14.890209920690628,
+            "missing": 0.0,
+            "range": [
+              14.890209920690628,
+              14.890209920690628
+            ],
+            "points": 25,
+            "contributions": {
+              "left_thumb_flexion": 0.30139690074354336,
+              "left_thumb_opposition": 0.49912525077280273,
+              "left_index_flexion": 2.0226536941235462,
+              "left_middle_flexion": 2.015884763930377,
+              "left_ring_flexion": 1.976649880473413,
+              "left_pinky_flexion": 1.8388006873292868,
+              "right_thumb_flexion": 0.09581985311427416,
+              "right_thumb_opposition": 0.7182720530266313,
+              "right_index_flexion": 1.6738105819015374,
+              "right_middle_flexion": 1.6727846223921372,
+              "right_ring_flexion": 1.151965771153961,
+              "right_pinky_flexion": 0.9230458617291148
+            }
+          },
+          "location": {
+            "name": "Location",
+            "applicable": true,
+            "earned": 4.919934784183197,
+            "missing": 0.0,
+            "range": [
+              4.919934784183197,
+              4.919934784183197
+            ],
+            "points": 25,
+            "contributions": {
+              "left_hand": 4.5402992686508,
+              "right_hand": 0.3796355155323965
+            }
+          },
+          "orientation": {
+            "name": "Orientation",
+            "applicable": true,
+            "earned": 12.79868962928768,
+            "missing": 0.0,
+            "range": [
+              12.79868962928768,
+              12.79868962928768
+            ],
+            "points": 25,
+            "contributions": {
+              "left_hand": 11.488907313035302,
+              "right_hand": 1.3097823162523783
+            }
+          },
+          "movement": {
+            "name": "Movement",
+            "applicable": true,
+            "earned": 12.545221055118605,
+            "missing": 0.0,
+            "range": [
+              12.545221055118605,
+              12.545221055118605
+            ],
+            "points": 25,
+            "contributions": {
+              "left_size": 6.25,
+              "left_joints": 6.25,
+              "right_size": 1.2328932700901672e-05,
+              "right_joints": 0.04520872618590286
+            }
+          }
+        },
+        "out_of": 100.0,
+        "scale": 1.0,
+        "total": 45.1540553892801,
+        "range": [
+          45.1540553892801,
+          45.1540553892801
+        ],
+        "status": "complete"
+      },
+      {
+        "multiplier": 1.0,
+        "categories": {
+          "handshape": {
+            "name": "Handshape",
+            "applicable": true,
+            "earned": 17.700859608803146,
+            "missing": 0.0,
+            "range": [
+              17.700859608803146,
+              17.700859608803146
+            ],
+            "points": 25,
+            "contributions": {
+              "left_thumb_flexion": 0.7022189152462923,
+              "left_thumb_opposition": 0.9326094798526782,
+              "left_index_flexion": 2.048980477012681,
+              "left_middle_flexion": 2.0451205670510118,
+              "left_ring_flexion": 2.022634651857747,
+              "left_pinky_flexion": 1.942037910192657,
+              "right_thumb_flexion": 0.36857483334289365,
+              "right_thumb_opposition": 1.1445097682866696,
+              "right_index_flexion": 1.842009041288441,
+              "right_middle_flexion": 1.8413738618355535,
+              "right_ring_flexion": 1.4928518804987179,
+              "right_pinky_flexion": 1.3179382223378042
+            }
+          },
+          "location": {
+            "name": "Location",
+            "applicable": true,
+            "earned": 8.822468220458543,
+            "missing": 0.0,
+            "range": [
+              8.822468220458543,
+              8.822468220458543
+            ],
+            "points": 25,
+            "contributions": {
+              "left_hand": 7.07144471844442,
+              "right_hand": 1.7510235020141232
+            }
+          },
+          "orientation": {
+            "name": "Orientation",
+            "applicable": true,
+            "earned": 15.43495556144784,
+            "missing": 0.0,
+            "range": [
+              15.43495556144784,
+              15.43495556144784
+            ],
+            "points": 25,
+            "contributions": {
+              "left_hand": 11.920786611433208,
+              "right_hand": 3.5141689500146316
+            }
+          },
+          "movement": {
+            "name": "Movement",
+            "applicable": true,
+            "earned": 12.894487274094564,
+            "missing": 0.0,
+            "range": [
+              12.894487274094564,
+              12.894487274094564
+            ],
+            "points": 25,
+            "contributions": {
+              "left_size": 6.25,
+              "left_joints": 6.25,
+              "right_size": 0.003862274094563287,
+              "right_joints": 0.390625
+            }
+          }
+        },
+        "out_of": 100.0,
+        "scale": 1.0,
+        "total": 54.85277066480409,
+        "range": [
+          54.85277066480409,
+          54.85277066480409
+        ],
+        "status": "complete"
+      },
+      {
+        "multiplier": 1.25,
+        "categories": {
+          "handshape": {
+            "name": "Handshape",
+            "applicable": true,
+            "earned": 19.63573558300649,
+            "missing": 0.0,
+            "range": [
+              19.63573558300649,
+              19.63573558300649
+            ],
+            "points": 25,
+            "contributions": {
+              "left_thumb_flexion": 1.0387130062090053,
+              "left_thumb_opposition": 1.2455496470038023,
+              "left_index_flexion": 2.061281756844229,
+              "left_middle_flexion": 2.058795740084564,
+              "left_ring_flexion": 2.0442797104447807,
+              "left_pinky_flexion": 1.9917649459890767,
+              "right_thumb_flexion": 0.6875900577598135,
+              "right_thumb_opposition": 1.419938834027093,
+              "right_index_flexion": 1.9254838457831418,
+              "right_middle_flexion": 1.9250588824140553,
+              "right_ring_flexion": 1.6831540059012817,
+              "right_pinky_flexion": 1.5541251505456486
+            }
+          },
+          "location": {
+            "name": "Location",
+            "applicable": true,
+            "earned": 12.234055219186118,
+            "missing": 0.0,
+            "range": [
+              12.234055219186118,
+              12.234055219186118
+            ],
+            "points": 25,
+            "contributions": {
+              "left_hand": 8.681061262540915,
+              "right_hand": 3.5529939566452025
+            }
+          },
+          "orientation": {
+            "name": "Orientation",
+            "applicable": true,
+            "earned": 17.67513671208362,
+            "missing": 0.0,
+            "range": [
+              17.67513671208362,
+              17.67513671208362
+            ],
+            "points": 25,
+            "contributions": {
+              "left_hand": 12.126144791690963,
+              "right_hand": 5.548991920392655
+            }
+          },
+          "movement": {
+            "name": "Movement",
+            "applicable": true,
+            "earned": 13.615067128567125,
+            "missing": 0.0,
+            "range": [
+              13.615067128567125,
+              13.615067128567125
+            ],
+            "points": 25,
+            "contributions": {
+              "left_size": 6.25,
+              "left_joints": 6.25,
+              "right_size": 0.055219997748631136,
+              "right_joints": 1.0598471308184931
+            }
+          }
+        },
+        "out_of": 100.0,
+        "scale": 1.0,
+        "total": 63.15999464284335,
+        "range": [
+          63.15999464284335,
+          63.15999464284335
+        ],
+        "status": "complete"
+      }
+    ],
+    "score": {
+      "multiplier": 1.0,
+      "categories": {
+        "handshape": {
+          "name": "Handshape",
+          "applicable": true,
+          "earned": 17.700859608803146,
+          "missing": 0.0,
+          "range": [
+            17.700859608803146,
+            17.700859608803146
+          ],
+          "points": 25,
+          "contributions": {
+            "left_thumb_flexion": 0.7022189152462923,
+            "left_thumb_opposition": 0.9326094798526782,
+            "left_index_flexion": 2.048980477012681,
+            "left_middle_flexion": 2.0451205670510118,
+            "left_ring_flexion": 2.022634651857747,
+            "left_pinky_flexion": 1.942037910192657,
+            "right_thumb_flexion": 0.36857483334289365,
+            "right_thumb_opposition": 1.1445097682866696,
+            "right_index_flexion": 1.842009041288441,
+            "right_middle_flexion": 1.8413738618355535,
+            "right_ring_flexion": 1.4928518804987179,
+            "right_pinky_flexion": 1.3179382223378042
+          }
+        },
+        "location": {
+          "name": "Location",
+          "applicable": true,
+          "earned": 8.822468220458543,
+          "missing": 0.0,
+          "range": [
+            8.822468220458543,
+            8.822468220458543
+          ],
+          "points": 25,
+          "contributions": {
+            "left_hand": 7.07144471844442,
+            "right_hand": 1.7510235020141232
+          }
+        },
+        "orientation": {
+          "name": "Orientation",
+          "applicable": true,
+          "earned": 15.43495556144784,
+          "missing": 0.0,
+          "range": [
+            15.43495556144784,
+            15.43495556144784
+          ],
+          "points": 25,
+          "contributions": {
+            "left_hand": 11.920786611433208,
+            "right_hand": 3.5141689500146316
+          }
+        },
+        "movement": {
+          "name": "Movement",
+          "applicable": true,
+          "earned": 12.894487274094564,
+          "missing": 0.0,
+          "range": [
+            12.894487274094564,
+            12.894487274094564
+          ],
+          "points": 25,
+          "contributions": {
+            "left_size": 6.25,
+            "left_joints": 6.25,
+            "right_size": 0.003862274094563287,
+            "right_joints": 0.390625
+          }
+        }
+      },
+      "out_of": 100.0,
+      "scale": 1.0,
+      "total": 54.85277066480409,
+      "range": [
+        54.85277066480409,
+        54.85277066480409
+      ],
+      "status": "complete"
+    }
+  },
+  "score": {
+    "multiplier": 1.0,
+    "reference": {
+      "paths": 0.25,
+      "posture": 15.0,
+      "palm": 15.0,
+      "handshape": 20.0
+    },
+    "categories": {
+      "paths": {
+        "name": "Paths",
+        "earned": 16.909864039077245,
+        "missing": 0.0,
+        "range": [
+          16.909864039077245,
+          16.909864039077245
+        ],
+        "points": 25,
+        "contributions": {
+          "left_wrist": 5.520859006356806,
+          "right_wrist": 3.556292616772298,
+          "left_elbow": 5.592844105935495,
+          "right_elbow": 2.2398683100126453
+        }
+      },
+      "posture": {
+        "name": "Posture",
+        "earned": 20.811293571756757,
+        "missing": 0.0,
+        "range": [
+          20.811293571756757,
+          20.811293571756757
+        ],
+        "points": 25,
+        "contributions": {
+          "left_elbow_flexion": 2.731155295742507,
+          "right_elbow_flexion": 1.2556579151006313,
+          "left_shoulder_elevation": 2.7725774046392155,
+          "right_shoulder_elevation": 1.9397818150973416,
+          "left_shoulder_abduction": 2.7463553729426815,
+          "right_shoulder_abduction": 1.6510772316994327,
+          "left_wrist_deviation": 2.7777777777777777,
+          "right_wrist_deviation": 2.4580725388792146,
+          "trunk_twist": 2.4788382198779546
+        }
+      },
+      "palm": {
+        "name": "Palm orientation",
+        "earned": 12.112331761774987,
+        "missing": 12.5,
+        "range": [
+          12.112331761774987,
+          24.61233176177499
+        ],
+        "points": 25,
+        "contributions": {
+          "left_hand": 12.112331761774987,
+          "right_hand": null
+        }
+      },
+      "handshape": {
+        "name": "Handshape",
+        "earned": 17.700859608803146,
+        "missing": 0.0,
+        "range": [
+          17.700859608803146,
+          17.700859608803146
+        ],
+        "points": 25,
+        "contributions": {
+          "left_thumb_flexion": 0.7022189152462923,
+          "left_thumb_opposition": 0.9326094798526782,
+          "left_index_flexion": 2.048980477012681,
+          "left_middle_flexion": 2.0451205670510118,
+          "left_ring_flexion": 2.022634651857747,
+          "left_pinky_flexion": 1.942037910192657,
+          "right_thumb_flexion": 0.36857483334289365,
+          "right_thumb_opposition": 1.1445097682866696,
+          "right_index_flexion": 1.842009041288441,
+          "right_middle_flexion": 1.8413738618355535,
+          "right_ring_flexion": 1.4928518804987179,
+          "right_pinky_flexion": 1.3179382223378042
+        }
+      }
+    },
+    "total": null,
+    "range": [
+      67.53434898141214,
+      80.03434898141214
+    ],
+    "status": "partial"
+  },
+  "profiles": [
+    {
+      "multiplier": 0.75,
+      "reference": {
+        "paths": 0.1875,
+        "posture": 11.25,
+        "palm": 11.25,
+        "handshape": 15.0
+      },
+      "categories": {
+        "paths": {
+          "name": "Paths",
+          "earned": 13.444970093314277,
+          "missing": 0.0,
+          "range": [
+            13.444970093314277,
+            13.444970093314277
+          ],
+          "points": 25,
+          "contributions": {
+            "left_wrist": 5.013085975713761,
+            "right_wrist": 2.29368248765646,
+            "left_elbow": 5.129877964029389,
+            "right_elbow": 1.0083236659146684
+          }
+        },
+        "posture": {
+          "name": "Posture",
+          "earned": 18.71363852368244,
+          "missing": 0.0,
+          "range": [
+            18.71363852368244,
+            18.71363852368244
+          ],
+          "points": 25,
+          "contributions": {
+            "left_elbow_flexion": 2.6954350401361684,
+            "right_elbow_flexion": 0.677131805748367,
+            "left_shoulder_elevation": 2.7685394018312843,
+            "right_shoulder_elevation": 1.4671098302055625,
+            "left_shoulder_abduction": 2.7221616761764706,
+            "right_shoulder_abduction": 1.1016508378985392,
+            "left_wrist_deviation": 2.7777777777777777,
+            "right_wrist_deviation": 2.2350771255922983,
+            "trunk_twist": 2.2687550283159705
+          }
+        },
+        "palm": {
+          "name": "Palm orientation",
+          "earned": 11.819143451107362,
+          "missing": 12.5,
+          "range": [
+            11.819143451107362,
+            24.31914345110736
+          ],
+          "points": 25,
+          "contributions": {
+            "left_hand": 11.819143451107362,
+            "right_hand": null
+          }
+        },
+        "handshape": {
+          "name": "Handshape",
+          "earned": 14.890209920690628,
+          "missing": 0.0,
+          "range": [
+            14.890209920690628,
+            14.890209920690628
+          ],
+          "points": 25,
+          "contributions": {
+            "left_thumb_flexion": 0.30139690074354336,
+            "left_thumb_opposition": 0.49912525077280273,
+            "left_index_flexion": 2.0226536941235462,
+            "left_middle_flexion": 2.015884763930377,
+            "left_ring_flexion": 1.976649880473413,
+            "left_pinky_flexion": 1.8388006873292868,
+            "right_thumb_flexion": 0.09581985311427416,
+            "right_thumb_opposition": 0.7182720530266313,
+            "right_index_flexion": 1.6738105819015374,
+            "right_middle_flexion": 1.6727846223921372,
+            "right_ring_flexion": 1.151965771153961,
+            "right_pinky_flexion": 0.9230458617291148
+          }
+        }
+      },
+      "total": null,
+      "range": [
+        58.86796198879471,
+        71.3679619887947
+      ],
+      "status": "partial"
+    },
+    {
+      "multiplier": 1.0,
+      "reference": {
+        "paths": 0.25,
+        "posture": 15.0,
+        "palm": 15.0,
+        "handshape": 20.0
+      },
+      "categories": {
+        "paths": {
+          "name": "Paths",
+          "earned": 16.909864039077245,
+          "missing": 0.0,
+          "range": [
+            16.909864039077245,
+            16.909864039077245
+          ],
+          "points": 25,
+          "contributions": {
+            "left_wrist": 5.520859006356806,
+            "right_wrist": 3.556292616772298,
+            "left_elbow": 5.592844105935495,
+            "right_elbow": 2.2398683100126453
+          }
+        },
+        "posture": {
+          "name": "Posture",
+          "earned": 20.811293571756757,
+          "missing": 0.0,
+          "range": [
+            20.811293571756757,
+            20.811293571756757
+          ],
+          "points": 25,
+          "contributions": {
+            "left_elbow_flexion": 2.731155295742507,
+            "right_elbow_flexion": 1.2556579151006313,
+            "left_shoulder_elevation": 2.7725774046392155,
+            "right_shoulder_elevation": 1.9397818150973416,
+            "left_shoulder_abduction": 2.7463553729426815,
+            "right_shoulder_abduction": 1.6510772316994327,
+            "left_wrist_deviation": 2.7777777777777777,
+            "right_wrist_deviation": 2.4580725388792146,
+            "trunk_twist": 2.4788382198779546
+          }
+        },
+        "palm": {
+          "name": "Palm orientation",
+          "earned": 12.112331761774987,
+          "missing": 12.5,
+          "range": [
+            12.112331761774987,
+            24.61233176177499
+          ],
+          "points": 25,
+          "contributions": {
+            "left_hand": 12.112331761774987,
+            "right_hand": null
+          }
+        },
+        "handshape": {
+          "name": "Handshape",
+          "earned": 17.700859608803146,
+          "missing": 0.0,
+          "range": [
+            17.700859608803146,
+            17.700859608803146
+          ],
+          "points": 25,
+          "contributions": {
+            "left_thumb_flexion": 0.7022189152462923,
+            "left_thumb_opposition": 0.9326094798526782,
+            "left_index_flexion": 2.048980477012681,
+            "left_middle_flexion": 2.0451205670510118,
+            "left_ring_flexion": 2.022634651857747,
+            "left_pinky_flexion": 1.942037910192657,
+            "right_thumb_flexion": 0.36857483334289365,
+            "right_thumb_opposition": 1.1445097682866696,
+            "right_index_flexion": 1.842009041288441,
+            "right_middle_flexion": 1.8413738618355535,
+            "right_ring_flexion": 1.4928518804987179,
+            "right_pinky_flexion": 1.3179382223378042
+          }
+        }
+      },
+      "total": null,
+      "range": [
+        67.53434898141214,
+        80.03434898141214
+      ],
+      "status": "partial"
+    },
+    {
+      "multiplier": 1.25,
+      "reference": {
+        "paths": 0.3125,
+        "posture": 18.75,
+        "palm": 18.75,
+        "handshape": 25.0
+      },
+      "categories": {
+        "paths": {
+          "name": "Paths",
+          "earned": 19.191576350923754,
+          "missing": 0.0,
+          "range": [
+            19.191576350923754,
+            19.191576350923754
+          ],
+          "points": 25,
+          "contributions": {
+            "left_wrist": 5.7729934687025,
+            "right_wrist": 4.3566753518980486,
+            "left_elbow": 5.821055542998141,
+            "right_elbow": 3.240851987325061
+          }
+        },
+        "posture": {
+          "name": "Posture",
+          "earned": 22.078675015509965,
+          "missing": 0.0,
+          "range": [
+            22.078675015509965,
+            22.078675015509965
+          ],
+          "points": 25,
+          "contributions": {
+            "left_elbow_flexion": 2.7478485506500157,
+            "right_elbow_flexion": 1.671124307855355,
+            "left_shoulder_elevation": 2.7744484164523495,
+            "right_shoulder_elevation": 2.207460521006273,
+            "left_shoulder_abduction": 2.7576262791775945,
+            "right_shoulder_abduction": 1.9911419778624821,
+            "left_wrist_deviation": 2.7777777777777777,
+            "right_wrist_deviation": 2.5686900562505484,
+            "trunk_twist": 2.5825571284775695
+          }
+        },
+        "palm": {
+          "name": "Palm orientation",
+          "earned": 12.250487448832923,
+          "missing": 12.5,
+          "range": [
+            12.250487448832923,
+            24.75048744883292
+          ],
+          "points": 25,
+          "contributions": {
+            "left_hand": 12.250487448832923,
+            "right_hand": null
+          }
+        },
+        "handshape": {
+          "name": "Handshape",
+          "earned": 19.63573558300649,
+          "missing": 0.0,
+          "range": [
+            19.63573558300649,
+            19.63573558300649
+          ],
+          "points": 25,
+          "contributions": {
+            "left_thumb_flexion": 1.0387130062090053,
+            "left_thumb_opposition": 1.2455496470038023,
+            "left_index_flexion": 2.061281756844229,
+            "left_middle_flexion": 2.058795740084564,
+            "left_ring_flexion": 2.0442797104447807,
+            "left_pinky_flexion": 1.9917649459890767,
+            "right_thumb_flexion": 0.6875900577598135,
+            "right_thumb_opposition": 1.419938834027093,
+            "right_index_flexion": 1.9254838457831418,
+            "right_middle_flexion": 1.9250588824140553,
+            "right_ring_flexion": 1.6831540059012817,
+            "right_pinky_flexion": 1.5541251505456486
+          }
+        }
+      },
+      "total": null,
+      "range": [
+        73.15647439827313,
+        85.65647439827313
+      ],
+      "status": "partial"
+    }
+  ],
+  "baseline": null,
+  "artifacts": {
+    "summary": "summary.json",
+    "phases_csv": "separate_take_phases.csv",
+    "figure": "separate_take_movement.png"
+  }
+}

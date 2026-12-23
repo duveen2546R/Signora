@@ -118,6 +118,8 @@ test('separate-performance results show the score or range, categories, sensitiv
       items: { paths: { right_wrist: { rms: 0.12, unit: 'shoulder widths', coverage: 0.97, noise_rms: 0.02 } }, handshape: { right_thumb_flexion: { rms: null, unit: 'deg', coverage: 0, reason: 'HaMeR is not installed here' } } },
       windows: { video: { duration_s: 3.2, movements: 2, holds: 1 }, suit: { duration_s: 2.9, movements: 2, holds: 1 } },
       baseline: { baseline: { total: 81.2 } }, warnings: ['top of shoulder'], label: 'Exploratory 3D movement similarity.',
+      sign_parameters: { score: { total: 84.4, range: [84.4, 84.4], status: 'complete', categories: { handshape: category(20), location: category(23), orientation: category(19), movement: { applicable: false, points: 25 } } },
+        items: { location: { right_hand: { value: 0.08, unit: 'arm lengths' } }, movement: { right_size: { value: 0.12, unit: 'share of the larger' } } }, notes: [], movement_applicable: false },
       artifacts: { summary: 'summary.json', phases_csv: 'separate_take_phases.csv', figure: 'separate_take_movement.png' },
     }
     const html = renderToStaticMarkup(createElement(Result, { job: { jobId: 'job', summary } }))
@@ -126,6 +128,13 @@ test('separate-performance results show the score or range, categories, sensitiv
     assert.match(html, /81\.2 \/ 100/)  // repetition baseline
     assert.match(html, /Palm orientation/)
     assert.match(html, /HaMeR is not installed here/)
+    assert.match(html, /Same sign\?/)
+    assert.match(html, /84\.4 \/ 100/)
+    assert.match(html, /Orientation/)
+    assert.match(html, /12%/)  // movement size as a share
+    assert.match(html, /Not applicable/)
+    assert.match(html, /holds still in its main part/)
+    assert.match(html, /Frame-by-frame similarity/)
     assert.match(html, /×1\.25/)
     assert.match(html, /separate_take_phases\.csv/)
     assert.doesNotMatch(html, /EQUIVALENT/)  // no pass/fail badges

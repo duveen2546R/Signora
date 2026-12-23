@@ -9,13 +9,13 @@
     "handshape": 20.0
   },
   "reference_sources": {
-    "paths": "provisional: a quarter of a shoulder width (~9 cm); no agreed value yet",
+    "paths": "provisional: a quarter of the segment length from the shoulder (elbow: upper arm; wrist: whole arm); no agreed value yet",
     "posture": "the same-take margin in equivalence_margins.json (15 deg)",
     "palm": "PROVISIONAL_MARGINS.orientation_deg in conditional_equivalence.py (15 deg)",
     "handshape": "the same-take finger margin (20 deg)"
   },
   "units": {
-    "paths": "shoulder widths",
+    "paths": "arm lengths",
     "posture": "deg",
     "palm": "deg",
     "handshape": "deg"
@@ -70,15 +70,23 @@
     "samples": 101,
     "hold_share": 0.05,
     "hold_speed": 0.35,
-    "min_hold_s": 0.2
+    "min_hold_s": 0.2,
+    "speed_cutoff_hz": 2.0,
+    "min_movement_share": 0.1,
+    "match_grid": 150,
+    "match_band": 0.3,
+    "method": "dynamic time warping on smoothed elbow/shoulder angles and paths (band 30% of the window); 101 pairs spread by movement plus a 5% even share"
   },
   "rest_correction": {
     "angles": [
       "left_elbow_flexion",
-      "right_elbow_flexion"
+      "right_elbow_flexion",
+      "left_wrist_deviation",
+      "right_wrist_deviation"
     ],
     "rule": "each take relative to its own still hold before the sign (no data from the other take)",
-    "rationale": "The video reads a straight elbow ~25 deg bent (SynthPose/RTMW elbow point); correcting both takes from their own hold removes it. Shoulder angles are not corrected: their keypoint error changes with arm height and a constant correction doubled the shoulder-elevation gap on Hi, Three and Two."
+    "rationale": "The video reads a straight elbow ~25 deg bent (SynthPose/RTMW elbow point); correcting both takes from their own hold removes it. Shoulder angles are not corrected: their keypoint error changes with arm height and a constant correction doubled the shoulder-elevation gap on Hi, Three and Two. Palms (added after the first real take, Two in ValidationDataset2): the suit's hand bones and the video's knuckles differed by 27-50 deg in the still hold, a definition difference; each palm is taken relative to its own hold. Wrist deviation (added after Two): the hanging left hand read 21 deg in the suit and 4 deg in the video for the whole take, a definition difference (suit hand bone vs video knuckle centre); each wrist is taken relative to its own hold.",
+    "palms": true
   },
   "noise": {
     "draws": 200,
@@ -94,5 +102,24 @@
     "source": "synthpose_acromion",
     "centre_offset_fraction": 0.17,
     "rule": "Both video shoulders are SynthPose acromion markers moved down the trunk axis by 0.17 shoulder widths to the joint centre (anatomical_points.shoulder_centres); the suit already uses joint centres. Provisional offset, not fitted to any take."
+  },
+  "changes_after_data": "2026-12-15, after the first real take (ValidationDataset2/Two): hips rebuilt from the rigid trunk, paths in own-arm-length units from the own shoulder, palms relative to their own hold, holds found on a 2 Hz speed with an adaptive floor. The mode stays exploratory. Matching switched from arm-path length to DTW on the movement shape (path length mis-paired Two's rise and hold). Wrist deviation added to the own-hold correction. Sign-parameter score added after Two (whole-movement errors came mainly from transitions; at the held pose the right elbow differed 8 deg instead of 19). Sign parameters restricted to the main part (stroke); movement measured inside it, not across transitions. 2026-12-16, after Hi: movement also detected from arm-angle swing (still_angle 4 deg); movement items are now swing size and the joint pattern of the swing (the wrist-axis direction was noise-dominated for a wave).",
+  "parameters": {
+    "description": "Headline: the four manual parameters of a sign (Stokoe) per hand over each take's own main part (signing hand at >= 80% of its furthest distance from rest): handshape, location, palm orientation, and movement inside the main part (how much the arm swings and which joints swing). Transitions into and out of the sign, speed, timing and coordination are left out. A sign without movement in its main part in either take has no movement parameter; the total is rescaled to 100.",
+    "references": {
+      "handshape": 20.0,
+      "location": 0.15,
+      "orientation": 20.0,
+      "joints": 20.0,
+      "size": 0.25
+    },
+    "reference_sources": "provisional: location 0.15 arm lengths (~9 cm), orientation 20 deg, size 25% of the larger arm swing, joints 20 deg between the two takes' per-joint swing patterns; handshape as the same-take finger margin",
+    "main_part_fraction": 0.8,
+    "still_motion": 0.06,
+    "still_motion_rationale": "In-stroke movement = the wrist's motion faster than 1.5 Hz within the main part, its first and last 0.2 s left out (approach and return). A hand moving less than 0.06 arm lengths (95th percentile, ~4 cm) there counts as held. Two's held performances read ~0.02 (video and suit); a synthetic 6 cm, 3 Hz wave read 0.12.",
+    "trend_hz": 1.5,
+    "edge_trim_s": 0.2,
+    "still_angle": 4.0,
+    "still_angle_rationale": "A hand also moves when an arm angle (shoulder elevation or abduction, elbow, wrist deviation) swings at least 4 deg (95th percentile of its motion faster than 1.5 Hz) inside the trimmed main part. Set 2026-12-16 after seeing Hi, Two and Three: every held performance (video and suit) read <= 2.6 deg, the man's Hi wave 6.6 deg (shoulder abduction) while its wrist path (0.044 arm lengths) matched his still hand's video noise."
   }
 }

@@ -1,0 +1,469 @@
+% Phase 2 First Review presentation
+% Compile with: pdflatex 
+% 
+\documentclass[aspectratio=169,11pt]{beamer}
+
+% ---------- Theme and colours ----------
+\usetheme{Madrid}
+\usecolortheme{default}
+\definecolor{UniversityBlue}{RGB}{16,62,110}
+\definecolor{AccentBlue}{RGB}{30,136,229}
+\definecolor{LightBlue}{RGB}{232,242,252}
+\definecolor{DarkGray}{RGB}{55,65,81}
+
+\setbeamercolor{structure}{fg=UniversityBlue}
+\setbeamercolor{palette primary}{bg=UniversityBlue,fg=white}
+\setbeamercolor{palette secondary}{bg=AccentBlue,fg=white}
+\setbeamercolor{frametitle}{bg=UniversityBlue,fg=white}
+\setbeamercolor{block title}{bg=UniversityBlue,fg=white}
+\setbeamercolor{block body}{bg=LightBlue,fg=black}
+\setbeamercolor{alerted text}{fg=AccentBlue}
+
+% ---------- Packages ----------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{tikz}
+\usetikzlibrary{positioning}
+\usepackage{amsmath}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage{hyperref}
+
+% ---------- General settings ----------
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{caption}[numbered]
+\setbeamertemplate{itemize item}{\color{AccentBlue}$\blacktriangleright$}
+\setbeamertemplate{itemize subitem}{\color{UniversityBlue}$\bullet$}
+\setbeamersize{text margin left=0.7cm,text margin right=0.7cm}
+
+% Footer: project title, institution and slide number
+\setbeamertemplate{footline}{%
+  \leavevmode%
+  \hbox{%
+    \begin{beamercolorbox}[wd=.42\paperwidth,ht=2.7ex,dp=1.1ex,leftskip=.6em]{author in head/foot}%
+      \insertshorttitle
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.46\paperwidth,ht=2.7ex,dp=1.1ex,center]{date in head/foot}%
+      Department of Computer Science and Engineering
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.12\paperwidth,ht=2.7ex,dp=1.1ex,center]{page number in head/foot}%
+      \insertframenumber/\inserttotalframenumber
+    \end{beamercolorbox}%
+  }%
+  \vskip0pt%
+}
+
+% ---------- Code style ----------
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\color{UniversityBlue}\bfseries,
+  commentstyle=\color{gray},
+  stringstyle=\color{AccentBlue},
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  frame=single,
+  breaklines=true,
+  showstringspaces=false
+}
+
+% ---------- Project details ----------
+\title[Capture to Validation]{Capture to Validation: Building and Statistically\\ Verifying a Motion-Suit-Driven Avatar}
+\subtitle{Phase 2 -- First Review}
+\author[Student Team]{%
+  Rachapalli Duveen Kumar Reddy (3122235001045)\\
+  Keerthipati Vinay (3122235001160)\\
+  Bysani Vishal (3122235001161)
+}
+\institute[SSN College of Engineering]{%
+  Guided by: Dr. B. Prabavathy, Associate Professor\\[2mm]
+  Department of Computer Science and Engineering\\
+  Sri Sivasubramaniya Nadar College of Engineering
+}
+\date{Academic Year 2026--2027}
+
+% Marks details that the report does not give; search for \todo before presenting.
+\newcommand{\todo}[1]{\textcolor{red}{[#1]}}
+
+\begin{document}
+
+% Title slide
+\begin{frame}[plain]
+  \vspace*{0.6cm}
+  \titlepage
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[anchor=north east,xshift=-0.3cm,yshift=-0.12cm]
+    at (current page.north east){\includegraphics[width=1.35cm]{ssn-logo.png}};
+  \end{tikzpicture}
+\end{frame}
+
+% Problem statement
+\begin{frame}{Problem Statement}
+  \begin{alertblock}{Problem}
+    Spoken content on platforms such as YouTube is hard to access for
+    \textbf{Deaf and hard-of-hearing people}, because human sign-language interpreters are
+    \textbf{scarce and costly}. Avatars are an alternative, but there is
+    \textbf{no objective check} that they move as the human signer did.
+  \end{alertblock}
+  \vspace{0.2cm}
+  \begin{itemize}
+    \item \textbf{Capture gap:} video-based methods struggle with handshapes, finger movements and body posture.
+    \item \textbf{Validation gap:} avatars are usually judged by eye, which is subjective.
+    \item \textbf{Our approach:} an Indian Sign Language (ISL) avatar driven by motion-suit data,
+      linked to YouTube subtitles and checked with statistical equivalence tests.
+  \end{itemize}
+\end{frame}
+
+% Objectives
+\begin{frame}{Project Objectives}
+  \begin{enumerate}
+    \item To \textbf{capture ISL performances} (body, hands, fingers, head and face) with a motion-capture setup.
+    \item To process the data into a \textbf{reusable library of FBX sign animations}.
+    \item To drive a \textbf{3D avatar in Unity} and deploy it through Unity WebGL.
+    \item To \textbf{link YouTube subtitles} to the sign library, fingerspelling words that have no sign.
+    \item To generate \textbf{smooth transitions} between signs for sentence-level playback.
+    \item To evaluate avatar--interpreter similarity with \textbf{statistical equivalence testing} and predefined limits.
+  \end{enumerate}
+\end{frame}
+
+% Architecture
+\begin{frame}{Proposed System Architecture}
+  \centering
+  \begin{tikzpicture}[
+    font=\scriptsize,
+    box/.style={draw=UniversityBlue,rounded corners=2pt,align=center,text width=2.0cm,
+                minimum height=0.82cm,inner sep=2pt},
+    inp/.style={box,fill=white},
+    p1/.style={box,fill=black!10},
+    p2/.style={box,fill=AccentBlue!30},
+    lane/.style={font=\scriptsize\bfseries,text=UniversityBlue,anchor=west},
+    ar/.style={->,>=latex,thick,draw=DarkGray}]
+    % Lane 1: signing and avatar
+    \node[lane] at (-1.1,0.68) {Signing and avatar};
+    \node[p1] (m1) at (0,0)    {M1 Data acquisition};
+    \node[p1] (m2) at (2.9,0)  {M2 Motion preparation};
+    \node[p1] (m3) at (5.8,0)  {M3 Ingestion, sign library};
+    \node[p1] (m4) at (8.7,0)  {M4 Motion blending};
+    \node[p1] (m5) at (11.6,0) {M5 Avatar playback};
+    % Lane 2: YouTube
+    \node[lane] at (-1.1,-1.12) {YouTube subtitle signing};
+    \node[inp] (yt)  at (0,-1.8)    {YouTube video, subtitles};
+    \node[p2] (m14) at (2.9,-1.8)  {M14 Subtitle processing};
+    \node[p2] (m15) at (5.8,-1.8)  {M15 Caption to sign plan};
+    \node[p2] (m16) at (8.7,-1.8)  {M16 Motion composition};
+    \node[p2] (m17) at (11.6,-1.8) {M17 YouTube sync, extension};
+    % Lane 3: validation
+    \node[lane] at (-1.1,-2.92) {Motion-capture validation};
+    \node[inp] (vid) at (0,-4.1)   {Two phone videos + suit FBX};
+    \node[p1] (m6)  at (2.9,-4.1)  {M6 3D landmarks, sync};
+    \node[p2] (m8)  at (5.8,-3.15)  {M8--M9 Monte\\ Carlo, TOST};
+    \node[p2] (m10) at (5.8,-4.1)  {M10 Fisher--Rao timing};
+    \node[p1] (m7)  at (5.8,-5.05)  {M7 Handshape comparison};
+    \node[p2] (m11) at (8.7,-4.1)  {M11 Ordered decision rule};
+    \node[p2] (m12) at (11.6,-4.1) {M12 Score and report};
+    \node[p2] (m13) at (11.6,-5.05) {M13 Interpreter evaluation};
+    \foreach \a/\b in {m1/m2,m2/m3,m3/m4,m4/m5,yt/m14,m14/m15,m15/m16,m16/m17,
+                       vid/m6,m6/m10,m10/m11,m11/m12}
+      \draw[ar] (\a) -- (\b);
+    \draw[ar] (m3) -- (m15);
+    \draw[ar] (m17) -- (m5);
+    \draw[ar] (m6.east) -- ++(0.35,0) |- (m8.west);
+    \draw[ar] (m6.east) -- ++(0.35,0) |- (m7.west);
+    \draw[ar] (m8.east) -- ++(0.35,0) |- ([yshift=4pt]m11.west);
+    \draw[ar] (m7.east) -- ++(0.35,0) |- ([yshift=-4pt]m11.west);
+    \draw[ar] (m5.east) -- ++(0.35,0) |- (m13.east);
+    % Legend
+    \node[box,fill=black!10,text width=1.5cm,minimum height=0.4cm] at (0,-5.2) {Phase 1};
+    \node[box,fill=AccentBlue!30,text width=1.5cm,minimum height=0.4cm] at (2.2,-5.2) {Phase 2};
+  \end{tikzpicture}
+\end{frame}
+
+% Modules: Phase 1
+\begin{frame}{Modules: Phase 1}
+  \small
+  \renewcommand{\arraystretch}{1.12}
+  \begin{tabularx}{\textwidth}{>{\leavevmode\color{UniversityBlue}\bfseries}p{0.7cm}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}X}
+    \toprule
+    & \textbf{Module} & \textbf{What it does} \\
+    \midrule
+    M1 & Data acquisition & Records each sign with the Rokoko suit, gloves, Headcam and Coil Pro \\
+    M2 & Motion data preparation & Turns the 60 fps FBX into clean motion JSON with Start, Sign and End phases \\
+    M3 & Data ingestion & Checks each file and registers it in the SQLite motion library \\
+    M4 & Motion blending & Joins signs without stops, snapback or jumps \\
+    M5 & Browser and avatar playback & Plays the motion on the Unity WebGL avatar \\
+    M6 & Landmark extraction and sync & Gets matching 3D joints from the suit FBX and two phone videos \\
+    M7 & Handshape comparison & Compares finger angles from the suit gloves and the HaMeR hand model \\
+    \bottomrule
+  \end{tabularx}
+\end{frame}
+
+% Modules: Phase 2, validation
+\begin{frame}{Modules: Phase 2 -- Validation}
+  \small
+  \renewcommand{\arraystretch}{1.12}
+  \begin{tabularx}{\textwidth}{>{\leavevmode\color{UniversityBlue}\bfseries}p{0.8cm}>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}X}
+    \toprule
+    & \textbf{Module} & \textbf{What it does} \\
+    \midrule
+    M8 & Monte Carlo uncertainty & Repeats the measurement 1000 times with realistic keypoint noise to find its uncertainty and bias \\
+    M9 & Two one-sided tests (TOST) & Tests whether suit and video angles agree within 15$^\circ$ RMS \\
+    M10 & Fisher--Rao timing & Separates timing from posture differences; 90 ms margin \\
+    M11 & Ordered decision rule & Tests trunk, shoulders, elbows, wrists, timing, then handshape; stops at the first group that is not equivalent \\
+    M12 & Similarity score, report & Gives a 0--100 agreement score; 50 means a difference equal to the margin \\
+    M13 & Interpreter evaluation & Compares what an interpreter understands from the avatar with the subtitles \\
+    \bottomrule
+  \end{tabularx}
+\end{frame}
+
+% Modules: Phase 2, YouTube
+\begin{frame}{Modules: Phase 2 -- YouTube Subtitle Signing}
+  \small
+  \renewcommand{\arraystretch}{1.12}
+  \begin{tabularx}{\textwidth}{>{\leavevmode\color{UniversityBlue}\bfseries}p{0.8cm}>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}X}
+    \toprule
+    & \textbf{Module} & \textbf{What it does} \\
+    \midrule
+    M14 & Subtitle acquisition and processing & Reads SRT, WebVTT or YouTube captions; removes tags, duplicates and non-speech text; outputs timed caption units \\
+    M15 & Caption-to-sign resolution and plan & Matches phrases first, then words, then fingerspelling; prepares the signing plan in the background \\
+    M16 & Motion composition and playback & Keeps the Sign phase of each clip, adds short transitions and rejects unsafe motion \\
+    M17 & YouTube sync and Chrome extension & Follows the player through pause, seek, buffering and adverts; shows the avatar in an overlay on YouTube \\
+    \bottomrule
+  \end{tabularx}
+\end{frame}
+
+% Algorithm 1
+\begin{frame}{Core Algorithm: Caption-to-Sign Resolution}
+  \begin{block}{Algorithm: subtitle text to avatar motion}
+    \begin{enumerate}
+      \item Parse the subtitle file into clean, timed caption units.
+      \item Search the sign-pattern registry for a matching \textbf{multi-word phrase}.
+      \item If none is found, match \textbf{single words}, including aliases, numbers and plurals.
+      \item \textbf{Fingerspell} a word with no sign, only if every letter is recorded.
+      \item If a required word is still unresolved, mark the whole unit \textbf{unsupported}.
+      \item Join the Sign phases with short transitions and check the motion.
+      \item Play the unit when the YouTube player reaches its caption interval.
+    \end{enumerate}
+  \end{block}
+  \small The system never silently signs part of a caption.
+\end{frame}
+
+% Algorithm 2
+\begin{frame}{Core Algorithm: Statistical Equivalence Test}
+  \small
+  \begin{columns}[T,onlytextwidth]
+    \column{0.55\textwidth}
+      \begin{block}{Algorithm: Monte Carlo + TOST}
+        \begin{enumerate}
+          \item Compute nine upper-body angles from suit and video.
+          \item Measure keypoint jitter while the signer is still.
+          \item Add matching noise; rerun calibration, triangulation, filtering and angles.
+          \item Repeat 1000 times and remove the noise bias.
+          \item Compare the one-sided 95\% bounds with the margin $\delta$.
+        \end{enumerate}
+      \end{block}
+    \column{0.42\textwidth}
+      \begin{block}{Measure and decision}
+        \vspace{-0.25cm}
+        \[ \mathrm{RMS}=\sqrt{\tfrac{1}{T}\textstyle\sum_{t=1}^{T} d_t^2},\quad \delta=15^\circ \]
+        \vspace{-0.35cm}
+        \begin{itemize}
+          \item \textbf{Equivalent:} upper bound $<\delta$
+          \item \textbf{Not equivalent:} lower bound $>\delta$
+          \item \textbf{Inconclusive:} otherwise
+        \end{itemize}
+        \vspace{0.1cm}
+        $\mathrm{Score}=100\times 2^{-(\mathrm{RMS}/\delta)^2}$
+      \end{block}
+  \end{columns}
+  \vspace{0.15cm}
+  \footnotesize $d_t$ is the suit--video angle difference in frame $t$. A pass shows agreement for that
+  recording only, not the absolute accuracy of the suit.
+\end{frame}
+
+% Implementation status
+\begin{frame}{Implementation Status}
+  \small
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{5.0cm}>{\centering\arraybackslash}p{2.0cm}>{\raggedright\arraybackslash}X}
+    \toprule
+    \textbf{Modules} & \textbf{Status} & \textbf{Evidence / Remarks} \\
+    \midrule
+    M1--M5: Capture to avatar & Completed & Library of 434 sign recordings; avatar plays in the browser \\
+    M6--M7: Landmarks and handshape & Completed & Phase 1 modules; feed the equivalence tests \\
+    M8--M12: Statistical validation & In progress & Monte Carlo, TOST, timing and score functions implemented; testing on enough recordings remains \\
+    M13: Interpreter evaluation & Planned & Target date: \todo{add date} \\
+    M14--M17: YouTube signing & Completed & Chrome extension works; 24 lessons processed \\
+    \bottomrule
+  \end{tabularx}
+\end{frame}
+
+% Screenshots
+\begin{frame}{Prototype / Implementation Screenshots}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.66\textwidth}
+      \centering
+      \includegraphics[width=\linewidth,height=5.3cm,keepaspectratio]{youtube-signing.jpg}
+
+      \small Avatar signing beside a YouTube lesson
+    \column{0.32\textwidth}
+      \centering
+      \includegraphics[width=\linewidth,height=5.3cm,keepaspectratio]{extension-overlay.png}
+
+      \small Overlay: caption and signs
+  \end{columns}
+\end{frame}
+
+% Results
+\begin{frame}{Results and Performance Analysis}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.57\textwidth}
+      \centering
+      {\footnotesize\textbf{Video and avatar duration per lesson (minutes)}}\par\vspace{0.1cm}
+      % Durations in seconds, from Table 5.1 of the report.
+      \begin{tikzpicture}[x=0.315cm,y=0.0026cm,font=\tiny]
+        \foreach \m in {0,5,...,25}{
+          \draw[black!15] (0.3,\m*60) -- (24.8,\m*60);
+          \node[anchor=east] at (0.3,\m*60) {\m};}
+        \foreach \n/\v/\a in {1/320/758,2/349/577,3/579/1083,4/387/905,5/429/794,6/317/461,
+          7/694/1476,8/218/383,9/361/680,10/307/490,11/247/425,12/283/616,13/128/196,14/498/1044,
+          15/338/856,16/448/861,17/411/794,18/314/562,19/290/513,20/465/964,21/276/484,22/284/641,
+          23/274/613,24/303/598}{
+          \fill[black!35] (\n-0.38,0) rectangle (\n,\v);
+          \fill[AccentBlue] (\n,0) rectangle (\n+0.38,\a);}
+        \foreach \n in {1,4,8,12,16,20,24} \node[anchor=north] at (\n,0) {\n};
+        \node[anchor=north] at (12.5,-110) {Lesson number};
+        \fill[black!35] (13.2,1440) rectangle (13.8,1510); \node[anchor=west] at (13.8,1475) {Video};
+        \fill[AccentBlue] (18,1440) rectangle (18.6,1510); \node[anchor=west] at (18.6,1475) {Avatar};
+      \end{tikzpicture}
+    \column{0.41\textwidth}
+      \small
+      \begin{block}{Key Findings (24 lessons)}
+        \begin{itemize}
+          \item Subtitle units signed: \textbf{1341}
+          \item Distinct signs and letters used: \textbf{374}
+          \item Words fingerspelled: \textbf{2453}
+          \item Total video time: \textbf{2:22:00}
+          \item Total avatar time: \textbf{4:39:34}
+          \item Avatar takes \textbf{1.97$\times$} the video time
+        \end{itemize}
+      \end{block}
+  \end{columns}
+  \vspace{0.1cm}
+  \footnotesize Computed durations, with signs at 2$\times$ and fingerspelling at 1.5$\times$ recorded speed;
+  video pauses and loading time are excluded.
+\end{frame}
+
+% Comparison with existing work (Table 5.2 of the report)
+\begin{frame}{Comparison with Existing Work}
+  \small
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}X}
+    \toprule
+    \textbf{Existing approach} & \textbf{What it provides} & \textbf{Proposed system} \\
+    \midrule
+    Video pose estimation (Cao 2017; Zhang 2020) & Body or hand landmarks from video & Records body, hands, head and face directly and drives a 3D avatar \\
+    Neural sign translation (Camg\"oz 2018) & Sign video to text & Works the other way: subtitle text to avatar signing \\
+    Motion graphs (Kovar 2002) & Connects compatible motion clips & Joins sign clips and preserves each Sign phase \\
+    Sign datasets (Duarte 2021; Li 2020) & Large annotated ASL data & Reusable motion-captured ISL library of 434 recordings \\
+    \bottomrule
+  \end{tabularx}
+  \vspace{0.2cm}
+
+  \footnotesize Qualitative comparison: these works address different tasks and use different datasets.
+\end{frame}
+
+% Discussion
+\begin{frame}{Discussion and Limitations}
+  \begin{itemize}
+    \item \textbf{Coverage:} every subtitle unit that needed signing got a sequence. This does not show that the sentences are linguistically correct.
+    \item \textbf{Duration:} the avatar takes longer than the video in all 24 lessons, so the video must pause or the avatar must finish later.
+    \item \textbf{Fingerspelling:} 2453 words needed 7364 letters. Recording signs for frequent words would save time.
+    \item \textbf{Grammar:} signing follows simplified subtitles and has not been checked as grammatical ISL by an interpreter.
+    \item \textbf{Remaining work:} equivalence testing on enough recordings, and the interpreter comprehension evaluation.
+  \end{itemize}
+\end{frame}
+
+% Timeline (the report gives no schedule)
+\begin{frame}{Project Timeline}
+  \scriptsize
+  \renewcommand{\arraystretch}{1.25}
+  % Shade a planned month with \cellcolor{AccentBlue!35}
+  \begin{tabularx}{\textwidth}{X*{6}{>{\centering\arraybackslash}p{0.9cm}}}
+    \toprule
+    \textbf{Activity} & \todo{M1} & \todo{M2} & \todo{M3} & \todo{M4} & \todo{M5} & \todo{M6} \\
+    \midrule
+    Literature review & & & & & & \\
+    Motion capture and sign library & & & & & & \\
+    Avatar and YouTube subtitle signing & & & & & & \\
+    Statistical equivalence testing & & & & & & \\
+    Interpreter comprehension evaluation & & & & & & \\
+    Documentation & & & & & & \\
+    Publication & & & & & & \\
+    \bottomrule
+  \end{tabularx}
+  \vspace{0.4cm}
+
+  \small \todo{Add month names and shade the cells: the report has no schedule}
+\end{frame}
+
+% Responsibilities (the report does not give them)
+\begin{frame}{Team Responsibilities}
+  \small
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabularx}{\textwidth}{>{\bfseries\raggedright\arraybackslash}p{5.6cm}X p{2.8cm}}
+    \toprule
+    Team Member & \textbf{Responsibilities} & \textbf{Current Status} \\
+    \midrule
+    Rachapalli Duveen Kumar Reddy & \todo{add responsibilities} & \todo{status} \\
+    Keerthipati Vinay & \todo{add responsibilities} & \todo{status} \\
+    Bysani Vishal & \todo{add responsibilities} & \todo{status} \\
+    \bottomrule
+  \end{tabularx}
+\end{frame}
+
+% References
+\begin{frame}[allowframebreaks]{References}
+  \footnotesize
+  \begin{thebibliography}{99}
+    \bibitem{camgoz} N. C. Camg\"oz, S. Hadfield, O. Koller, H. Ney, and R. Bowden,
+      ``Neural sign language translation,'' in \emph{Proc. IEEE CVPR}, pp. 7784--7793, 2018.
+    \bibitem{cao} Z. Cao, T. Simon, S.-E. Wei, and Y. Sheikh,
+      ``Realtime multi-person 2D pose estimation using part affinity fields,'' in \emph{Proc. IEEE CVPR}, pp. 7291--7299, 2017.
+    \bibitem{duarte} A. Duarte et al.,
+      ``How2Sign: A large-scale multimodal dataset for continuous American Sign Language,'' in \emph{Proc. IEEE/CVF CVPR}, pp. 2735--2744, 2021.
+    \bibitem{kovar} L. Kovar, M. Gleicher, and F. Pighin,
+      ``Motion graphs,'' \emph{ACM Trans. Graphics}, vol. 21, no. 3, pp. 473--482, 2002.
+    \bibitem{lakens} D. Lakens,
+      ``Equivalence tests: A practical primer for t tests, correlations, and meta-analyses,'' \emph{Social Psychological and Personality Science}, vol. 8, no. 4, pp. 355--362, 2017.
+    \bibitem{li} D. Li, C. Rodriguez, X. Yu, and H. Li,
+      ``Word-level deep sign language recognition from video: A new large-scale dataset and methods comparison,'' in \emph{Proc. IEEE/CVF WACV}, pp. 1459--1469, 2020.
+    \bibitem{romero} J. Romero, D. Tzionas, and M. J. Black,
+      ``Embodied hands: Modeling and capturing hands and bodies together,'' \emph{ACM Trans. Graphics}, vol. 36, no. 6, pp. 245:1--245:17, 2017.
+    \bibitem{schuirmann} D. J. Schuirmann,
+      ``A comparison of the two one-sided tests procedure and the power approach for assessing the equivalence of average bioavailability,'' \emph{J. Pharmacokinetics and Biopharmaceutics}, vol. 15, no. 6, pp. 657--680, 1987.
+    \bibitem{srivastava} A. Srivastava, W. Wu, S. Kurtek, E. Klassen, and J. S. Marron,
+      ``Registration of functional data using Fisher--Rao metric,'' arXiv:1103.3817, 2011.
+    \bibitem{yang} Z. Yang, A. Zeng, C. Yuan, and Y. Li,
+      ``Effective whole-body pose estimation with two-stages distillation,'' arXiv:2307.15880, 2023.
+    \bibitem{zhang} F. Zhang et al.,
+      ``MediaPipe Hands: On-device real-time hand tracking,'' arXiv:2006.10214, 2020.
+  \end{thebibliography}
+\end{frame}
+
+% Thank you
+\begin{frame}[plain]
+  \centering
+  \vfill
+  {\usebeamerfont{title}\color{UniversityBlue}\Huge Thank You}\par
+  \vspace{0.5cm}
+  {\Large Questions and Discussion}\par
+  \vspace{0.8cm}
+  \vfill
+\end{frame}
+
+\end{document}

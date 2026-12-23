@@ -1,0 +1,60 @@
+{
+  "status": "done",
+  "decision": "PARTIALLY EQUIVALENT",
+  "finished": 1797433523.509588,
+  "sign": "Two",
+  "key": "38a180a025fced16bb1da0696557e7865ee4a71a6609f04d89966b0d0e1c6d96",
+  "code_sha256": "d2f78a1d546637f3a811dcc3447253d8532cf533b4f50adfba0ae5b54949ee39",
+  "git_commit": "b6579b40bc7cba41468df6fb77147b7114298eb8+uncommitted",
+  "rules_sha256": "f5a0f26b4051a1f72de6304363ecf880c4faf4c34cb2d50f3ba91025a49cb2ec",
+  "started": 1797433423.47315,
+  "inputs": {
+    "front": "TwoFront.mp4",
+    "side": "TwoSide.mp4",
+    "fbx": "Two.fbx"
+  },
+  "preflight": [
+    {
+      "check": "front video",
+      "status": "pass",
+      "message": "TwoFront.mp4: 60 fps, 1080x1920, 11.8 s.",
+      "fps": 59.97,
+      "frames": 707,
+      "size": [
+        1080,
+        1920
+      ],
+      "duration_s": 11.79
+    },
+    {
+      "check": "side video",
+      "status": "pass",
+      "message": "TwoSide.mp4: 60 fps, 1080x1920, 11.2 s.",
+      "fps": 59.93,
+      "frames": 669,
+      "size": [
+        1080,
+        1920
+      ],
+      "duration_s": 11.16
+    },
+    {
+      "check": "FBX",
+      "status": "pass",
+      "message": "Two.fbx: 60 fps, 13.4 s",
+      "fps": 60.0
+    },
+    {
+      "check": "sign window",
+      "status": "pass",
+      "message": "Sign found in the FBX: 5.23 s long, starting at 5.32 s.",
+      "sign_s": 5.23
+    },
+    {
+      "check": "still hold",
+      "status": "pass",
+      "message": "1.48 s still hold before the sign.",
+      "hold_s": 1.48
+    }
+  ]
+}

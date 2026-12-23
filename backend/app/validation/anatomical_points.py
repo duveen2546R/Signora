@@ -112,39 +112,77 @@ def _extract(video: Path, augmentations, progress=None, markers=MARKERS, label=_
     return np.stack(points, axis=1), np.stack(scores, axis=1)
 
 
+ARM_MARKERS = (*MARKERS, *SHOULDER_MARKERS)  # one SynthPose pass returns every marker
+ARMS_CACHE_VERSION = 1
+_RECENT: dict[str, tuple[np.ndarray, np.ndarray]] = {}  # this process's last passes, when no cache folder is given
+
+
+def _arm_label(side: str, marker: str) -> str:
+    return _shoulder_label(side, marker) if marker in SHOULDER_MARKERS else _elbow_label(side, marker)
+
+
+def _load(cache: Path | None):
+    if cache and cache.is_file():
+        data = np.load(cache)
+        return data["points"], data["scores"]
+    return None
+
+
+def synthpose_arms(video: str | Path, *, replicates: int, cache_dir: str | Path | None = None, progress=None):
+    """Epicondyles and acromion of both arms from ONE SynthPose pass.
+
+    The model predicts all of its markers for every frame anyway; running it once per landmark
+    doubled the slowest step (~35 min per sign on Apple MPS). Returns (augmentations, frames,
+    sides, ARM_MARKERS, 2) pixels and (..., sides, markers) scores.
+    """
+    video = Path(video)
+    augmentations = AUGMENTATIONS[: replicates + 1]
+    digest = sha256(video)
+    key = hashlib.sha256(json.dumps(["arms", ARMS_CACHE_VERSION, MODEL, digest, augmentations]).encode()).hexdigest()[:16]
+    if key in _RECENT:
+        return _RECENT[key]
+    cache = find_cache(cache_dir, video.stem, f"synthpose-arms.{key}.npz")
+    found = _load(cache)
+    if found is None:
+        found = _extract(video, augmentations, progress, ARM_MARKERS, _arm_label)
+        if cache:
+            save_cache(cache, points=found[0], scores=found[1])
+    while len(_RECENT) >= 4:  # both views of a take and of its repetition
+        _RECENT.pop(next(iter(_RECENT)))
+    _RECENT[key] = found
+    return found
+
+
+def _legacy(video: Path, replicates: int, cache_dir, prefix: str, parts: list) -> tuple | None:
+    """A cache written by the earlier one-landmark passes, so analysed videos are not re-run."""
+    augmentations = AUGMENTATIONS[: replicates + 1]
+    key = hashlib.sha256(json.dumps([*parts, MODEL, sha256(video), augmentations]).encode()).hexdigest()[:16]
+    return _load(find_cache(cache_dir, video.stem, f"{prefix}.{key}.npz"))
+
+
 def synthpose_elbows(video: str | Path, *, replicates: int, cache_dir: str | Path | None = None, progress=None) -> dict:
     """Elbow centres {"left"|"right": ((augmentations, frames, 2) pixels, (augmentations, frames) scores)}."""
     video = Path(video)
-    augmentations = AUGMENTATIONS[: replicates + 1]
-    key = hashlib.sha256(json.dumps([CACHE_VERSION, MODEL, sha256(video), augmentations]).encode()).hexdigest()[:16]
-    cache = find_cache(cache_dir, video.stem, f"synthpose.{key}.npz")
-    if cache and cache.is_file():
-        data = np.load(cache)
-        points, scores = data["points"], data["scores"]
+    old = _legacy(video, replicates, cache_dir, "synthpose", [CACHE_VERSION])
+    if old is not None:
+        points, scores = old
     else:
-        points, scores = _extract(video, augmentations, progress)
-        if cache:
-            save_cache(cache, points=points, scores=scores)
+        points, scores = synthpose_arms(video, replicates=replicates, cache_dir=cache_dir, progress=progress)
+        points, scores = points[:, :, :, : len(MARKERS)], scores[:, :, :, : len(MARKERS)]
     return {side: (points[:, :, k].mean(axis=2), scores[:, :, k].min(axis=2)) for k, side in enumerate(("left", "right"))}
 
 
 def synthpose_shoulders(video: str | Path, *, replicates: int, cache_dir: str | Path | None = None, progress=None) -> dict:
-    """Acromion markers {"left"|"right": ((augmentations, frames, 2) pixels, (augmentations, frames) scores)}.
-
-    Cached separately from the elbows (its own key and file prefix), so existing elbow caches stay valid.
-    """
+    """Acromion markers {"left"|"right": ((augmentations, frames, 2) pixels, (augmentations, frames) scores)}."""
     video = Path(video)
-    augmentations = AUGMENTATIONS[: replicates + 1]
-    key = hashlib.sha256(json.dumps(["shoulder", SHOULDER_CACHE_VERSION, MODEL, sha256(video), augmentations]).encode()).hexdigest()[:16]
-    cache = find_cache(cache_dir, video.stem, f"synthpose-shoulder.{key}.npz")
-    if cache and cache.is_file():
-        data = np.load(cache)
-        points, scores = data["points"], data["scores"]
+    old = _legacy(video, replicates, cache_dir, "synthpose-shoulder", ["shoulder", SHOULDER_CACHE_VERSION])
+    if old is not None:
+        points, scores = old
+        column = 0
     else:
-        points, scores = _extract(video, augmentations, progress, SHOULDER_MARKERS, _shoulder_label)
-        if cache:
-            save_cache(cache, points=points, scores=scores)
-    return {side: (points[:, :, k, 0], scores[:, :, k, 0]) for k, side in enumerate(("left", "right"))}
+        points, scores = synthpose_arms(video, replicates=replicates, cache_dir=cache_dir, progress=progress)
+        column = ARM_MARKERS.index(SHOULDER_MARKERS[0])
+    return {side: (points[:, :, k, column], scores[:, :, k, column]) for k, side in enumerate(("left", "right"))}
 
 
 def _replace_column(primary: View, replicates: tuple[View, ...], joint: str, points: np.ndarray, scores: np.ndarray):
@@ -201,6 +239,15 @@ def shoulder_centres(xyz: np.ndarray, joints: tuple[str, ...], fraction: float =
     down = hips - (xyz[:, left] + xyz[:, right]) / 2
     down = down - np.sum(down * lateral, axis=-1, keepdims=True) * lateral
     down = down / np.linalg.norm(down, axis=-1, keepdims=True)
+    # A lost hip must not lose the shoulder too: the trunk barely turns between frames, so a frame
+    # without hips takes the down direction of its neighbours (regression: on Three one video copy
+    # lost a hip through the whole pre-sign hold, which emptied every shoulder angle of that copy).
+    known = np.isfinite(down).all(axis=-1)
+    if known.sum() >= 1 and not known.all():
+        index = np.arange(len(down))
+        for axis in range(down.shape[-1]):
+            down[~known, axis] = np.interp(index[~known], index[known], down[known, axis])
+        down = down / np.linalg.norm(down, axis=-1, keepdims=True)
     for column in (left, right):
         out[:, column] = xyz[:, column] + fraction * width * down
     return out
