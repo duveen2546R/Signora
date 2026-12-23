@@ -234,7 +234,7 @@ def test_reviewed_phases_follow_sentence_position(prepared, skeleton):
     ]
 
 
-def test_all_failed_seam_strategies_are_rejected_without_neutral(prepared, skeleton, monkeypatch):
+def _reject_only_sign_to_sign(monkeypatch):
     from dataclasses import replace
 
     from app.ingest import blend as blending
@@ -252,6 +252,12 @@ def test_all_failed_seam_strategies_are_rejected_without_neutral(prepared, skele
 
     monkeypatch.setattr(blending, "plan_transition", reject_only_sign_to_sign)
     monkeypatch.setattr(blending, "plan_phase_overlap", reject_only_sign_to_sign)
+
+
+def test_all_failed_seam_strategies_are_rejected_unless_fallback_is_allowed(
+    prepared, skeleton, monkeypatch,
+):
+    _reject_only_sign_to_sign(monkeypatch)
     names = list(prepared)[:2]
     with pytest.raises(BlendRejected) as failure:
         compose(skeleton, [(name, prepared[name]) for name in names])
@@ -259,6 +265,42 @@ def test_all_failed_seam_strategies_are_rejected_without_neutral(prepared, skele
     assert quality["status"] == "rejected"
     assert quality["seams"][-1]["fromGloss"] == names[0]
     assert "forced direct rejection" in quality["seams"][-1]["reasons"]
+
+
+def test_unjoinable_pair_passes_through_rest_when_fallback_is_allowed(
+    prepared, skeleton, monkeypatch,
+):
+    _reject_only_sign_to_sign(monkeypatch)
+    names = list(prepared)[:2]
+    result = compose(
+        skeleton, [(name, prepared[name]) for name in names], allow_neutral_fallback=True,
+    )
+
+    quality = result.blend_quality
+    assert quality["status"] == "neutral-fallback"
+    middle = [seam for seam in quality["seams"] if seam["fromGloss"] and seam["toGloss"]]
+    assert len(middle) == 1
+    assert middle[0]["mode"] == "neutral-fallback"
+    assert middle[0]["passed"] is True
+    assert "forced direct rejection" in middle[0]["directAttempt"]["reasons"]
+    assert all(leg["passed"] for leg in middle[0]["fallbackLegs"])
+    # The opening and closing joins with rest are unaffected and stay direct.
+    assert all(seam["mode"] == "direct" for seam in quality["seams"] if seam is not middle[0])
+
+    sign_segments = [segment for segment in result.segments if segment.kind == "sign"]
+    assert [segment.gloss for segment in sign_segments] == names
+    between = result.segments[result.segments.index(sign_segments[0]) + 1:
+                              result.segments.index(sign_segments[1])]
+    assert between and all(
+        segment.kind == "transition" and segment.mode == "neutral-fallback" for segment in between
+    )
+    # Halfway through the fallback the avatar is actually at rest.
+    rest = result.neutral.pose
+    passes_rest = any(
+        np.allclose(result.track.pose[frame], rest, atol=1e-6)
+        for segment in between for frame in range(segment.start, segment.end)
+    )
+    assert passes_rest
 
 
 def test_authored_phases_automatically_blend_without_pair_configuration(

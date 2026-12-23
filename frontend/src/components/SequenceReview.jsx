@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { api } from '../api/client'
+import { PLAYABLE_BLEND_STATUSES, fallbackNotice } from './blendQuality'
 
 /** Review generated motion explicitly, without representing it as an approved translation. */
 export default function SequenceReview({ signs, disabled, onPlay }) {
@@ -13,8 +14,8 @@ export default function SequenceReview({ signs, disabled, onPlay }) {
     setWarnings([])
     try {
       const result = await api.previewSequence(chosen.filter(Boolean).map(Number))
-      setWarnings(result.warnings ?? [])
-      if (!result.track || result.blendQuality?.status !== 'direct') {
+      setWarnings([fallbackNotice(result.blendQuality), ...(result.warnings ?? [])].filter(Boolean))
+      if (!result.track || !PLAYABLE_BLEND_STATUSES.has(result.blendQuality?.status)) {
         setError(result.error || 'The transition did not pass motion validation.')
         return
       }

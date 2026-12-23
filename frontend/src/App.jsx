@@ -6,6 +6,7 @@ import Capture from './pages/Capture'
 import Watch from './pages/Watch'
 import Analysis from './pages/Analysis'
 import Transcripts from './pages/Transcripts'
+import AvatarHost from './pages/AvatarHost'
 import './App.css'
 
 export default function App() {
@@ -21,6 +22,9 @@ export default function App() {
           <Route path="transcripts" element={<Transcripts />} />
           {youtubeSigning && <Route path="watch" element={<Watch />} />}
         </Route>
+        {/* No Layout: embedded as a bare iframe by the Chrome extension's Unity adapter
+            (extension/src/avatar/unity-iframe.js), never visited directly. */}
+        <Route path="signora-avatar" element={<AvatarHost />} />
       </Routes>
     </BrowserRouter>
   )

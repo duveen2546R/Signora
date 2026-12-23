@@ -33,7 +33,7 @@ export default function SignComposer({ activeOccurrence, onPlay, onClear, disabl
     setPlan(null)
     onClear?.()
     try {
-      const result = await api.translate(text)
+      const result = await api.translate(text, { literalPreview: true })
       setPlan(result)
       const track = playableTrack(result)
       if (track) onPlay(track)
@@ -70,7 +70,7 @@ export default function SignComposer({ activeOccurrence, onPlay, onClear, disabl
         </div>
       </form>
 
-      <p className="hint">Recorded signs are joined automatically using each capture’s Start, Sign and End timestamps. Sentence meaning is resolved separately through reviewed ISL patterns; transitions need no pair-specific setup.</p>
+      <p className="hint">Recorded signs are joined automatically using each capture’s Start, Sign and End timestamps. Exact reviewed patterns keep their meaning; other known words play as a clearly labelled literal vocabulary sequence, not an ISL sentence translation.</p>
 
       {error && <p className="notice notice--bad">{error}</p>}
 
@@ -95,7 +95,7 @@ export default function SignComposer({ activeOccurrence, onPlay, onClear, disabl
           </ol>
           {plan.unmapped.length > 0 && (
             <p className="notice notice--warn">
-              No sign recorded for: {plan.unmapped.join(', ')}. Add the missing recordings. Fingerspelling is available only where the sentence pattern permits it.
+              No sign recorded for: {plan.unmapped.join(', ')}. Add the missing recordings. Fingerspelling works only when every required alphabet recording is available.
             </p>
           )}
         </div>

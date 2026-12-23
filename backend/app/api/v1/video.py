@@ -5,15 +5,19 @@ import re
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, Response, UploadFile, status
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
 from app.core.config import settings
 from app.core.db import get_session
 from app.models import VideoPlan, VideoPlanUnit
-from app.services.subtitle_service import MAX_SUBTITLE_BYTES, SubtitleError, build_translation_units, parse_subtitles
-from app.services.video_plan_service import create_plan, prepare_plan, serialize_plan
+from app.services.subtitle_service import MAX_SUBTITLE_BYTES, SubtitleError
+from app.services.play_order_csv import (
+    build_play_order_units, is_play_order_filename, parse_play_order, plan_hash,
+)
+from app.services.video_plan_service import create_plan, serialize_plan, start_preparation
+from app.services.youtube_captions import build_caption_units, parse_captions
 
 router = APIRouter(tags=["video signing"])
 _VIDEO_ID = re.compile(r"^[A-Za-z0-9_-]{11}$")
@@ -50,7 +54,6 @@ def _get_plan(session: Session, plan_id: str) -> VideoPlan:
 
 @router.post("/video-plans", status_code=status.HTTP_202_ACCEPTED)
 async def post_video_plan(
-    background: BackgroundTasks,
     youtube_url: str = Form(..., min_length=1, max_length=500),
     subtitle: UploadFile = File(...),
     session: Session = Depends(get_session),
@@ -58,13 +61,20 @@ async def post_video_plan(
     try:
         video_id = youtube_video_id(youtube_url)
         payload = await subtitle.read(MAX_SUBTITLE_BYTES + 1)
-        cues = parse_subtitles(subtitle.filename or "subtitles.srt", payload)
-        units = build_translation_units(cues)
+        if is_play_order_filename(subtitle.filename):
+            # An explicit sign order: never run through caption interpretation (see play_order_csv).
+            units = build_play_order_units(parse_play_order(payload))
+            subtitle_hash = plan_hash(payload)
+        else:
+            cues = parse_captions(subtitle.filename or "subtitles.srt", payload)
+            units = build_caption_units(cues)
+            subtitle_hash = hashlib.sha256(payload).hexdigest()
     except (ValueError, SubtitleError) as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
-    plan, reused = create_plan(session, video_id, hashlib.sha256(payload).hexdigest(), units)
+    plan, reused = create_plan(session, video_id, subtitle_hash, units)
     if not reused:
-        background.add_task(prepare_plan, plan.id)
+        # Not a request background task: those hold up server shutdown until they finish.
+        start_preparation(plan.id)
     value = serialize_plan(plan, session)
     value["reused"] = reused
     return value

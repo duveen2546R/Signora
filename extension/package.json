@@ -1,0 +1,15 @@
+{
+  "name": "signora-youtube-extension",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Manifest V3 Chrome extension that signs YouTube English captions with the Signora avatar.",
+  "scripts": {
+    "build": "node tools/bundle-subtitles.mjs && node tools/build.mjs",
+    "check-build": "node tools/bundle-subtitles.mjs --check && node tools/build.mjs --check",
+    "bundle-subtitles": "node tools/bundle-subtitles.mjs",
+    "test": "npm run build && node --test",
+    "sync-vendor": "node tools/sync-vendor.mjs",
+    "check-vendor": "node tools/sync-vendor.mjs --check"
+  }
+}

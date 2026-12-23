@@ -111,7 +111,13 @@
 .sign__stage { position: sticky; top: 88px; align-self: start; min-height: 0; border-right: 1px solid var(--rule-on-light); padding: var(--gutter); }
 .sign__rail { display: flex; min-width: 0; flex-direction: column; }
 .stage { position: relative; height: clamp(500px, 72svh, 760px); min-height: 500px; overflow: hidden; border-radius: 26px; background: var(--surface); }
+.avatar-host .stage { height: 100%; min-height: 0; border-radius: 0; }
 .stage__canvas { width: 100%; height: 100%; display: block; }
+/* The word being fingerspelled, as a speech bubble over the avatar's head; it scales with the stage so it never reaches the face, and long words shrink to one line. */
+.stage__bubble { position: absolute; top: .3em; left: 50%; max-width: 94%; padding: .25em .65em; transform: translateX(-50%); border: 2px solid #18181b; border-radius: .5em; background: #f4f4f5; box-shadow: 0 4px 14px rgba(0,0,0,.35); color: #18181b; font-size: min(25px, max(14px, 3cqw), calc(84cqw / (var(--letters, 1) * .8))); font-weight: 800; line-height: 1.2; letter-spacing: .04em; white-space: nowrap; pointer-events: none; }
+.stage__bubble::before, .stage__bubble::after { position: absolute; left: 50%; transform: translateX(-50%); border-style: solid; border-color: transparent; content: ""; }
+.stage__bubble::before { top: 100%; border-width: .65em .4em 0; border-top-color: #18181b; }
+.stage__bubble::after { top: calc(100% - 1px); border-width: .5em .3em 0; border-top-color: #f4f4f5; }
 .stage__overlay { position: absolute; inset: 0; display: grid; place-content: center; gap: 12px; padding: 32px; background: var(--surface); text-align: center; }
 .stage__progress { width: min(280px, 60vw); height: 2px; overflow: hidden; background: rgba(47,47,47,.2); }
 .stage__progress span { display: block; height: 100%; background: var(--red); transform-origin: left; transition: transform var(--slow) var(--ease); }
@@ -347,7 +353,7 @@
 .watch-workspace { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; overflow: hidden; border: 1px solid var(--rule-on-light); background: var(--rule-on-light); }
 .watch-video-panel, .watch-avatar-panel { min-width: 0; background: #111; }
 .youtube-frame { width: 100%; aspect-ratio: 16 / 9; border: 0; display: block; }
-.watch-avatar-panel .stage { height: auto; min-height: 0; aspect-ratio: 16 / 9; border-radius: 0; }
+.watch-avatar-panel .stage { height: auto; min-height: 0; aspect-ratio: 16 / 9; border-radius: 0; container-type: inline-size; }
 .watch-now { grid-column: 1 / -1; display: grid; grid-template-columns: 1.5fr 1fr .8fr; gap: 1px; background: var(--rule-on-light); }
 .watch-now > div { min-height: 126px; padding: 20px 22px; background: var(--cream); }
 .watch-now p { margin-top: 10px; font-size: clamp(17px, 1.5vw, 22px); line-height: 1.3; }

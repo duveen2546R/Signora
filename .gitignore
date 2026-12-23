@@ -42,11 +42,19 @@ backend/data/analyses/
 backend/data/translation-cache/
 backend/data/pose-cache/
 backend/data/subtitle-translations/
+backend/data/video-plans/*.json.gz
 
 # Node / Vite
 node_modules/
 dist/
 dist-ssr/
+
+# Exception: the Chrome extension's content-script bundle is generated, but Chrome loads it
+# directly from the unpacked folder, so it has to be committed. Regenerate with
+# `node extension/tools/build.mjs`; `--check` fails if it is stale.
+!extension/dist/
+!extension/dist/content.bundle.js
+
 .vite/
 coverage/
 *.log
@@ -106,3 +114,8 @@ third_party/hamer/
 
 # SMPL-X body model (licensed download, smpl-x.is.tue.mpg.de): never commit
 backend/data/smplx/
+
+# Local sign-library backups and source recordings (about 1.7 GB; tools/import_sign_library.py reads them)
+backend/data/backups/
+/trainer/
+/New_Interpreter_Signs/

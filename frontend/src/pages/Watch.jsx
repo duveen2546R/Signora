@@ -3,6 +3,7 @@ import SignoraStage from '../components/SignoraStage'
 import YouTubePlayer from '../components/YouTubePlayer'
 import { api } from '../api/client'
 import YouTubeSignScheduler from '../video/YouTubeSignScheduler'
+import { spelledWordAt } from '../video/spelledWord'
 
 const ERROR_MESSAGES = {
   2: 'The YouTube video ID is invalid.',
@@ -22,6 +23,7 @@ export default function Watch() {
   const [avatarReady, setAvatarReady] = useState(false)
   const [currentUnit, setCurrentUnit] = useState(null)
   const [syncStatus, setSyncStatus] = useState('Waiting for playback')
+  const [spelledWord, setSpelledWord] = useState(null)
   const schedulerRef = useRef(null)
 
   const submit = async (event) => {
@@ -76,13 +78,18 @@ export default function Watch() {
       avatar: window.signsure,
       units: plan.units,
       loadMotion: (unit) => api.videoUnitMotion(unit.motionUrl),
-      onUnit: setCurrentUnit,
+      onUnit: (unit) => {
+        setCurrentUnit(unit)
+        // Reported every tick, so a seek that drops the sign mid-word also drops its bubble.
+        if (!schedulerRef.current?.active) setSpelledWord(null)
+      },
       onSync: setSyncStatus,
     })
     schedulerRef.current = scheduler
     scheduler.start()
     return () => {
       scheduler.stop()
+      setSpelledWord(null)
       if (schedulerRef.current === scheduler) schedulerRef.current = null
     }
   }, [plan, youtube, avatarReady])
@@ -102,7 +109,13 @@ export default function Watch() {
     setError(message || `YouTube player error ${code}.`)
   }, [])
   const onAvatarStatus = useCallback((status) => setAvatarReady(status.startsWith('calibrated:')), [])
-  const onAvatarIdle = useCallback(() => schedulerRef.current?.tick(), [])
+  const onAvatarIdle = useCallback(() => {
+    setSpelledWord(null)
+    schedulerRef.current?.tick()
+  }, [])
+  const onSignStart = useCallback((_gloss, occurrence) => {
+    setSpelledWord(spelledWordAt(schedulerRef.current?.active, occurrence))
+  }, [])
 
   const coverage = plan?.coverage
   const ready = plan?.status === 'ready'
@@ -146,7 +159,7 @@ export default function Watch() {
             <YouTubePlayer videoId={plan.youtubeVideoId} onReady={onPlayerReady} onStateChange={onPlayerState} onError={onPlayerError} />
           </div>
           <div className="watch-avatar-panel">
-            <SignoraStage onStatus={onAvatarStatus} onIdle={onAvatarIdle} />
+            <SignoraStage onStatus={onAvatarStatus} onIdle={onAvatarIdle} onSignStart={onSignStart} spelledWord={spelledWord} />
           </div>
           <div className="watch-now" aria-live="polite">
             <div>

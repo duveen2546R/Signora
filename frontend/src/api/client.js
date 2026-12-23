@@ -45,7 +45,9 @@ export const api = {
   },
   transcriptStatus: (jobId, signal) => request(`/transcript-equivalence/${encodeURIComponent(jobId)}`, { signal }),
 
-  listSigns: ({ q = '', limit = 200 } = {}) =>
+  // The API permits up to 500 signs in one response. Keep the full current vocabulary visible
+  // instead of silently truncating the library at the old 200-item default.
+  listSigns: ({ q = '', limit = 500 } = {}) =>
     request(`/signs?limit=${limit}${q ? `&q=${encodeURIComponent(q)}` : ''}`),
 
   setCanonical: (clipId) => request(`/signs/${clipId}/canonical`, { method: 'POST' }),
@@ -69,11 +71,11 @@ export const api = {
     return request('/captures/preview', { method: 'POST', body: form })
   },
 
-  translate: (text) =>
+  translate: (text, { literalPreview = false } = {}) =>
     request('/translate', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text }),
+      body: JSON.stringify({ text, literalPreview }),
     }),
 
   liveReadiness: () => request('/live/readiness'),

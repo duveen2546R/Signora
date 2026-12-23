@@ -1,0 +1,1830 @@
+{
+  "note": "Automatic source selection and detected timestamps require human review. Existing glosses are not replaced.",
+  "source": "C:\\Users\\HP\\OneDrive - SSN-Institute\\Desktop\\Signora-main\\Signora-main\\New_Interpreter_Signs",
+  "planned": 163,
+  "records": [
+    {
+      "gloss": "ANOTHER",
+      "source": "Another_mixamo.fbx",
+      "alternates": [
+        "Another_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 271,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "ANYTHING",
+      "source": "Anything_mixamo.fbx",
+      "alternates": [
+        "Anything_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 272,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "ANYTIME",
+      "source": "Anytime_mixamo.fbx",
+      "alternates": [
+        "Anytime_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 273,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "ATTENTION",
+      "source": "Attention_mixamo.fbx",
+      "alternates": [
+        "Attention_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 274,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "AXE",
+      "source": "Axe_mixamo.fbx",
+      "alternates": [
+        "Axe_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 275,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "BALL",
+      "source": "Ball_mixamo.fbx",
+      "alternates": [
+        "Ball_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 276,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "BALLOON",
+      "source": "Balloon_mixamo.fbx",
+      "alternates": [
+        "Balloon_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 277,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "BAT",
+      "source": "Bat_1_mixamo.fbx",
+      "alternates": [
+        "Bat_1_mixamo.fbx",
+        "Bat_2_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 278,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "BELONG",
+      "source": "Belong_mixamo.fbx",
+      "alternates": [
+        "Belong_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 279,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "BIG",
+      "source": "Big_mixamo.fbx",
+      "alternates": [
+        "Big_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 280,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "BLACK",
+      "source": "Black_mixamo.fbx",
+      "alternates": [
+        "Black_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 281,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "BLANK",
+      "source": "Blank_mixamo.fbx",
+      "alternates": [
+        "Blank_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 282,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "BLUE",
+      "source": "Blue_mixamo.fbx",
+      "alternates": [
+        "Blue_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 283,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "BONE",
+      "source": "Bone_mixamo.fbx",
+      "alternates": [
+        "Bone_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 284,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "BOX",
+      "source": "Box_mixamo.fbx",
+      "alternates": [
+        "Box_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 285,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "BOXES",
+      "source": "Boxes_mixamo.fbx",
+      "alternates": [
+        "Boxes_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 286,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "BRIDGE",
+      "source": "Bridge_mixamo.fbx",
+      "alternates": [
+        "Bridge_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 287,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "BRUSH",
+      "source": "Brush_mixamo.fbx",
+      "alternates": [
+        "Brush_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 288,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "BUS",
+      "source": "Bus_mixamo.fbx",
+      "alternates": [
+        "Bus_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 289,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "BUSES",
+      "source": "Buses_mixamo.fbx",
+      "alternates": [
+        "Buses_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 290,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "CAKE",
+      "source": "Cake_mixamo.fbx",
+      "alternates": [
+        "Cake_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 291,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "CANDY",
+      "source": "Candy_mixamo.fbx",
+      "alternates": [
+        "Candy_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 292,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "CAP",
+      "source": "Cap_mixamo.fbx",
+      "alternates": [
+        "Cap_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 293,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "CAREFUL",
+      "source": "Careful_mixamo.fbx",
+      "alternates": [
+        "Careful_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 294,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "CARROT",
+      "source": "Carrot_mixamo.fbx",
+      "alternates": [
+        "Carrot_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 295,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "CHANGE",
+      "source": "Change_mixamo.fbx",
+      "alternates": [
+        "Change_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 296,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "CHILDREN",
+      "source": "Children_mixamo.fbx",
+      "alternates": [
+        "Children_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 297,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "CHURCH",
+      "source": "Church_mixamo.fbx",
+      "alternates": [
+        "Church_1_mixamo.fbx",
+        "Church_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 298,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "CLASS",
+      "source": "Class_mixamo.fbx",
+      "alternates": [
+        "Class_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 299,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "CLOSE",
+      "source": "Close_mixamo.fbx",
+      "alternates": [
+        "Close_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 300,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "COLOR",
+      "source": "Color_mixamo.fbx",
+      "alternates": [
+        "Color_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 301,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "CONFUSE",
+      "source": "Confuse_mixamo.fbx",
+      "alternates": [
+        "Confuse_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 302,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "CONFUSION",
+      "source": "Confusion_mixamo.fbx",
+      "alternates": [
+        "Confusion_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 303,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "CONTINUE",
+      "source": "Continue_mixamo.fbx",
+      "alternates": [
+        "Continue_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 304,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "COOKIE",
+      "source": "Cookie_mixamo.fbx",
+      "alternates": [
+        "Cookie_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 305,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "CRICKET_MATCH",
+      "source": "Cricket_Match_mixamo.fbx",
+      "alternates": [
+        "Cricket_Match_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 306,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "DAD",
+      "source": "Dad_mixamo.fbx",
+      "alternates": [
+        "Dad_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 307,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "DANGER",
+      "source": "Danger_mixamo.fbx",
+      "alternates": [
+        "Danger_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 308,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "DELICIOUS",
+      "source": "Delicious_mixamo.fbx",
+      "alternates": [
+        "Delicious_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 309,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "DESCRIBE",
+      "source": "Describe_mixamo.fbx",
+      "alternates": [
+        "Describe_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 310,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "DESK",
+      "source": "Desk_mixamo.fbx",
+      "alternates": [
+        "Desk_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 311,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "DONT",
+      "source": "Dont_mixamo.fbx",
+      "alternates": [
+        "Dont_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 312,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "DRESS",
+      "source": "Dress_mixamo.fbx",
+      "alternates": [
+        "Dress_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 313,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "DRIVE",
+      "source": "Drive_mixamo.fbx",
+      "alternates": [
+        "Drive_mixamo (1).fbx",
+        "Drive_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 314,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "EVEN",
+      "source": "Even_mixamo.fbx",
+      "alternates": [
+        "Even_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 315,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "EXPLAIN",
+      "source": "Explain_mixamo.fbx",
+      "alternates": [
+        "Explain_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 316,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "EYES",
+      "source": "Eyes_mixamo.fbx",
+      "alternates": [
+        "Eyes_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 317,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "FAMILY",
+      "source": "Family_1_mixamo (1).fbx",
+      "alternates": [
+        "Family_1_mixamo (1).fbx",
+        "Family_1_mixamo.fbx",
+        "Family_2_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 318,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "FAR",
+      "source": "Far_mixamo.fbx",
+      "alternates": [
+        "Far_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 319,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "FINAL",
+      "source": "Final_mixamo.fbx",
+      "alternates": [
+        "Final_1_mixamo.fbx",
+        "Final_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 320,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "FIND",
+      "source": "Find_mixamo.fbx",
+      "alternates": [
+        "Find_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 321,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "FINISH",
+      "source": "Finish_mixamo.fbx",
+      "alternates": [
+        "Finish_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 322,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "FLOWER",
+      "source": "Flower_mixamo.fbx",
+      "alternates": [
+        "Flower_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 323,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "FOOD",
+      "source": "Food_mixamo.fbx",
+      "alternates": [
+        "Food_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 324,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "FORGET",
+      "source": "Forget_mixamo.fbx",
+      "alternates": [
+        "Forget_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 325,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "FORGOT",
+      "source": "Forgot_mixamo.fbx",
+      "alternates": [
+        "Forgot_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 326,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "FOX",
+      "source": "Fox_mixamo.fbx",
+      "alternates": [
+        "Fox_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 327,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "FUN",
+      "source": "Fun_mixamo.fbx",
+      "alternates": [
+        "Fun_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 328,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "GOING",
+      "source": "Going_mixamo.fbx",
+      "alternates": [
+        "Going_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 329,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "GOOD",
+      "source": "Good_mixamo.fbx",
+      "alternates": [
+        "Good_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 330,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "HAIR",
+      "source": "Hair_mixamo.fbx",
+      "alternates": [
+        "Hair_mixamo (1).fbx",
+        "Hair_mixamo (2).fbx",
+        "Hair_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 331,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "HAND",
+      "source": "Hand_mixamo.fbx",
+      "alternates": [
+        "Hand_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 332,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "HANDSOME",
+      "source": "Handsome_mixamo.fbx",
+      "alternates": [
+        "Handsome_1_mixamo.fbx",
+        "Handsome_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 333,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "HARD",
+      "source": "Hard_mixamo.fbx",
+      "alternates": [
+        "Hard_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 334,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "HAT",
+      "source": "Hat_mixamo.fbx",
+      "alternates": [
+        "Hat_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 335,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "HE",
+      "source": "He_mixamo.fbx",
+      "alternates": [
+        "He_mixamo (1).fbx",
+        "He_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 336,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "HELPFUL",
+      "source": "Helpful_mixamo.fbx",
+      "alternates": [
+        "Helpful_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 337,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "HOT",
+      "source": "Hot_mixamo.fbx",
+      "alternates": [
+        "Hot_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 338,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "IMPORTANT",
+      "source": "Important_mixamo.fbx",
+      "alternates": [
+        "Important_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 339,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "JAPAN",
+      "source": "Japan_mixamo.fbx",
+      "alternates": [
+        "Japan_mixamo (1).fbx",
+        "Japan_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 340,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "JOIN",
+      "source": "Join_mixamo.fbx",
+      "alternates": [
+        "Join_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 341,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "JUMP",
+      "source": "Jump_mixamo.fbx",
+      "alternates": [
+        "Jump_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 342,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "KISS",
+      "source": "Kiss_mixamo.fbx",
+      "alternates": [
+        "Kiss_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 343,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "KNOW",
+      "source": "Know_mixamo.fbx",
+      "alternates": [
+        "Know_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 344,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "LEARNED",
+      "source": "Learned_mixamo.fbx",
+      "alternates": [
+        "Learned_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 345,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "LEG",
+      "source": "Leg_mixamo.fbx",
+      "alternates": [
+        "Leg_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 346,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "LESSON",
+      "source": "Lesson_mixamo.fbx",
+      "alternates": [
+        "Lesson_2_mixamo.fbx",
+        "Lesson_mixamo (1).fbx",
+        "Lesson_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 347,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "LINE",
+      "source": "Line_mixamo.fbx",
+      "alternates": [
+        "Line_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 348,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "LION",
+      "source": "Lion_mixamo.fbx",
+      "alternates": [
+        "Lion_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 349,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "LIPSTICK",
+      "source": "Lipstick_mixamo.fbx",
+      "alternates": [
+        "Lipstick_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 350,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "LIVE",
+      "source": "Live_mixamo.fbx",
+      "alternates": [
+        "Live_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 351,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "LONG",
+      "source": "Long_mixamo.fbx",
+      "alternates": [
+        "Long_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 352,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "LOST",
+      "source": "Lost_mixamo.fbx",
+      "alternates": [
+        "Lost_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 353,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "LOVE",
+      "source": "Love_mixamo.fbx",
+      "alternates": [
+        "Love_1_mixamo.fbx",
+        "Love_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 354,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "MAKEUP",
+      "source": "Makeup_mixamo.fbx",
+      "alternates": [
+        "Makeup_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 355,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "MATCH",
+      "source": "Match_1_mixamo.fbx",
+      "alternates": [
+        "Match_1_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 356,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "MEN",
+      "source": "Men_mixamo.fbx",
+      "alternates": [
+        "Men_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 357,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "MISS",
+      "source": "Miss_mixamo.fbx",
+      "alternates": [
+        "Miss_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 358,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "MOM",
+      "source": "Mom_mixamo.fbx",
+      "alternates": [
+        "Mom_mixamo (1).fbx",
+        "Mom_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 359,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "MOON",
+      "source": "Moon_mixamo.fbx",
+      "alternates": [
+        "Moon_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 360,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "MOUTH",
+      "source": "Mouth_mixamo.fbx",
+      "alternates": [
+        "Mouth_mixamo (1).fbx",
+        "Mouth_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 361,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "MOVIE",
+      "source": "Movie_mixamo.fbx",
+      "alternates": [
+        "Movie_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 362,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "MY",
+      "source": "My_mixamo.fbx",
+      "alternates": [
+        "My_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 363,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "NAME",
+      "source": "Name_mixamo.fbx",
+      "alternates": [
+        "Name_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 364,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "NEAR",
+      "source": "Near_mixamo.fbx",
+      "alternates": [
+        "Near_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 365,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "NICE",
+      "source": "Nice_mixamo.fbx",
+      "alternates": [
+        "Nice_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 366,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "NOSE",
+      "source": "Nose_mixamo.fbx",
+      "alternates": [
+        "Nose_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 367,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "OCTOPUS",
+      "source": "Octopus_mixamo.fbx",
+      "alternates": [
+        "Octopus_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 368,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "OLD",
+      "source": "Old_mixamo.fbx",
+      "alternates": [
+        "Old_mixamo (1).fbx",
+        "Old_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 369,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "ON",
+      "source": "On_mixamo.fbx",
+      "alternates": [
+        "On_1_mixamo.fbx",
+        "On_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 370,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "ONLY",
+      "source": "Only_mixamo.fbx",
+      "alternates": [
+        "Only_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 371,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "OTHER",
+      "source": "Other_mixamo.fbx",
+      "alternates": [
+        "Other_mixamo (1).fbx",
+        "Other_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 372,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "OWN",
+      "source": "Own_mixamo.fbx",
+      "alternates": [
+        "Own_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 373,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "PARENT",
+      "source": "Parent_mixamo.fbx",
+      "alternates": [
+        "Parent_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 374,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "PARTICULAR",
+      "source": "Particular_mixamo.fbx",
+      "alternates": [
+        "Particular_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 375,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "PAST",
+      "source": "Past_mixamo.fbx",
+      "alternates": [
+        "Past_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 376,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "PAY",
+      "source": "Pay_mixamo.fbx",
+      "alternates": [
+        "Pay_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 377,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "PEN",
+      "source": "Pen_mixamo.fbx",
+      "alternates": [
+        "Pen_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 378,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "PHONE",
+      "source": "Phone_mixamo.fbx",
+      "alternates": [
+        "Phone_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 379,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "PHOTO",
+      "source": "Photo_mixamo.fbx",
+      "alternates": [
+        "Photo_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 380,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "PICTURE",
+      "source": "Picture_mixamo.fbx",
+      "alternates": [
+        "Picture_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 381,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "PIZZA",
+      "source": "Pizza_mixamo.fbx",
+      "alternates": [
+        "Pizza_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 382,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "PLEASE",
+      "source": "Please_mixamo.fbx",
+      "alternates": [
+        "Please_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 383,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "PLURAL",
+      "source": "Plural_mixamo.fbx",
+      "alternates": [
+        "Plural_mixamo (1).fbx",
+        "Plural_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 384,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "POSSESSIVE",
+      "source": "Possesive_mixamo.fbx",
+      "alternates": [
+        "Possesive_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 385,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "POTATO",
+      "source": "Potato_mixamo.fbx",
+      "alternates": [
+        "Potato_mixamo (1).fbx",
+        "Potato_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 386,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "RABBIT",
+      "source": "Rabbit_mixamo.fbx",
+      "alternates": [
+        "Rabbit_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 387,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "REALLY",
+      "source": "Really_mixamo.fbx",
+      "alternates": [
+        "Really_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 388,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "RED",
+      "source": "Red_mixamo.fbx",
+      "alternates": [
+        "Red_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 389,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "RING",
+      "source": "Ring_1_mixamo.fbx",
+      "alternates": [
+        "Ring_1_mixamo.fbx",
+        "Ring_2_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 390,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "RINGS",
+      "source": "Rings_mixamo.fbx",
+      "alternates": [
+        "Rings_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 391,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "ROUND",
+      "source": "Round_mixamo.fbx",
+      "alternates": [
+        "Round_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 392,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "RUN",
+      "source": "Run_mixamo.fbx",
+      "alternates": [
+        "Run_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 393,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "SHAPE",
+      "source": "Shape_mixamo.fbx",
+      "alternates": [
+        "Shape_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 394,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "SHE",
+      "source": "She_mixamo.fbx",
+      "alternates": [
+        "She_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 395,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "SHOW",
+      "source": "Show_mixamo.fbx",
+      "alternates": [
+        "Show_mixamo (1).fbx",
+        "Show_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 396,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "SIDE",
+      "source": "Side_mixamo.fbx",
+      "alternates": [
+        "Side_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 397,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "SING",
+      "source": "Sing_mixamo.fbx",
+      "alternates": [
+        "Sing_1_mixamo.fbx",
+        "Sing_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 398,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "SINGULAR",
+      "source": "Singular_mixamo.fbx",
+      "alternates": [
+        "Singular_mixamo (1).fbx",
+        "Singular_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 399,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "SIZE",
+      "source": "Size_mixamo.fbx",
+      "alternates": [
+        "Size_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 400,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "SKY",
+      "source": "Sky_mixamo.fbx",
+      "alternates": [
+        "Sky_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 401,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "SMALL",
+      "source": "Small_mixamo.fbx",
+      "alternates": [
+        "Small_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 402,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "SNAKE",
+      "source": "Snake_mixamo.fbx",
+      "alternates": [
+        "Snake_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 403,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "SOMEBODY",
+      "source": "Somebody_mixamo.fbx",
+      "alternates": [
+        "Somebody_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 404,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "SPECIFIC",
+      "source": "Specific_mixamo.fbx",
+      "alternates": [
+        "Specific_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 405,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "SPORT",
+      "source": "Sport_mixamo.fbx",
+      "alternates": [
+        "Sport_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 406,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "STORY",
+      "source": "Story_mixamo.fbx",
+      "alternates": [
+        "Story_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 407,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "STUDENTS",
+      "source": "Students_mixamo.fbx",
+      "alternates": [
+        "Students_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 408,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "STUDY",
+      "source": "Study_mixamo.fbx",
+      "alternates": [
+        "Study_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 409,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "SUN",
+      "source": "Sun_mixamo.fbx",
+      "alternates": [
+        "Sun_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 410,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "SURE",
+      "source": "Sure_mixamo.fbx",
+      "alternates": [
+        "Sure_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 411,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "SWITCH",
+      "source": "Switch_mixamo.fbx",
+      "alternates": [
+        "Switch_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 412,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "TABLE",
+      "source": "Table_mixamo.fbx",
+      "alternates": [
+        "Table_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 413,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "TEACH",
+      "source": "Teach_mixamo.fbx",
+      "alternates": [
+        "Teach_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 414,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "THAT",
+      "source": "That_mixamo.fbx",
+      "alternates": [
+        "That_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 415,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "THEIR",
+      "source": "Their_mixamo.fbx",
+      "alternates": [
+        "Their_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 416,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "THEY",
+      "source": "They_mixamo.fbx",
+      "alternates": [
+        "They_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 417,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "THINK",
+      "source": "Think_mixamo.fbx",
+      "alternates": [
+        "Think_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 418,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "THROUGH",
+      "source": "Through_mixamo.fbx",
+      "alternates": [
+        "Through_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 419,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "TOGETHER",
+      "source": "Together_mixamo.fbx",
+      "alternates": [
+        "Together_mixamo (1).fbx",
+        "Together_mixamo (2).fbx",
+        "Together_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 420,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "TOMATO",
+      "source": "Tomato_mixamo.fbx",
+      "alternates": [
+        "Tomato_mixamo (1).fbx",
+        "Tomato_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 421,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "UGLY",
+      "source": "Ugly_mixamo.fbx",
+      "alternates": [
+        "Ugly_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 422,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "UNDER",
+      "source": "Under_mixamo.fbx",
+      "alternates": [
+        "Under_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 423,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "UNDERSTAND",
+      "source": "Understand_mixamo.fbx",
+      "alternates": [
+        "Understand_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 424,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "VOLCANO",
+      "source": "Volcano_mixamo.fbx",
+      "alternates": [
+        "Volcano_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 425,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "WATCHES",
+      "source": "Watches_mixamo.fbx",
+      "alternates": [
+        "Watches_1_mixamo.fbx",
+        "Watches_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 426,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "WEAR",
+      "source": "Wear_mixamo.fbx",
+      "alternates": [
+        "Wear_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 427,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "WELL",
+      "source": "Well_mixamo.fbx",
+      "alternates": [
+        "Well_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 428,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "WHICH",
+      "source": "Which_mixamo.fbx",
+      "alternates": [
+        "Which_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 429,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "WHOSE",
+      "source": "Whose_mixamo.fbx",
+      "alternates": [
+        "Whose_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 430,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "WIFE",
+      "source": "Wife_1_mixamo.fbx",
+      "alternates": [
+        "Wife_1_mixamo.fbx",
+        "Wife_2_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 431,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "WILL",
+      "source": "Will_mixamo.fbx",
+      "alternates": [
+        "Will_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 432,
+      "error": null,
+      "phaseReviewed": false
+    },
+    {
+      "gloss": "YOUR",
+      "source": "Your_mixamo.fbx",
+      "alternates": [
+        "Your_mixamo.fbx"
+      ],
+      "outcome": "imported",
+      "clipId": 433,
+      "error": null,
+      "phaseReviewed": false
+    }
+  ]
+}

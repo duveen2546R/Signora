@@ -13,6 +13,10 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models import Gloss, SignClip
+from app.services.function_words import (
+    letter_gloss, match_phrases, may_fingerspell, phrase_key, plan_function_words,
+)
+from app.services.plurals import plural_issue, resolve_plural
 
 REGISTRY_PATH = Path(__file__).with_name("isl_patterns.json")
 
@@ -185,6 +189,113 @@ def interpret(session: Session, text: str, registry: Registry | None = None) -> 
     blocking_issues = [issue for issue in result.issues if issue["code"] != "unreviewed-preview"]
     if blocking_issues:
         result.status = "missing-signs" if result.unmapped else "unsupported"
+    return result
+
+
+def interpret_literal_sequence(
+    session: Session, text: str, registry: Registry | None = None,
+) -> Interpretation:
+    """Plan an ordered preview from locally recorded words without claiming ISL translation.
+
+    Function words follow the shared policy in `function_words`: articles and other words with no
+    separate sign are omitted (and reported, not treated as missing), so their neighbours are signed
+    back to back.
+    """
+    registry = registry or load_registry()
+    plan = plan_function_words(text)
+    recordings = session.scalars(
+        select(SignClip).join(Gloss).where(SignClip.is_canonical.is_(True))
+        .order_by(SignClip.created_at.desc(), SignClip.id.desc())
+    ).all()
+    by_gloss: dict[str, SignClip] = {}
+    for clip in recordings:
+        by_gloss.setdefault(clip.gloss.name, clip)
+
+    phrases: dict[tuple[str, ...], tuple[str, ...] | None] = {}
+    for pattern in registry.patterns:
+        if pattern.reviewStatus == "rejected" or pattern.requiresUnavailableFeatures or pattern.fingerspellSlots:
+            continue
+        glosses = tuple(pattern.glosses)
+        for form in pattern.forms:
+            phrase = phrase_key(form)
+            if not phrase:
+                continue
+            existing = phrases.get(phrase, glosses)
+            phrases[phrase] = glosses if existing == glosses else None
+
+    result = Interpretation("literal-preview", registry.version, pattern_id="literal-vocabulary")
+    result.issues.append({
+        "code": "literal-vocabulary-preview",
+        "message": "Literal vocabulary playback — this is not an ISL sentence translation.",
+    })
+
+    def append_gloss(name: str, source: str, fingerspelled: bool = False) -> bool:
+        clip = by_gloss.get(name)
+        if clip is None:
+            return False
+        result.items.append(PlaylistItem(
+            gloss=name, clip_id=clip.id, duration_ms=int(clip.duration * 1000),
+            fingerspelled=fingerspelled, source_word=source,
+            occurrence_index=len(result.items),
+        ))
+        return True
+
+    def unmapped(word: str) -> None:
+        result.unmapped.append(word)
+        result.issues.append({
+            "code": "unmapped-vocabulary-word",
+            "sourceWord": word,
+            "message": f"No recorded word or complete alphabet spelling for: {word}",
+        })
+
+    def playable(glosses: tuple[str, ...] | None) -> bool:
+        return glosses is not None and all(name in by_gloss for name in glosses)
+
+    def singular_gloss(word: str) -> str | None:
+        glosses = phrases.get((word,))
+        if glosses is not None and len(glosses) == 1 and playable(glosses):
+            return glosses[0]
+        return word.upper() if len(word) > 1 and word.upper() in by_gloss else None
+
+    plural_words: list[str] = []
+    seen: list[str] = []
+    for token, phrase, glosses in match_phrases(plan.tokens, list(phrases.items()), accept=playable):
+        previous = list(seen)
+        seen.extend(phrase or (token.text,))
+        if glosses is not None:
+            for name in glosses:
+                append_gloss(name, " ".join(phrase))
+            continue
+        if token.kind == "letter":
+            # "grade A", "an A": the named letter, never an article.
+            if not append_gloss(letter_gloss(token), token.source, fingerspelled=True):
+                unmapped(token.source)
+            continue
+        word = token.text
+        # A one-letter word is never looked up as a letter gloss: the pronoun "I" is not the
+        # letter I, and an article has already been omitted.
+        if len(word) > 1 and append_gloss(word.upper(), word):
+            continue
+        plural = resolve_plural(word, previous, singular_gloss, by_gloss.__contains__)
+        if plural is not None:
+            for name in plural.glosses:
+                append_gloss(name, word)
+            if plural.marked and not plural.reviewed:
+                plural_words.append(word)
+            continue
+        letters = [letter.upper() for letter in word if letter.isalpha()]
+        if may_fingerspell(token) and letters and all(letter in by_gloss for letter in letters):
+            for letter in letters:
+                append_gloss(letter, word, fingerspelled=True)
+        else:
+            unmapped(word)
+    if plan.issue():
+        result.issues.append(plan.issue())
+    if plural_issue(plural_words):
+        result.issues.append(plural_issue(plural_words))
+    if not result.items:
+        # Nothing but omitted function words is not a failure; there is simply nothing to sign.
+        result.status = "function-only" if plan.omitted and not result.unmapped else "unsupported"
     return result
 
 
