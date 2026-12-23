@@ -425,8 +425,8 @@ down to the joint centre in every reconstruction (observed, Monte Carlo draws, r
 same `adjust` hook as the positional offset rule. The 0.17 share is provisional (a clinical-model style
 offset), not fitted to Hi, Three or Two.
 
-Exploratory re-run on Hi, Three, Two (2026-12-16, `validation-results-shoulder/`, old results in
-`validation-results/`): right shoulder **abduction** improved (Two 11.5 → 3.8°, Three 11.7 → 6.0°,
+Exploratory re-run on Hi, Three, Two (2026-12-16, `validation/validation-results-shoulder/`, old results in
+`validation/validation-results/`): right shoulder **abduction** improved (Two 11.5 → 3.8°, Three 11.7 → 6.0°,
 Hi 25.7 → 23.8°) but right shoulder **elevation**, the angle that stopped all three, did not (Two
 18.6 → 16.9°, Three 17.3 → 16.3°, Hi 18.0 → 20.7°), so every sign still stops at the shoulder group.
 Agreement score: Two 80.2 → 82.3, Three 67.6 → 66.3, Hi 69.4 → 69.4. Elevation and trunk twist are
@@ -451,9 +451,9 @@ Three 37° vs 52°; slope 0.61–0.62; Hi 0.32), and the signing hand's largest 
 the suit raising the upper arm further than the video sees, or at the video under-reading a raised
 arm. **Decided by the image-space overlay (2026-12-17, exploratory):** the suit projected onto each
 phone (camera fitted without the right arm) at peak elevation (suit 55–57°) lies on the real arm in
-the side view (elbow within ~3 cm, wrist ~4 cm; `validation-results-shoulder/{Two,Three}/image-space/
+the side view (elbow within ~3 cm, wrist ~4 cm; `validation/validation-results-shoulder/{Two,Three}/image-space/
 peak_elevation_overlay.jpg`), and the image-plane right upper-arm direction agrees to 3–8° RMS in
-every view of all three signs (`validation-results/*/image-space/image_space.json`). The suit's arm
+every view of all three signs (`validation/validation-results/*/image-space/image_space.json`). The suit's arm
 direction therefore matches what each camera sees; the 16–20° elevation error is introduced by the
 two-view 3D reconstruction (board-free calibration, 48–61° baseline), which under-reads a forward-raised
 upper arm. The suit's upper-arm bone is also shorter than the signer's (suit elbow ~8 cm high in the
@@ -475,7 +475,7 @@ Analysis page → *3D movement similarity*, `analysis_mode=separate_take_3d`, co
   and video shoulder placement and proportions differ: Two upper arm 0.41 vs 0.73 shoulder widths);
   elbows, wrists and palms relative to the own still hold (palm definitions differed 27–50° at rest); a hip
   the two phones disagree on is rebuilt from the rigid trunk.
-- First real take, `ValidationDataset2/Two` (new two-phone performance vs the suit's earlier Two.fbx):
+- First real take, `validation/ValidationDataset2/Two` (new two-phone performance vs the suit's earlier Two.fbx):
   **66 / 100** (paths 18.2, posture 19.7, palm 12.6, handshape 15.8; 58–73 across the ×0.75–×1.25
   references; wrist deviation also corrected from each take's own hold).
 - **Sign-parameter score (headline, added 2026-12-15 after Two):** the four manual parameters per hand
@@ -508,7 +508,7 @@ Analysis page → *3D movement similarity*, `analysis_mode=separate_take_3d`, co
   middle 17–18°, right palm 37°, thumbs 21–28°), i.e. a systematic difference between the woman's
   suit performance and the man, not video noise. In the same-take analysis of the woman's Two the suit
   matched her own video's HaMeR pinky to 5.1°, so the ring/pinky gap is most likely signer style; the
-  ~22° thumb matches the known glove thumb residual. Results: `ValidationDataset2/Two/results-take1-with-take2/`,
+  ~22° thumb matches the known glove thumb residual. Results: `validation/ValidationDataset2/Two/results-take1-with-take2/`,
   `results-take2/`.
 - Score: four categories × 25 points (paths in shoulder widths, posture, palm orientation, HaMeR 3D
   handshape), `similarity.score` per item; missing items give a range; sensitivity at ×0.75/×1/×1.25.

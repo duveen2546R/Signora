@@ -88,7 +88,7 @@ A standalone Smartsuit Pro II has **one IMU on the back of each hand**. Without 
 - **Mitigation.** Treat the wrist as a lower-tier angle (SignSure's fixed-sequence order already puts it last). Add a short functional wrist trial (slow flexion-extension, then radial-ulnar deviation, forearm held still) to the recording protocol, used to fit each system's functional wrist axis or at least a per-angle offset and gain. If gloves were not worn, report wrist results as "hand-segment orientation" rather than "wrist deviation".
 
 ### Gaps
-- Whether the SignSure takes (validationDataset/After, Action) used Smartgloves is unknown. The finger-bone variance check above would settle it.
+- Whether the SignSure takes (validation/validationDataset/After, Action) used Smartgloves is unknown. The finger-bone variance check above would settle it.
 - No full text was available for the BSN 2026 glove paper (RMSE against optical not retrieved). No data on Smartgloves II or on the standalone-suit hand sensor's wrist accuracy.
 
 ## 4. Suit calibration procedures (pose, magnetic environment, drift, recalibration) and their effect on angle error

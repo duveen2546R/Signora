@@ -1,7 +1,7 @@
 # SMPL-X body fit on sign 2 (exploratory)
 
 *2026-12-03. `backend/app/validation/smplx_fit.py`, tool `backend/tools/smplx_take.py`, results in
-`validationDataset/Two/results-smplx/` (`smplx_report_s{0,1,2}.json`, `restart_s*.log`). Exploratory:
+`validation/validationDataset/Two/results-smplx/` (`smplx_report_s{0,1,2}.json`, `restart_s*.log`). Exploratory:
 the method and its settings were chosen after sign 2 had been analysed.*
 
 ## What was tried

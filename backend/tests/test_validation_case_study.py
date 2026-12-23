@@ -262,7 +262,7 @@ def test_real_native_profiles_complete_without_lifetime_crash():
     root = Path(__file__).resolve().parents[2]
     for relative, profile, fps in [
         ("MotionCaptureFbx/action.fbx", "mixamo_30", 30),
-        ("oldfbx/action.fbx", "blender_25", 25),
+        ("backend/tests/fixtures/oldfbx/action.fbx", "blender_25", 25),
     ]:
         motion = load_motion(root / relative, include_elbows=True)
         assert motion.profile == profile and motion.fps == fps

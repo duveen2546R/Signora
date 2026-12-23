@@ -1,6 +1,6 @@
 # Image-space comparison prototype (exploratory)
 
-2026-12-14. `backend/tools/image_space_comparison.py RESULTS SIGNS`. Run on Hi, Three and Two (`validation-results/<sign>/image-space/`). Nothing here is pre-registered: these are exploratory results, chosen after the signs were seen.
+2026-12-14. `backend/tools/image_space_comparison.py RESULTS SIGNS`. Run on Hi, Three and Two (`validation/validation-results/<sign>/image-space/`). Nothing here is pre-registered: these are exploratory results, chosen after the signs were seen.
 
 ## Method
 

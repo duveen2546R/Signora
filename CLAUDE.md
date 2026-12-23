@@ -36,7 +36,7 @@ cd frontend && npm run dev            # http://localhost:5173, proxies /api to :
 Tests: `cd backend && ../.venv/bin/python -m pytest -q`; `cd frontend && npm test`; lint with
 `npm run lint` and `../.venv/bin/ruff check .`. Use the repository-root `.venv` everywhere (the
 analysis worker subprocess inherits the interpreter that runs uvicorn, so that interpreter needs the
-video requirements). `README.md` still mentions `backend/.venv`; either works if used consistently.
+video requirements).
 
 ## Layout
 
@@ -48,6 +48,12 @@ video requirements). `README.md` still mentions `backend/.venv`; either works if
   SignPage, Watch, Landing); API client `src/api/client.js`; tests `tests/*.test.js` (`node --test`).
 - `SignoraAvatarTracking/` — Unity project for the avatar (`SignoraNewAvatar.glb`).
 - `MotionCaptureFbx/` — source Rokoko captures (Mixamo skeleton, 60 fps); not auto-imported.
+- `extension/` — Chrome extension that signs YouTube captions; the signs come from `trainer/` and
+  `New_Interpreter_Signs/` (git-ignored) via `backend/tools/import_sign_library.py`, then
+  `backend/tools/sign_phases.py import` for the authored start/end times.
+- `validation/` — recorded takes (`validationDataset/`, `ValidationDataset2/`) and their results
+  (`validation-results*/`). These folders were at the repository root until 2026-12-23; notes inside
+  the locked rule files (`separate_take_scoring.json`) still use the old paths.
 - `study/`, `reports/`, `research_notes/` — validation studies and research reports (markdown).
 - `docs/architecture.md` — system architecture. `backend/VALIDATION.md` — validation protocols.
 
@@ -169,7 +175,7 @@ feeding `decision`):
   hand (export crops + self-contained `annotate.html`, ~30% repeats for annotator repeatability;
   score = suit hand placed by `fingers_front.suit_placement`, refined on the annotated palm, vs the
   marks; RMS with bootstrap bound widened by annotator noise). The reference where the detector fails
-  on folded gloved fingers. Sign 2 crops: `validationDataset/Two/finger-annotation/`.
+  on folded gloved fingers. Sign 2 crops: `validation/validationDataset/Two/finger-annotation/`.
 - `hamer_reference.py` — HaMeR (MANO 3D hand model; `third_party/hamer`, `.venv-hamer`, worker
   `tools/hamer_worker.py`) runs **automatically in every analysis** (`single_take_job`) on 15 held-
   handshape front-view frames (+30% repeats with a jittered box) → report `fingers_hamer`. The
@@ -212,15 +218,15 @@ missing items, optional video-vs-video repetition baseline. Not suit accuracy; n
 Headline = sign-parameter score over each take's own main part (handshape, location, orientation, and
 movement inside the main part; transitions, speed and coordination left out; no movement parameter for
 held signs, total rescaled to 100; a hand moves when its wrist travels ≥ 0.06 arm lengths or an arm angle swings ≥ 4°
-above 1.5 Hz, added after the man's Hi wave was missed); frame-by-frame score kept as detail. First real set `ValidationDataset2/Two`
+above 1.5 Hz, added after the man's Hi wave was missed); frame-by-frame score kept as detail. First real set `validation/ValidationDataset2/Two`
 (man's video vs the woman's suit FBX): sign parameters 60/100, frame-by-frame 66/100 (`backend/VALIDATION.md`).
 SynthPose shoulder joint centres (`anatomical_points.synthpose_shoulders` + `shoulder_centres`, acromion moved
 0.17 shoulder widths down the trunk): on in the separate-take mode; for equivalence an optional `shoulder_point`
 rule pre-registered in `equivalence_margins.json` on 2026-12-15 (confirmatory only for takes analysed after that commit).
 
-Real data: `validationDataset/After/` (front 480p 30 fps, side 1080p 60 fps, FBX 60 fps; not
-synchronised — the pipeline syncs them). Results go to `validationDataset/After/results*/`.
-`validationDataset/Action/` (front 1080p 60 fps, side 480p 30 fps) has no still hold before the
+Real data: `validation/validationDataset/After/` (front 480p 30 fps, side 1080p 60 fps, FBX 60 fps; not
+synchronised — the pipeline syncs them). Results go to `validation/validationDataset/After/results*/`.
+`validation/validationDataset/Action/` (front 1080p 60 fps, side 480p 30 fps) has no still hold before the
 sign, so the pre-registered protocol refuses it; its results (`results-exploratory-*`, script
 `exploratory_variant.py`: offsets from the post-sign hold, fixed focal) are exploratory only.
 The testing order and knuckle centre were chosen after both takes were seen, so applying them to

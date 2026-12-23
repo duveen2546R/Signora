@@ -40,15 +40,15 @@ Create the environment once:
 
 ```bash
 cd backend
-python3 -m venv .venv
-./.venv/bin/pip install -r requirements-dev.txt
+python3 -m venv ../.venv
+../.venv/bin/pip install -r requirements-dev.txt
 ```
 
 Enable video/FBX analysis in the same backend environment:
 
 ```bash
 cd backend
-./.venv/bin/python -m pip install -r requirements-validation-video.txt
+../.venv/bin/python -m pip install -r requirements-validation-video.txt
 ```
 
 DWPose uses `rtmlib` and ONNX Runtime on the CPU. Its ONNX weights are downloaded
@@ -65,7 +65,7 @@ Start the API:
 
 ```bash
 cd backend
-./.venv/bin/uvicorn app.main:app --reload --port 8000
+../.venv/bin/uvicorn app.main:app --reload --port 8000
 ```
 
 ### 2. Frontend
@@ -111,12 +111,12 @@ Install and prepare once using the Python environment that actually runs your ba
 
 ```bash
 cd backend
-./.venv/bin/python -m pip install -r requirements-live.txt
-./.venv/bin/python tools/setup_live_speech.py
-./.venv/bin/python tools/compile_live_library.py --streaming
+../.venv/bin/python -m pip install -r requirements-live.txt
+../.venv/bin/python tools/setup_live_speech.py
+../.venv/bin/python tools/compile_live_library.py --streaming
 ```
 
-If uvicorn uses the repository-root `.venv`, use `../.venv/bin/python` instead. The model download is
+The model download is
 about 44 MB of extracted weights, licensed Apache-2.0; no API key or paid recognition service is used.
 Microphone audio stays in memory on your local machine. The optional **Chrome fallback** uses `en-IN`
 and may send audio to Chrome's recognition service; it has no sub-second timing guarantee.
@@ -146,7 +146,7 @@ resume the local library after recording, changing timestamps, or selecting a ne
 
 ```bash
 cd backend
-./.venv/bin/python tools/compile_live_library.py
+../.venv/bin/python tools/compile_live_library.py
 ```
 
 Use `--limit N` for a bounded batch or repeat `--gloss HELLO` to rebuild pairs touching selected
@@ -214,7 +214,7 @@ changing the avatar model:
 
 ```bash
 cd backend
-./.venv/bin/python tools/extract_bind_pose.py \
+../.venv/bin/python tools/extract_bind_pose.py \
   ../SignoraAvatarTracking/Assets/Models/Avaturn/SignoraNewAvatar.glb \
   -o data/calibration.json
 ```
@@ -241,7 +241,7 @@ npm run build
 ## Tests
 
 ```bash
-cd backend && ./.venv/bin/python -m pytest -q
+cd backend && ../.venv/bin/python -m pytest -q
 cd frontend && npm test && npm run lint && npm run build
 ```
 

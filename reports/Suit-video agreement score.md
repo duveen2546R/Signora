@@ -27,7 +27,7 @@ For an item with bias-corrected RMS error `e`, RMS interval `[lo, hi]` and pre-r
 - **ICC, Bland–Altman**: need many subjects or takes. Within one autocorrelated take (effective n ≈ 2–7) they are not meaningful.
 - **Error mapped to similarity (OKS-style)**: works for every angle and inherits the bias correction and Monte Carlo interval. Chosen.
 
-## Sign 2 (`validationDataset/Two/results-position`, position offset rule: exploratory)
+## Sign 2 (`validation/validationDataset/Two/results-position`, position offset rule: exploratory)
 
 | Item | Agreement | Range | Decision |
 |---|---|---|---|

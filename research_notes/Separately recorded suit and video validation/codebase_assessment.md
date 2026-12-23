@@ -133,7 +133,7 @@ Timing becomes mostly a performer property, so it is not a system-agreement clai
   - right shoulder elevation: ~17–19°
   - right wrist: 17–42°
 
-  (`validation-results/summary.md`, "Per angle" table, generated 2026-12-14.)
+  (`validation/validation-results/summary.md`, "Per angle" table, generated 2026-12-14.)
 - The method-validity report: "A second take of the same sign by the same signer gives a between-take variance and lets you test whether the agreement repeats" (`reports/Single take equivalence method validity.md:71`).
 
 ### Inferences
@@ -218,12 +218,12 @@ Almost nothing usable for a two-phone separate-take pilot. On disk there are onl
 
 ### Cited Findings
 Listing on 2026-12-15:
-- `validationDataset/Hi/` contains `Hi.fbx`, `HiFront.mp4`, `HiSide.mp4`; `Three/` and `Two/` have the same layout. `Two/` also has `results-exploratory-coverage90/`.
-- `validationDataset/After/` and `validationDataset/Action/` are referenced in CLAUDE.md but **absent** from this machine.
+- `validation/validationDataset/Hi/` contains `Hi.fbx`, `HiFront.mp4`, `HiSide.mp4`; `Three/` and `Two/` have the same layout. `Two/` also has `results-exploratory-coverage90/`.
+- `validation/validationDataset/After/` and `validation/validationDataset/Action/` are referenced in CLAUDE.md but **absent** from this machine.
 - `videos/` does not exist.
 - `MotionCaptureFbx/` has 51 suit-only files (e.g. `Hello_mixamo.fbx`, `Good_Morning_mixamo.fbx`, `action.fbx`, `Add_mixamo.fbx` and `Add_2_mixamo.fbx`, `I_mixamo.fbx` and `I_3_mixamo.fbx`, `Able_mixamo.fbx` and `Able_mixamo (1).fbx`). There is no Hi/Two/Three FBX among them.
 - `backend/data/clips/` has 6 `*.motion.json` files (hashed names).
-- `validation-results/` has Hi, Three, Two plus summaries. `backend/study/` contains `AFTER_agreement_v5`.
+- `validation/validation-results/` has Hi, Three, Two plus summaries. `backend/study/` contains `AFTER_agreement_v5`.
 - `backend/data/analyses/` has 60 hashed analysis folders. None of their JSON contains `"separate_repetitions"` (grep).
 - Repository-root `study/` contains:
   - `trials_torsofree.json`, which declares `"recording_relationship": "separate_repetitions"` for `P01-ACTION-01` with `suit_fbx: ../MotionCaptureFbx/action.fbx`, `non_suit_fbx: ../oldfbx/action.fbx` and `reference_video: ../videos/action.mp4` (`study/trials_torsofree.json:5-19`)

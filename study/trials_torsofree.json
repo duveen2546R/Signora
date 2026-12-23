@@ -10,7 +10,7 @@
       "recording_relationship": "separate_repetitions",
       "reference_independent": true,
       "suit_fbx": "../MotionCaptureFbx/action.fbx",
-      "non_suit_fbx": "../oldfbx/action.fbx",
+      "non_suit_fbx": "../backend/tests/fixtures/oldfbx/action.fbx",
       "reference_video": "../videos/action.mp4",
       "video_landmarks": "landmarks/action_pose.csv",
       "sha256": {

@@ -260,7 +260,7 @@ means.
   [Horsak et al. 2024](https://consensus.app/papers/details/w:6fdc6f3c-a130-494f-bdc9-f70dfe7eea84/?utm_source=claude_code).
 - Carstensen's book has a dedicated chapter on sample size for mean and for variance parameters,
   and on repeated-measures designs, in method comparison — [Carstensen 2010](https://consensus.app/papers/details/w:7a7b22e8-68f2-4ea0-8c2f-cf460c892fa8/?utm_source=claude_code).
-- Repo context: Hi, Three and Two in `validation-results/` are synchronised suit + two-phone video
+- Repo context: Hi, Three and Two in `validation/validation-results/` are synchronised suit + two-phone video
   takes of one performance, and the pipeline's Monte Carlo model already estimates video
   measurement noise — `/Users/duveen/Projects/SignSure/CLAUDE.md`.
 

@@ -64,13 +64,11 @@ Unity validates and filters frames, then applies calibrated body, hand, head and
 
 The `glosses` table stores vocabulary. `sign_clips` stores each take's canonical flag, source and motion file paths, content hash, FPS, duration, and phase/QC metadata. `ingest_jobs` tracks recording import status. Ingestion writes these rows; the sign and translation APIs query them to select recordings. Actual motion frames are stored separately as JSON files in `backend/data/clips/`, and composition loads the files referenced by the selected rows.
 
-## Statistical-equivalence pipeline and current limitation
+## Statistical-equivalence pipeline
 
 The Analysis API saves FBX/video inputs and job options locally. A background coordinator starts a separate Python worker, which extracts FBX motion and DWPose video landmarks and constructs an analysis manifest.
 
-When `tolerance_profile` is `statistical_equivalence`, the current worker copies an existing `ftost_result.png` from a hard-coded local path and writes a success summary. Its statistical case-study call is commented out. This result is not computed from the uploaded recordings.
-
-`backend/app/validation/statistics.py` contains an SPM1d-based functional TOST helper and Bland–Altman calculations, but these are not wired into that worker branch. `run_ftost_test.py` generates the plot using simulated waveforms. Neither the plot nor the current success summary establishes statistical equivalence for uploaded data. Statistical correctness and real-data integration require separate verification.
+The statistical equivalence mode compares a two-phone video of one performance with its suit FBX, computed from the uploaded recordings by `backend/app/validation/single_take_job.py`. Protocol, margins and limitations are in `backend/VALIDATION.md`.
 
 ### MANO's current role
 
@@ -91,7 +89,7 @@ These are separate pipelines: the analysis worker reads uploaded FBX recordings 
 | Unity receiver and retargeting | `SignoraAvatarTracking/Assets/Signora/Runtime/WebGL/WebGLTrackingReceiver.cs`, `SignoraAvatarTracking/Assets/Signora/Runtime/Retargeting/SignoraAvatarDriver.cs` |
 | Analysis upload and coordination | `backend/app/api/v1/analysis.py`, `backend/app/services/analysis_service.py` |
 | Analysis execution | `backend/app/services/analysis_worker.py`, `backend/app/validation/video_pose.py` |
-| Statistical helpers and demonstration | `backend/app/validation/statistics.py`, `run_ftost_test.py` |
-| MANO bridge and model-loading check | `backend/app/validation/kinematics.py`, `test_mano.py` |
+| Statistical equivalence | `backend/app/validation/single_take_job.py`, `backend/app/validation/conditional_equivalence.py` |
+| MANO bridge | `backend/app/validation/kinematics.py` |
 
 Only this documentation was updated; application code was unchanged.

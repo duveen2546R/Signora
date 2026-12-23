@@ -144,7 +144,7 @@ Where the detector is the weak link, the reference is a person marking the joint
    | 40° | 38° | INCONCLUSIVE (12 frames is too few to declare it) |
    | 60° | — | NOT EQUIVALENT |
 
-Sign 2's frames are exported to `validationDataset/Two/finger-annotation/` (19 crops: 15 frames,
+Sign 2's frames are exported to `validation/validationDataset/Two/finger-annotation/` (19 crops: 15 frames,
 4 repeated). Results are exploratory until the margin (provisional 20°), the frame count and the
 procedure are pre-registered.
 

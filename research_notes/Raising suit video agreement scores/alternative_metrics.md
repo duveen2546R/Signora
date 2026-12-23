@@ -6,7 +6,7 @@ The question was which metrics would give a higher score, and what they give up 
 
 Conventions in these notes:
 - [SIM] marks an illustrative simulation of my own. It is not a published source. Its setup and formulas are at the end of the first section.
-- [SIGN2] marks numbers read from `validationDataset/Two/results-position/single_take_report.json`.
+- [SIGN2] marks numbers read from `validation/validationDataset/Two/results-position/single_take_report.json`.
 
 ## What each candidate metric ignores, and how it moves the score for patterns (a)–(e)
 
