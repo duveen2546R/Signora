@@ -19,6 +19,7 @@ const repoRoot = resolve(here, '..', '..')
 const PAIRS = [
   ['frontend/src/video/YouTubeSignScheduler.js', 'extension/vendor/YouTubeSignScheduler.js'],
   ['frontend/src/unity/packedMotion.js', 'extension/vendor/packedMotion.js'],
+  ['frontend/src/video/spelledWord.js', 'extension/vendor/spelledWord.js'],
 ]
 
 for (const [from, to] of PAIRS) {

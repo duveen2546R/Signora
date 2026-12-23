@@ -1,0 +1,121 @@
+       Your Undergraduate Project Title
+
+Initial / Zeroth / Phase-I / Second Review / Final Review
+
+                 Student Name 1 (Register No.)
+                 Student Name 2 (Register No.)
+                 Student Name 3 (Register No.)
+                 Student Name 4 (Register No.)
+
+                      Guided by: Dr. Guide Name, Designation
+                Department of Computer Science and Engineering
+
+                                College / University Name
+
+                    Academic Year 2026-2027
+Problem Statement
+
+  Problem
+
+   Existing systems face [specific limitation], resulting in [measurable impact] for [target
+   users/stakeholders].
+
+Short Project Title  Department of Computer Science and Engineering  2/13
+Project Objectives
+
+     1 To analyse [domain/problem] and identify its key requirements.
+     2 To design a [system/model/framework] for [purpose].
+     3 To implement the proposed solution using [tools/technologies].
+     4 To evaluate the solution using [metrics/test criteria].
+     5 To compare the proposed solution with [baseline/existing system].
+
+Short Project Title  Department of Computer Science and Engineering       3/13
+Proposed System Architecture
+
+    Preferred: export the architecture diagram as PDF/PNG and insert it here. Architecture
+                          diagram should highlight the Phase 1 and 2 modules.
+
+Short Project Title  Department of Computer Science and Engineering  4/13
+Modules
+
+   List all the modules in your project work. Highlight the Phase 1 Modules. Elaborate more
+   on Phase 2 Modules.
+
+Short Project Title  Department of Computer Science and Engineering  5/13
+Core Algorithm / Processing Logic
+
+  Algorithm: [Insert Algorithm Name]
+
+     1 Receive and validate the input X .
+     2 Transform X into the required representation X .
+     3 Apply the proposed method f (·) to obtain Y = f (X ).
+     4 Evaluate Y using the selected metric(s).
+     5 Return or display the final result.
+
+   Include equations, pseudocode, or a flowchart only when it improves clarity.
+
+Short Project Title  Department of Computer Science and Engineering              6/13
+Implementation Status
+
+Modules                  Status     Evidence / Remarks
+
+Module 1               Completed    Pseducode - Executed
+Module 2               In progress  Mention completed functions
+Module 3               In progress  Mention completed functions
+Module 4                            Target completion date
+                        Planned
+
+Short Project Title    Department of Computer Science and Engineering  7/13
+Prototype / Implementation Screenshots
+
+Insert Screenshot 1                          Insert Screenshot 2
+
+                Login / Input / Main Screen  Output / Dashboard / Result Screen
+
+Short Project Title                          Department of Computer Science and Engineering  8/13
+Results and Performance Analysis
+
+Insert Result Chart / Confusion Matrix  Key Findings
+
+                                           Metric 1: XX.XX%
+                                           Metric 2: X.XX
+                                           Improvement: XX%
+                                           Main observation from testing
+
+Short Project Title                     Department of Computer Science and Engineering  9/13
+Project Timeline
+
+Activity             M1  M2  M3                                 M4   M5  M6
+
+  Literature review
+  Requirements and design
+  Implementation
+  Testing and evaluation
+  Documentation
+  Publication
+
+Replace M1-M6 with actual month names and update the schedule.
+
+Short Project Title  Department of Computer Science and Engineering      10/13
+Team Responsibilities
+
+Team Member          Responsibilities                                  Current Status
+
+Student 1            Literature review, module design, documentation   In progress
+Student 2            Data preparation, backend/model implementation    In progress
+Student 3            Frontend, integration, testing and deployment     In progress
+
+Short Project Title    Department of Computer Science and Engineering  11/13
+References I
+
+          A. Author and B. Author, "Title of the journal/conference paper," Journal or Conference Name, vol.
+          X, no. Y, pp. 1-10, 2025.
+          C. Author, Title of the Book. Publisher, 2024.
+          Organisation Name, "Title of dataset, standard, or web resource," 2026. [Online]. Available:
+          https://example.org
+
+Short Project Title  Department of Computer Science and Engineering  12/13
+  Thank You
+
+Questions and Discussion
+

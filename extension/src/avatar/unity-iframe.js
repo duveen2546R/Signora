@@ -58,6 +58,8 @@ export class UnityIframeAvatarAdapter extends AvatarAdapter {
     this.paused = false
     this.rate = 1
     this.activeGloss = null
+    // Position in the unit of the sign on screen, kept until the next one starts.
+    this.activeOccurrence = null
     // Id of the 'play' command now on screen: a `finished` event for an earlier one is stale.
     this.playId = null
     this.lastError = null
@@ -136,9 +138,11 @@ export class UnityIframeAvatarAdapter extends AvatarAdapter {
         if (data.playId != null && data.playId !== this.playId) return
         this.playing = false
         this.activeGloss = null
+        this.activeOccurrence = null
         this.#emit('finished')
       } else if (data.name === 'sign') {
         this.activeGloss = data.gloss ?? null
+        this.activeOccurrence = Number.isInteger(data.occurrenceIndex) ? data.occurrenceIndex : null
         this.#emit('sign')
       } else if (data.name === 'entry-start' || data.name === 'entry-end') {
         const phase = data.name === 'entry-start' ? 'start' : 'end'
@@ -242,6 +246,7 @@ export class UnityIframeAvatarAdapter extends AvatarAdapter {
     this.playing = true
     this.paused = false
     this.activeGloss = null
+    this.activeOccurrence = null
     this.lastError = null
     let playId = null
     const reply = this.#send('play', [motion], { expectAck: true, raw: true, onId: (id) => { playId = id } })
@@ -253,6 +258,7 @@ export class UnityIframeAvatarAdapter extends AvatarAdapter {
       warn('unity avatar could not play the motion:', ack.error)
       this.playing = false
       this.activeGloss = null
+      this.activeOccurrence = null
       this.lastError = ack.error
       this.#emit('error')
     })
@@ -290,6 +296,7 @@ export class UnityIframeAvatarAdapter extends AvatarAdapter {
     this.playing = false
     this.paused = false
     this.activeGloss = null
+    this.activeOccurrence = null
     this.#send('clear')
     this.#emit('clear')
   }
@@ -299,6 +306,7 @@ export class UnityIframeAvatarAdapter extends AvatarAdapter {
     this.playing = false
     this.paused = false
     this.activeGloss = null
+    this.activeOccurrence = null
     this.#send('resetToIdle')
     this.#emit('clear')
   }
@@ -317,6 +325,7 @@ export class UnityIframeAvatarAdapter extends AvatarAdapter {
       paused: this.paused,
       rate: this.rate,
       activeGloss: this.activeGloss,
+      activeOccurrence: this.activeOccurrence,
       progress: null,
       durationMs: null,
       elapsedMs: null,

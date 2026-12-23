@@ -48,6 +48,9 @@ export const DEFAULTS = {
    */
   playbackMode: 'play-together',
 
+  /** Multiplier applied to subtitle signing in both playback modes. */
+  avatarSpeed: 1,
+
   /**
    * Avatar speed for a CSV play-order sequence (multiplies the recorded signing speed; the
    * 0.5 s word pauses are never scaled). 1 = natural speed. 2.5 was chosen for the lesson 6
@@ -100,8 +103,10 @@ export const PLAYBACK_MODES = {
 /**
  * Sync and pause uses a consistent 1.25× avatar speed independently of the video speed.
  */
-export function avatarRateFor(policy, videoRate) {
-  return policy === 'sync-pause' ? 1.25 : videoRate
+export function avatarRateFor(policy, videoRate, avatarSpeed = 1) {
+  const speed = Number(avatarSpeed)
+  const multiplier = Number.isFinite(speed) && speed > 0 ? speed : 1
+  return (policy === 'sync-pause' ? 1.25 : videoRate) * multiplier
 }
 
 /** The scheduler overrun policy a playback mode runs with. */

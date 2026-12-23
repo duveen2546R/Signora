@@ -14,7 +14,7 @@ const BUILD = '/unity/Build/WebBuild'
  * jslib calls - `SignoraUnityReady` and `SignoraCalibrationState` - rather than react-unity-webgl's
  * event system, so those are wired up here directly.
  */
-export default function SignoraStage({ onSignStart, onIdle, onStatus, onEntryStart, onEntryEnd }) {
+export default function SignoraStage({ onSignStart, onIdle, onStatus, onEntryStart, onEntryEnd, spelledWord = null }) {
   const { unityProvider, sendMessage, isLoaded, loadingProgression } = useUnityContext({
     loaderUrl: `${BUILD}.loader.js`,
     dataUrl: `${BUILD}.data`,
@@ -103,6 +103,11 @@ export default function SignoraStage({ onSignStart, onIdle, onStatus, onEntrySta
         // it from retaining focus while the user types a sentence in the HTML form.
         tabIndex={-1}
       />
+
+      {/* The word being fingerspelled, as a speech bubble over the avatar's head. */}
+      {isLoaded && spelledWord && (
+        <span className="stage__bubble" style={{ '--letters': [...spelledWord].length }}>{spelledWord}</span>
+      )}
 
       {!isLoaded && (
         <div className="stage__overlay">

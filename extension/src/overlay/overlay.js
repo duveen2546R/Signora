@@ -120,13 +120,14 @@ export function playbackStatus({
 
 export class Overlay {
   constructor({
-    onRetry, onPickSubtitle, onDownloadCaptions, onToggleEnabled, onChangeMode, onCsvToggle, onCsvSpeed, onCsvFingerspellingSpeed,
+    onRetry, onPickSubtitle, onDownloadCaptions, onToggleEnabled, onChangeMode, onAvatarSpeed, onCsvToggle, onCsvSpeed, onCsvFingerspellingSpeed,
   } = {}) {
     this.onRetry = onRetry
     this.onCsvToggle = onCsvToggle
     this.onCsvSpeed = onCsvSpeed
     this.onCsvFingerspellingSpeed = onCsvFingerspellingSpeed
     this.onChangeMode = onChangeMode
+    this.onAvatarSpeed = onAvatarSpeed
     this.onPickSubtitle = onPickSubtitle
     this.onDownloadCaptions = onDownloadCaptions
     this.onToggleEnabled = onToggleEnabled
@@ -135,9 +136,11 @@ export class Overlay {
     this.expanded = true
     this.state = {
       status: 'idle', detail: '', caption: '', glosses: [], activeGloss: null,
-      progress: 0, rate: 1, coverage: null, unsupported: [], avatarMount: null,
+      progress: 0, rate: 1, avatarSpeed: 1, coverage: null, unsupported: [], avatarMount: null,
       playbackMode: 'play-together', modePending: false, fingerspelledWords: [], unitStatus: null,
       subtitleSource: null, subtitleError: '',
+      // The whole word being fingerspelled right now, or null: shown in a bubble over the avatar.
+      spelledWord: null,
       // CSV play-order controls, or null for caption playback (see describeCsv in csv-sequence.js).
       csv: null,
     }
@@ -170,8 +173,12 @@ export class Overlay {
           overflow: hidden;
           font-size: 13px;
           line-height: 1.45;
+          /* Never taller than the window: the panel grows upwards, so the part pushed off screen
+             would be the avatar's head and the bubble above it. The controls scroll instead. */
+          display: flex; flex-direction: column; max-height: calc(100vh - 32px);
         }
         .head {
+          flex: 0 0 auto;
           display: flex; align-items: center; gap: 8px;
           padding: 9px 11px; cursor: pointer; user-select: none;
           background: rgba(255,255,255,0.045);
@@ -184,7 +191,8 @@ export class Overlay {
         @keyframes pulse { 0%,100% { opacity: 1 } 50% { opacity: .35 } }
         .status { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
         .chev { font-size: 11px; opacity: .65; }
-        .body { padding: 10px 11px 12px; display: grid; gap: 9px; }
+        .body { padding: 10px 11px 12px; display: grid; gap: 9px; min-height: 0; overflow-y: auto;
+                scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.28) transparent; }
         .body[hidden] { display: none; }
         .label { font-size: 10px; text-transform: uppercase; letter-spacing: .07em; color: #a1a1aa; margin-bottom: 2px; }
         .caption { font-size: 13px; color: #fafafa; max-height: 54px; overflow: auto; }
@@ -207,6 +215,25 @@ export class Overlay {
           background: #000; border: 1px solid rgba(255,255,255,0.1);
           display: grid; place-items: center; position: relative;
         }
+        .stage { position: sticky; top: 0; z-index: 1; container-type: inline-size; }
+        /* The word being fingerspelled, as a speech bubble over the avatar's head. */
+        .bubble {
+          position: absolute; top: 5px; left: 50%; transform: translateX(-50%); pointer-events: none;
+          max-width: 94%; padding: .22em .65em; white-space: nowrap;
+          background: #f4f4f5; color: #18181b; border: 2px solid #18181b; border-radius: 12px;
+          box-shadow: 0 4px 14px rgba(0,0,0,.35);
+          /* Sized with the avatar view's height so it stays above the head; always one line, so
+             long words shrink to fit the width. */
+          font-size: min(clamp(20px, 2.9vh, 25px), calc(84cqw / (var(--letters, 1) * .8))); font-weight: 800;
+          line-height: 1.2; letter-spacing: .04em;
+        }
+        .bubble[hidden] { display: none; }
+        .bubble::before, .bubble::after {
+          content: ""; position: absolute; left: 50%; transform: translateX(-50%);
+          border-style: solid; border-color: transparent; border-bottom: 0;
+        }
+        .bubble::before { top: 100%; border-width: .6em .4em 0; border-top-color: #18181b; }
+        .bubble::after { top: calc(100% - 1px); border-width: .45em .3em 0; border-top-color: #f4f4f5; }
         .mockglyph { font-size: 26px; font-weight: 800; letter-spacing: .05em; color: #fff; text-align: center; padding: 0 8px; }
         .mocknote { position: absolute; top: 5px; left: 7px; font-size: 9px; text-transform: uppercase;
                     letter-spacing: .08em; color: #a5b4fc; background: rgba(0,0,0,.45); padding: 1px 5px; border-radius: 4px; }
@@ -229,6 +256,7 @@ export class Overlay {
         .csv { display: grid; gap: 5px; }
         .csv[hidden] { display: none; }
         .csvrow { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 11.5px; color: #e4e4e7; }
+        .csvrow[hidden] { display: none; }
         .csvnote { font-size: 11px; color: #a1a1aa; }
         select { font: inherit; font-size: 11.5px; color: #e4e4e7; background: #27272a;
                  border: 1px solid rgba(255,255,255,0.16); border-radius: 7px; padding: 3px 6px; }
@@ -243,7 +271,10 @@ export class Overlay {
           <span class="chev" id="chev">▾</span>
         </div>
         <div class="body" id="body">
-          <div class="avatar" id="avatar"></div>
+          <div class="stage">
+            <div class="avatar" id="avatar"></div>
+            <div class="bubble" id="bubble" hidden></div>
+          </div>
           <div class="source" id="source" hidden></div>
           <div class="detail" id="suberror" role="alert" hidden></div>
           <div>
@@ -277,6 +308,18 @@ export class Overlay {
               <span class="modenote" id="modenote" aria-live="polite"></span>
             </div>
           </div>
+          <div class="csvrow" id="avatar-speed-row">
+            <label for="avatar-speed">Avatar speed</label>
+            <select id="avatar-speed">
+              <option value="0.5">0.50×</option>
+              <option value="0.75">0.75×</option>
+              <option value="1">1.00× (default)</option>
+              <option value="1.25">1.25×</option>
+              <option value="1.5">1.50×</option>
+              <option value="2">2.00×</option>
+            </select>
+            <span class="modenote">Relative to normal signing speed</span>
+          </div>
           <div class="bar"><i id="bar" style="width:0%"></i></div>
           <div class="meta" id="meta"></div>
           <div class="warnrow" id="warn" hidden></div>
@@ -293,13 +336,14 @@ export class Overlay {
     this.el = {
       dot: $('dot'), status: $('status'), chev: $('chev'), body: $('body'),
       caption: $('caption'), glosses: $('glosses'), bar: $('bar'), meta: $('meta'),
-      warn: $('warn'), detail: $('detail'), avatar: $('avatar'),
+      warn: $('warn'), detail: $('detail'), avatar: $('avatar'), bubble: $('bubble'),
       retry: $('retry'), pick: $('pick'), download: $('download'),
       modechip: $('modechip'), notice: $('notice'), modenote: $('modenote'),
       source: $('source'), suberror: $('suberror'),
       csv: $('csv'), csvProgress: $('csv-progress'), csvToggle: $('csv-toggle'),
       csvSpeed: $('csv-speed'), csvEstimate: $('csv-estimate'),
       csvFingerspellingSpeed: $('csv-fingerspelling-speed'),
+      avatarSpeedRow: $('avatar-speed-row'), avatarSpeed: $('avatar-speed'),
       modeButtons: [$('mode-together'), $('mode-sync')],
     }
     $('status').parentElement.addEventListener('click', () => this.toggle())
@@ -307,6 +351,10 @@ export class Overlay {
     this.el.pick.addEventListener('click', (e) => { e.stopPropagation(); this.onPickSubtitle?.() })
     this.el.download.addEventListener('click', (e) => { e.stopPropagation(); this.onDownloadCaptions?.() })
     this.el.csvToggle.addEventListener('click', (e) => { e.stopPropagation(); this.onCsvToggle?.() })
+    this.el.avatarSpeed.addEventListener('change', (e) => {
+      e.stopPropagation()
+      this.onAvatarSpeed?.(Number(this.el.avatarSpeed.value))
+    })
     this.el.csvSpeed.addEventListener('change', (e) => {
       e.stopPropagation()
       this.onCsvSpeed?.(Number(this.el.csvSpeed.value))
@@ -384,6 +432,8 @@ export class Overlay {
       : s.modePending ? 'applies after the current sign' : ''
 
     this.el.csv.hidden = !s.csv
+    this.el.avatarSpeedRow.hidden = Boolean(s.csv)
+    if (this.root?.activeElement !== this.el.avatarSpeed) this.el.avatarSpeed.value = String(s.avatarSpeed ?? 1)
     if (s.csv) {
       this.el.csvProgress.textContent = s.csv.progressText || ''
       this.el.csvToggle.textContent = s.csv.toggleLabel || 'Pause signing'
@@ -399,6 +449,12 @@ export class Overlay {
     this.el.source.title = s.subtitleSource?.name || ''
     this.el.suberror.hidden = !s.subtitleError
     this.el.suberror.textContent = s.subtitleError || ''
+
+    this.el.bubble.hidden = !s.spelledWord
+    if (s.spelledWord && this.el.bubble.textContent !== s.spelledWord) {
+      this.el.bubble.textContent = s.spelledWord
+      this.el.bubble.style.setProperty('--letters', String([...s.spelledWord].length))
+    }
 
     const notice = unitNotice(s)
     this.el.notice.hidden = !notice

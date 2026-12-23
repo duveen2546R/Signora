@@ -323,6 +323,11 @@ export class CsvSequencePlayer {
     return 'buffering'
   }
 
+  /** The sign chunk on screen (including while paused mid-sign), or null during holds and waits. */
+  get performingUnit() {
+    return this.current?.kind === 'motion' ? this.current.unit : null
+  }
+
   snapshot() {
     const item = this.items[Math.min(this.index, this.items.length - 1)] ?? null
     // An added fingerspelling hold has no step number, so take the largest step present.

@@ -77,6 +77,9 @@ export class MockAvatarAdapter extends AvatarAdapter {
     this.paused = false
     this.lastTickAt = 0
     this.activeGloss = null
+    // Position in the unit of the last sign begun. Unlike activeGloss it is kept through the
+    // transition to the next sign, so a fingerspelled word stays named between its letters.
+    this.activeOccurrence = null
   }
 
   async loadPlan(plan) {
@@ -98,12 +101,14 @@ export class MockAvatarAdapter extends AvatarAdapter {
       this.elapsedMs = this.durationMs
       this.playing = false
       this.activeGloss = null
+      this.activeOccurrence = null
       this.#emit('finished')
       return
     }
     const frame = (this.elapsedMs / 1000) * this.fps
     const current = this.segments.find((s) => frame >= s.startFrame && frame < s.endFrame) || null
     const gloss = current ? current.gloss : null
+    if (current) this.activeOccurrence = current.occurrenceIndex
     if (gloss !== this.activeGloss) {
       this.activeGloss = gloss
       this.#emit('sign')
@@ -144,6 +149,7 @@ export class MockAvatarAdapter extends AvatarAdapter {
     this.paused = false
     this.lastTickAt = this.now()
     this.activeGloss = null
+    this.activeOccurrence = null
     this.#emit('play')
   }
 
@@ -187,6 +193,7 @@ export class MockAvatarAdapter extends AvatarAdapter {
     this.playing = false
     this.paused = false
     this.activeGloss = null
+    this.activeOccurrence = null
     this.#emit('clear')
   }
 
@@ -210,6 +217,7 @@ export class MockAvatarAdapter extends AvatarAdapter {
       durationMs: Math.round(this.durationMs),
       progress: this.durationMs > 0 ? Math.min(1, this.elapsedMs / this.durationMs) : 0,
       activeGloss: this.activeGloss,
+      activeOccurrence: this.activeOccurrence,
       glosses: this.segments.map((s) => s.gloss),
     }
   }

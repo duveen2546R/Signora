@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="2200" viewBox="0 0 1800 2200" role="img" aria-labelledby="title desc">
+  <title id="title">Phase 2 architecture with YouTube subtitle signing</title>
+  <desc id="desc">Three-column architecture showing Signing and Avatar, YouTube Subtitle Signing, and Motion-Capture Validation. The validation column is retained from the prior architecture.</desc>
+  <defs>
+    <style>
+      .title { font: 700 27px Arial, sans-serif; fill: #111; text-anchor: middle; }
+      .layer { font: 700 17px Arial, sans-serif; fill: #555; text-anchor: middle; letter-spacing: 1px; }
+      .box { fill: #fff; stroke: #222; stroke-width: 2; }
+      .service { fill: #f5f5f5; stroke: #222; stroke-width: 2; }
+      .external { fill: #fff; stroke: #222; stroke-width: 2; stroke-dasharray: 8 6; }
+      .group { fill: none; stroke: #555; stroke-width: 2; stroke-dasharray: 8 7; }
+      .boxt { font: 700 19px Arial, sans-serif; fill: #111; text-anchor: middle; }
+      .small { font: 15px Arial, sans-serif; fill: #111; text-anchor: middle; }
+      .tiny { font: 13px Arial, sans-serif; fill: #111; text-anchor: middle; }
+      .note { font: italic 13px Arial, sans-serif; fill: #333; text-anchor: middle; }
+      .arrow { stroke: #111; stroke-width: 2.1; fill: none; marker-end: url(#arrow); }
+      .dasharrow { stroke: #333; stroke-width: 1.8; stroke-dasharray: 7 6; fill: none; marker-end: url(#arrow); }
+      .label { font: 13px Arial, sans-serif; fill: #111; }
+    </style>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#111"/></marker>
+  </defs>
+
+  <rect width="1800" height="2200" fill="#fff"/>
+
+  <!-- Column headings -->
+  <text class="title" x="335" y="52">1. SIGNING &amp; AVATAR</text>
+  <text class="title" x="900" y="52">2. YOUTUBE SUBTITLE SIGNING</text>
+  <text class="title" x="1465" y="52">3. MOTION-CAPTURE VALIDATION</text>
+
+  <!-- Layer labels -->
+  <text class="layer" transform="translate(28 170) rotate(-90)">INPUTS</text>
+  <text class="layer" transform="translate(28 500) rotate(-90)">BROWSER</text>
+  <text class="layer" transform="translate(28 1080) rotate(-90)">SERVER</text>
+  <text class="layer" transform="translate(28 1510) rotate(-90)">BACKEND SERVICES</text>
+  <text class="layer" transform="translate(28 2040) rotate(-90)">DATA &amp; MODELS</text>
+
+  <!-- Inputs -->
+  <rect class="box" x="80" y="90" width="300" height="105"/>
+  <text class="boxt" x="230" y="132">Rokoko suit FBX</text><text class="small" x="230" y="156">Mixamo skeleton, 60 fps</text><text class="small" x="230" y="177">body, hands, face</text>
+  <rect class="box" x="415" y="90" width="250" height="105"/>
+  <text class="boxt" x="540" y="132">Unity 6 project</text><text class="small" x="540" y="156">avatar tracking project</text><text class="small" x="540" y="177">WebGL build</text>
+
+  <rect class="box" x="715" y="90" width="370" height="105"/>
+  <text class="boxt" x="900" y="130">YouTube video and subtitle source</text><text class="small" x="900" y="155">YouTube URL; SRT or WebVTT file;</text><text class="small" x="900" y="176">bundled or YouTube timed captions</text>
+
+  <rect class="box" x="1140" y="90" width="300" height="105"/>
+  <text class="boxt" x="1290" y="130">Two-phone videos</text><text class="small" x="1290" y="155">front + side of</text><text class="small" x="1290" y="176">one performance</text>
+  <rect class="box" x="1480" y="90" width="250" height="105"/>
+  <text class="boxt" x="1605" y="130">Suit FBX of the take</text><text class="small" x="1605" y="155">from the same</text><text class="small" x="1605" y="176">performance</text>
+
+  <!-- Browser zone -->
+  <rect class="group" x="60" y="230" width="1680" height="640"/>
+
+  <!-- Signing & avatar browser -->
+  <rect class="box" x="85" y="275" width="180" height="78"/><text class="boxt" x="175" y="307">Capture</text><text class="small" x="175" y="330">upload, phases</text>
+  <rect class="box" x="285" y="275" width="170" height="78"/><text class="boxt" x="370" y="307">Sign</text><text class="small" x="370" y="330">typed signing</text>
+  <rect class="box" x="475" y="275" width="180" height="78"/><text class="boxt" x="565" y="307">Watch</text><text class="small" x="565" y="330">video + subtitles</text>
+  <rect class="service" x="85" y="395" width="570" height="82"/><text class="boxt" x="370" y="430">Avatar stage and frame player</text><text class="small" x="370" y="454">calibration and frame timing</text>
+  <rect class="service" x="85" y="515" width="570" height="88"/><text class="boxt" x="370" y="550">Unity WebGL avatar</text><text class="small" x="370" y="574">receiver, filter, then body, hand, head and face motion</text>
+  <path class="arrow" d="M230 195 V275"/><path class="arrow" d="M540 195 V515"/>
+  <path class="arrow" d="M175 353 V395"/><path class="arrow" d="M370 353 V395"/><path class="arrow" d="M565 353 V395"/>
+  <path class="arrow" d="M370 477 V515"/><path class="dasharrow" d="M540 515 V477"/><text class="label" x="548" y="498">calibration callbacks</text>
+
+  <!-- YouTube subtitle signing browser -->
+  <rect class="box" x="715" y="275" width="370" height="82"/><text class="boxt" x="900" y="308">Watch page or YouTube extension</text><text class="small" x="900" y="332">subtitle source selection and plan progress</text>
+  <rect class="box" x="715" y="395" width="370" height="90"/><text class="boxt" x="900" y="430">Caption timeline and signing overlay</text><text class="small" x="900" y="454">current caption, glosses, coverage and sync status</text>
+  <rect class="box" x="715" y="525" width="370" height="105"/><text class="boxt" x="900" y="560">YouTube sign scheduler</text><text class="small" x="900" y="584">play, pause, seek, buffering, advertisements</text><text class="small" x="900" y="605">and overrun policies</text>
+  <path class="arrow" d="M900 195 V275"/><path class="arrow" d="M900 357 V395"/><path class="arrow" d="M900 485 V525"/>
+  <path class="arrow" d="M715 578 H655"/><text class="label" x="668" y="566">motion frames</text>
+
+  <!-- Validation browser - unchanged content -->
+  <rect class="box" x="1140" y="275" width="590" height="78"/><text class="boxt" x="1435" y="307">Analysis page</text><text class="small" x="1435" y="330">upload takes, job status, figures and reports</text>
+  <path class="arrow" d="M1290 195 V275"/><path class="arrow" d="M1605 195 V275"/>
+
+  <!-- Server gateway -->
+  <rect class="service" x="60" y="925" width="1680" height="90"/>
+  <text class="boxt" x="330" y="960">Capture, sign library and avatar APIs</text><text class="small" x="330" y="984">FBX upload, motion, calibration and sign playback</text>
+  <text class="boxt" x="900" y="960">Video signing API</text><text class="small" x="900" y="984">video plans, subtitle units, progress and motion artifacts</text>
+  <text class="boxt" x="1465" y="960">Motion analysis API</text><text class="small" x="1465" y="984">start a job, follow progress and get results</text>
+  <path class="arrow" d="M175 603 V925"/><path class="arrow" d="M900 630 V925"/><path class="arrow" d="M1435 353 V925"/>
+  <text class="label" x="105" y="750">FBX upload, motion, calibration</text><text class="label" x="912" y="760">plan status and unit motion</text><text class="label" x="1448" y="690">upload and progress</text>
+
+  <!-- Backend services, signing -->
+  <rect class="box" x="80" y="1090" width="265" height="100"/><text class="boxt" x="212" y="1125">Ingest</text><text class="small" x="212" y="1150">reads FBX file, phase</text><text class="small" x="212" y="1171">segmentation and QC</text>
+  <rect class="box" x="375" y="1090" width="265" height="100"/><text class="boxt" x="507" y="1125">Phase editing</text><text class="small" x="507" y="1150">adjust sign boundaries</text>
+  <rect class="box" x="80" y="1235" width="265" height="95"/><text class="boxt" x="212" y="1270">Translate</text><text class="small" x="212" y="1294">meaning to canonical clips</text>
+  <rect class="box" x="375" y="1235" width="265" height="95"/><text class="boxt" x="507" y="1270">Compose</text><text class="small" x="507" y="1294">blend clips into one</text><text class="small" x="507" y="1314">continuous track</text>
+  <path class="arrow" d="M212 1015 V1090"/><path class="arrow" d="M507 1015 V1090"/><path class="arrow" d="M212 1190 V1235"/><path class="arrow" d="M507 1190 V1235"/><path class="arrow" d="M345 1282 H375"/>
+
+  <!-- Backend services, updated subtitle signing -->
+  <rect class="box" x="705" y="1080" width="390" height="96"/><text class="boxt" x="900" y="1115">Subtitle parser and normaliser</text><text class="small" x="900" y="1140">SRT, WebVTT, JSON3 or XML</text><text class="small" x="900" y="1161">to clean timed caption units</text>
+  <rect class="box" x="705" y="1210" width="390" height="96"/><text class="boxt" x="900" y="1245">Caption-to-sign resolution</text><text class="small" x="900" y="1270">phrase and gloss lookup; controlled</text><text class="small" x="900" y="1291">fingerspelling or unsupported-unit status</text>
+  <rect class="box" x="705" y="1340" width="390" height="96"/><text class="boxt" x="900" y="1375">Video signing plan generation</text><text class="small" x="900" y="1400">asynchronous units, progress, coverage</text><text class="small" x="900" y="1421">and stale-plan detection</text>
+  <rect class="box" x="705" y="1470" width="390" height="96"/><text class="boxt" x="900" y="1505">Caption motion composition</text><text class="small" x="900" y="1530">saved Sign intervals + bounded transitions</text><text class="small" x="900" y="1551">compressed unit-motion artifacts</text>
+  <path class="arrow" d="M900 1015 V1080"/><path class="arrow" d="M900 1176 V1210"/><path class="arrow" d="M900 1306 V1340"/><path class="arrow" d="M900 1436 V1470"/>
+  <path class="arrow" d="M705 1518 H640 V1282"/><text class="label" x="648" y="1420">caption motion</text>
+
+  <!-- Validation pipeline - unchanged content -->
+  <rect class="group" x="1135" y="1080" width="600" height="660"/>
+  <rect class="box" x="1160" y="1110" width="550" height="70"/><text class="boxt" x="1435" y="1140">Input quality checks</text><text class="small" x="1435" y="1163">videos, frame rate, FBX, still hold</text>
+  <rect class="box" x="1160" y="1220" width="255" height="82"/><text class="boxt" x="1287" y="1252">Video keypoints</text><text class="small" x="1287" y="1277">RTMW + YOLOX, SynthPose</text>
+  <rect class="box" x="1455" y="1220" width="255" height="82"/><text class="boxt" x="1582" y="1252">FBX motion</text>
+  <rect class="box" x="1160" y="1340" width="550" height="72"/><text class="boxt" x="1435" y="1371">Multiview 3D</text><text class="small" x="1435" y="1394">sync, self-calibration, triangulation, filtering</text>
+  <rect class="box" x="1160" y="1450" width="255" height="78"/><text class="boxt" x="1287" y="1481">Measures</text><text class="small" x="1287" y="1506">angles, fingers, timing</text>
+  <rect class="external" x="1455" y="1450" width="255" height="78"/><text class="boxt" x="1582" y="1481">HaMeR hand model</text><text class="small" x="1582" y="1506">runs as its own process</text>
+  <rect class="service" x="1160" y="1570" width="550" height="88"/><text class="boxt" x="1435" y="1603">Equivalence test</text><text class="small" x="1435" y="1627">statistics against pre-fixed pass and fail margins</text><text class="small" x="1435" y="1648">Similarity score</text>
+  <rect class="box" x="1160" y="1690" width="550" height="70"/><text class="boxt" x="1435" y="1722">Report and figures</text>
+  <path class="arrow" d="M1435 1015 V1110"/><path class="arrow" d="M1287 1180 V1220"/><path class="arrow" d="M1582 1180 V1220"/><path class="arrow" d="M1287 1302 V1340"/><path class="arrow" d="M1582 1302 V1340"/><path class="arrow" d="M1435 1412 V1450"/><path class="arrow" d="M1435 1528 V1570"/><path class="arrow" d="M1435 1658 V1690"/>
+
+  <!-- Data and models -->
+  <rect class="service" x="80" y="1870" width="265" height="150"/><text class="boxt" x="212" y="1905">SQLite database</text><text class="small" x="212" y="1930">vocabulary, sign recordings,</text><text class="small" x="212" y="1951">avatar settings, imports,</text><text class="small" x="212" y="1972">video plans</text>
+  <rect class="service" x="375" y="1870" width="265" height="150"/><text class="boxt" x="507" y="1905">Motion files</text><text class="small" x="507" y="1930">uploaded FBX files, motion JSON,</text><text class="small" x="507" y="1951">sign motion, transitions</text><text class="small" x="507" y="1972">and video-plan artifacts</text>
+  <rect class="service" x="705" y="1870" width="390" height="150"/><text class="boxt" x="900" y="1905">Video plan data</text><text class="small" x="900" y="1930">subtitle hash, caption units, glosses,</text><text class="small" x="900" y="1951">coverage, issues and plan status</text><text class="small" x="900" y="1972">compressed motion per playable unit</text>
+  <rect class="service" x="1160" y="1870" width="255" height="150"/><text class="boxt" x="1287" y="1905">Analysis data</text><text class="small" x="1287" y="1930">jobs and reports</text><text class="small" x="1287" y="1951">saved video keypoints</text><text class="small" x="1287" y="1972">pass and fail margins</text>
+  <rect class="service" x="1455" y="1870" width="255" height="150"/><text class="boxt" x="1582" y="1905">Model weights</text><text class="small" x="1582" y="1930">RTMW, YOLOX, SynthPose</text><text class="small" x="1582" y="1951">HaMeR + MANO</text>
+  <path class="arrow" d="M212 1330 V1870"/><path class="arrow" d="M507 1330 V1870"/><path class="arrow" d="M900 1566 V1870"/><path class="arrow" d="M1287 1760 V1870"/><path class="dasharrow" d="M1582 1870 V1760"/>
+  <text class="label" x="104" y="1670">read and write</text><text class="label" x="390" y="1670">motion data</text><text class="label" x="718" y="1700">plan data and motion</text><text class="label" x="1490" y="1845">models loaded</text>
+
+  <!-- Legend -->
+  <line x1="90" y1="2125" x2="145" y2="2125" class="arrow"/><text class="small" x="220" y="2131">data flow</text>
+  <line x1="355" y1="2125" x2="410" y2="2125" class="dasharrow"/><text class="small" x="500" y="2131">feedback or loading</text>
+  <rect class="external" x="690" y="2105" width="55" height="35"/><text class="small" x="900" y="2131">separate process or external service</text>
+  <rect class="service" x="1190" y="2105" width="55" height="35"/><text class="small" x="1440" y="2131">local storage and models</text>
+</svg>

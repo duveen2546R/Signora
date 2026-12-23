@@ -13,6 +13,7 @@
  *   src/plan/csv-sequence.js
  *   src/overlay/overlay.js
  *   src/plan/progressive.js
+ *   vendor/spelledWord.js
  *   src/main.js
  */
 (function () {
@@ -84,6 +85,9 @@ const DEFAULTS = {
    */
   playbackMode: 'play-together',
 
+  /** Multiplier applied to subtitle signing in both playback modes. */
+  avatarSpeed: 1,
+
   /**
    * Avatar speed for a CSV play-order sequence (multiplies the recorded signing speed; the
    * 0.5 s word pauses are never scaled). 1 = natural speed. 2.5 was chosen for the lesson 6
@@ -136,8 +140,10 @@ const PLAYBACK_MODES = {
 /**
  * Sync and pause uses a consistent 1.25× avatar speed independently of the video speed.
  */
-function avatarRateFor(policy, videoRate) {
-  return policy === 'sync-pause' ? 1.25 : videoRate
+function avatarRateFor(policy, videoRate, avatarSpeed = 1) {
+  const speed = Number(avatarSpeed)
+  const multiplier = Number.isFinite(speed) && speed > 0 ? speed : 1
+  return (policy === 'sync-pause' ? 1.25 : videoRate) * multiplier
 }
 
 /** The scheduler overrun policy a playback mode runs with. */
@@ -1495,6 +1501,9 @@ class MockAvatarAdapter extends AvatarAdapter {
     this.paused = false
     this.lastTickAt = 0
     this.activeGloss = null
+    // Position in the unit of the last sign begun. Unlike activeGloss it is kept through the
+    // transition to the next sign, so a fingerspelled word stays named between its letters.
+    this.activeOccurrence = null
   }
 
   async loadPlan(plan) {
@@ -1516,12 +1525,14 @@ class MockAvatarAdapter extends AvatarAdapter {
       this.elapsedMs = this.durationMs
       this.playing = false
       this.activeGloss = null
+      this.activeOccurrence = null
       this.#emit('finished')
       return
     }
     const frame = (this.elapsedMs / 1000) * this.fps
     const current = this.segments.find((s) => frame >= s.startFrame && frame < s.endFrame) || null
     const gloss = current ? current.gloss : null
+    if (current) this.activeOccurrence = current.occurrenceIndex
     if (gloss !== this.activeGloss) {
       this.activeGloss = gloss
       this.#emit('sign')
@@ -1562,6 +1573,7 @@ class MockAvatarAdapter extends AvatarAdapter {
     this.paused = false
     this.lastTickAt = this.now()
     this.activeGloss = null
+    this.activeOccurrence = null
     this.#emit('play')
   }
 
@@ -1605,6 +1617,7 @@ class MockAvatarAdapter extends AvatarAdapter {
     this.playing = false
     this.paused = false
     this.activeGloss = null
+    this.activeOccurrence = null
     this.#emit('clear')
   }
 
@@ -1628,6 +1641,7 @@ class MockAvatarAdapter extends AvatarAdapter {
       durationMs: Math.round(this.durationMs),
       progress: this.durationMs > 0 ? Math.min(1, this.elapsedMs / this.durationMs) : 0,
       activeGloss: this.activeGloss,
+      activeOccurrence: this.activeOccurrence,
       glosses: this.segments.map((s) => s.gloss),
     }
   }
@@ -1928,6 +1942,8 @@ class UnityIframeAvatarAdapter extends AvatarAdapter {
     this.paused = false
     this.rate = 1
     this.activeGloss = null
+    // Position in the unit of the sign on screen, kept until the next one starts.
+    this.activeOccurrence = null
     // Id of the 'play' command now on screen: a `finished` event for an earlier one is stale.
     this.playId = null
     this.lastError = null
@@ -2006,9 +2022,11 @@ class UnityIframeAvatarAdapter extends AvatarAdapter {
         if (data.playId != null && data.playId !== this.playId) return
         this.playing = false
         this.activeGloss = null
+        this.activeOccurrence = null
         this.#emit('finished')
       } else if (data.name === 'sign') {
         this.activeGloss = data.gloss ?? null
+        this.activeOccurrence = Number.isInteger(data.occurrenceIndex) ? data.occurrenceIndex : null
         this.#emit('sign')
       } else if (data.name === 'entry-start' || data.name === 'entry-end') {
         const phase = data.name === 'entry-start' ? 'start' : 'end'
@@ -2112,6 +2130,7 @@ class UnityIframeAvatarAdapter extends AvatarAdapter {
     this.playing = true
     this.paused = false
     this.activeGloss = null
+    this.activeOccurrence = null
     this.lastError = null
     let playId = null
     const reply = this.#send('play', [motion], { expectAck: true, raw: true, onId: (id) => { playId = id } })
@@ -2123,6 +2142,7 @@ class UnityIframeAvatarAdapter extends AvatarAdapter {
       warn('unity avatar could not play the motion:', ack.error)
       this.playing = false
       this.activeGloss = null
+      this.activeOccurrence = null
       this.lastError = ack.error
       this.#emit('error')
     })
@@ -2160,6 +2180,7 @@ class UnityIframeAvatarAdapter extends AvatarAdapter {
     this.playing = false
     this.paused = false
     this.activeGloss = null
+    this.activeOccurrence = null
     this.#send('clear')
     this.#emit('clear')
   }
@@ -2169,6 +2190,7 @@ class UnityIframeAvatarAdapter extends AvatarAdapter {
     this.playing = false
     this.paused = false
     this.activeGloss = null
+    this.activeOccurrence = null
     this.#send('resetToIdle')
     this.#emit('clear')
   }
@@ -2187,6 +2209,7 @@ class UnityIframeAvatarAdapter extends AvatarAdapter {
       paused: this.paused,
       rate: this.rate,
       activeGloss: this.activeGloss,
+      activeOccurrence: this.activeOccurrence,
       progress: null,
       durationMs: null,
       elapsedMs: null,
@@ -2531,6 +2554,11 @@ class CsvSequencePlayer {
     if (this.current?.kind === 'motion') return 'signing'
     if (this.current?.kind === 'pause') return 'pause-hold'
     return 'buffering'
+  }
+
+  /** The sign chunk on screen (including while paused mid-sign), or null during holds and waits. */
+  get performingUnit() {
+    return this.current?.kind === 'motion' ? this.current.unit : null
   }
 
   snapshot() {
@@ -3135,13 +3163,14 @@ function playbackStatus({
 
 class Overlay {
   constructor({
-    onRetry, onPickSubtitle, onDownloadCaptions, onToggleEnabled, onChangeMode, onCsvToggle, onCsvSpeed, onCsvFingerspellingSpeed,
+    onRetry, onPickSubtitle, onDownloadCaptions, onToggleEnabled, onChangeMode, onAvatarSpeed, onCsvToggle, onCsvSpeed, onCsvFingerspellingSpeed,
   } = {}) {
     this.onRetry = onRetry
     this.onCsvToggle = onCsvToggle
     this.onCsvSpeed = onCsvSpeed
     this.onCsvFingerspellingSpeed = onCsvFingerspellingSpeed
     this.onChangeMode = onChangeMode
+    this.onAvatarSpeed = onAvatarSpeed
     this.onPickSubtitle = onPickSubtitle
     this.onDownloadCaptions = onDownloadCaptions
     this.onToggleEnabled = onToggleEnabled
@@ -3150,9 +3179,11 @@ class Overlay {
     this.expanded = true
     this.state = {
       status: 'idle', detail: '', caption: '', glosses: [], activeGloss: null,
-      progress: 0, rate: 1, coverage: null, unsupported: [], avatarMount: null,
+      progress: 0, rate: 1, avatarSpeed: 1, coverage: null, unsupported: [], avatarMount: null,
       playbackMode: 'play-together', modePending: false, fingerspelledWords: [], unitStatus: null,
       subtitleSource: null, subtitleError: '',
+      // The whole word being fingerspelled right now, or null: shown in a bubble over the avatar.
+      spelledWord: null,
       // CSV play-order controls, or null for caption playback (see describeCsv in csv-sequence.js).
       csv: null,
     }
@@ -3185,8 +3216,12 @@ class Overlay {
           overflow: hidden;
           font-size: 13px;
           line-height: 1.45;
+          /* Never taller than the window: the panel grows upwards, so the part pushed off screen
+             would be the avatar's head and the bubble above it. The controls scroll instead. */
+          display: flex; flex-direction: column; max-height: calc(100vh - 32px);
         }
         .head {
+          flex: 0 0 auto;
           display: flex; align-items: center; gap: 8px;
           padding: 9px 11px; cursor: pointer; user-select: none;
           background: rgba(255,255,255,0.045);
@@ -3199,7 +3234,8 @@ class Overlay {
         @keyframes pulse { 0%,100% { opacity: 1 } 50% { opacity: .35 } }
         .status { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
         .chev { font-size: 11px; opacity: .65; }
-        .body { padding: 10px 11px 12px; display: grid; gap: 9px; }
+        .body { padding: 10px 11px 12px; display: grid; gap: 9px; min-height: 0; overflow-y: auto;
+                scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.28) transparent; }
         .body[hidden] { display: none; }
         .label { font-size: 10px; text-transform: uppercase; letter-spacing: .07em; color: #a1a1aa; margin-bottom: 2px; }
         .caption { font-size: 13px; color: #fafafa; max-height: 54px; overflow: auto; }
@@ -3222,6 +3258,25 @@ class Overlay {
           background: #000; border: 1px solid rgba(255,255,255,0.1);
           display: grid; place-items: center; position: relative;
         }
+        .stage { position: sticky; top: 0; z-index: 1; container-type: inline-size; }
+        /* The word being fingerspelled, as a speech bubble over the avatar's head. */
+        .bubble {
+          position: absolute; top: 5px; left: 50%; transform: translateX(-50%); pointer-events: none;
+          max-width: 94%; padding: .22em .65em; white-space: nowrap;
+          background: #f4f4f5; color: #18181b; border: 2px solid #18181b; border-radius: 12px;
+          box-shadow: 0 4px 14px rgba(0,0,0,.35);
+          /* Sized with the avatar view's height so it stays above the head; always one line, so
+             long words shrink to fit the width. */
+          font-size: min(clamp(20px, 2.9vh, 25px), calc(84cqw / (var(--letters, 1) * .8))); font-weight: 800;
+          line-height: 1.2; letter-spacing: .04em;
+        }
+        .bubble[hidden] { display: none; }
+        .bubble::before, .bubble::after {
+          content: ""; position: absolute; left: 50%; transform: translateX(-50%);
+          border-style: solid; border-color: transparent; border-bottom: 0;
+        }
+        .bubble::before { top: 100%; border-width: .6em .4em 0; border-top-color: #18181b; }
+        .bubble::after { top: calc(100% - 1px); border-width: .45em .3em 0; border-top-color: #f4f4f5; }
         .mockglyph { font-size: 26px; font-weight: 800; letter-spacing: .05em; color: #fff; text-align: center; padding: 0 8px; }
         .mocknote { position: absolute; top: 5px; left: 7px; font-size: 9px; text-transform: uppercase;
                     letter-spacing: .08em; color: #a5b4fc; background: rgba(0,0,0,.45); padding: 1px 5px; border-radius: 4px; }
@@ -3244,6 +3299,7 @@ class Overlay {
         .csv { display: grid; gap: 5px; }
         .csv[hidden] { display: none; }
         .csvrow { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 11.5px; color: #e4e4e7; }
+        .csvrow[hidden] { display: none; }
         .csvnote { font-size: 11px; color: #a1a1aa; }
         select { font: inherit; font-size: 11.5px; color: #e4e4e7; background: #27272a;
                  border: 1px solid rgba(255,255,255,0.16); border-radius: 7px; padding: 3px 6px; }
@@ -3258,7 +3314,10 @@ class Overlay {
           <span class="chev" id="chev">▾</span>
         </div>
         <div class="body" id="body">
-          <div class="avatar" id="avatar"></div>
+          <div class="stage">
+            <div class="avatar" id="avatar"></div>
+            <div class="bubble" id="bubble" hidden></div>
+          </div>
           <div class="source" id="source" hidden></div>
           <div class="detail" id="suberror" role="alert" hidden></div>
           <div>
@@ -3292,6 +3351,18 @@ class Overlay {
               <span class="modenote" id="modenote" aria-live="polite"></span>
             </div>
           </div>
+          <div class="csvrow" id="avatar-speed-row">
+            <label for="avatar-speed">Avatar speed</label>
+            <select id="avatar-speed">
+              <option value="0.5">0.50×</option>
+              <option value="0.75">0.75×</option>
+              <option value="1">1.00× (default)</option>
+              <option value="1.25">1.25×</option>
+              <option value="1.5">1.50×</option>
+              <option value="2">2.00×</option>
+            </select>
+            <span class="modenote">Relative to normal signing speed</span>
+          </div>
           <div class="bar"><i id="bar" style="width:0%"></i></div>
           <div class="meta" id="meta"></div>
           <div class="warnrow" id="warn" hidden></div>
@@ -3308,13 +3379,14 @@ class Overlay {
     this.el = {
       dot: $('dot'), status: $('status'), chev: $('chev'), body: $('body'),
       caption: $('caption'), glosses: $('glosses'), bar: $('bar'), meta: $('meta'),
-      warn: $('warn'), detail: $('detail'), avatar: $('avatar'),
+      warn: $('warn'), detail: $('detail'), avatar: $('avatar'), bubble: $('bubble'),
       retry: $('retry'), pick: $('pick'), download: $('download'),
       modechip: $('modechip'), notice: $('notice'), modenote: $('modenote'),
       source: $('source'), suberror: $('suberror'),
       csv: $('csv'), csvProgress: $('csv-progress'), csvToggle: $('csv-toggle'),
       csvSpeed: $('csv-speed'), csvEstimate: $('csv-estimate'),
       csvFingerspellingSpeed: $('csv-fingerspelling-speed'),
+      avatarSpeedRow: $('avatar-speed-row'), avatarSpeed: $('avatar-speed'),
       modeButtons: [$('mode-together'), $('mode-sync')],
     }
     $('status').parentElement.addEventListener('click', () => this.toggle())
@@ -3322,6 +3394,10 @@ class Overlay {
     this.el.pick.addEventListener('click', (e) => { e.stopPropagation(); this.onPickSubtitle?.() })
     this.el.download.addEventListener('click', (e) => { e.stopPropagation(); this.onDownloadCaptions?.() })
     this.el.csvToggle.addEventListener('click', (e) => { e.stopPropagation(); this.onCsvToggle?.() })
+    this.el.avatarSpeed.addEventListener('change', (e) => {
+      e.stopPropagation()
+      this.onAvatarSpeed?.(Number(this.el.avatarSpeed.value))
+    })
     this.el.csvSpeed.addEventListener('change', (e) => {
       e.stopPropagation()
       this.onCsvSpeed?.(Number(this.el.csvSpeed.value))
@@ -3399,6 +3475,8 @@ class Overlay {
       : s.modePending ? 'applies after the current sign' : ''
 
     this.el.csv.hidden = !s.csv
+    this.el.avatarSpeedRow.hidden = Boolean(s.csv)
+    if (this.root?.activeElement !== this.el.avatarSpeed) this.el.avatarSpeed.value = String(s.avatarSpeed ?? 1)
     if (s.csv) {
       this.el.csvProgress.textContent = s.csv.progressText || ''
       this.el.csvToggle.textContent = s.csv.toggleLabel || 'Pause signing'
@@ -3414,6 +3492,12 @@ class Overlay {
     this.el.source.title = s.subtitleSource?.name || ''
     this.el.suberror.hidden = !s.subtitleError
     this.el.suberror.textContent = s.subtitleError || ''
+
+    this.el.bubble.hidden = !s.spelledWord
+    if (s.spelledWord && this.el.bubble.textContent !== s.spelledWord) {
+      this.el.bubble.textContent = s.spelledWord
+      this.el.bubble.style.setProperty('--letters', String([...s.spelledWord].length))
+    }
 
     const notice = unitNotice(s)
     this.el.notice.hidden = !notice
@@ -3613,6 +3697,60 @@ function progressSummary(units, readyIds) {
   __x.progressSummary = progressSummary;
 });
 
+__def("vendor/spelledWord.js", function (__x, __req) {
+/**
+ * Which whole word the avatar is fingerspelling, for the speech bubble above its head.
+ *
+ * A plan unit lists its signs as `glosses` (a fingerspelled word is one gloss per letter) and the
+ * words it spells as `fingerspelledWords`, each word once. This puts the two back together, so a
+ * sign's position in the unit names the word it is a letter of. It only reads what the backend
+ * already decided; it never decides what is fingerspelled.
+ *
+ * Shared with the Chrome extension, which vendors this file (extension/tools/sync-vendor.mjs).
+ */
+
+const lettersOf = (word) => [...String(word ?? '')]
+  .filter((character) => /\p{L}/u.test(character))
+  .map((character) => character.toUpperCase())
+
+/** Every fingerspelled word in a unit, in order: `{ word, start, end }` over gloss positions. */
+function spelledRuns(unit) {
+  const glosses = unit?.glosses ?? []
+  const words = (unit?.fingerspelledWords ?? []).filter((word) => lettersOf(word).length)
+  if (!glosses.length || !words.length) return []
+
+  if (unit.csv) {
+    // A CSV chunk of letters is one word, or part of one too long for a single chunk - so the
+    // word is taken whole, not matched. With no word in the CSV the letters themselves are listed.
+    if (unit.csv.motionType !== 'fingerspelling') return []
+    const named = words.length === 1 && lettersOf(words[0]).length > 1
+    return [{ word: (named ? words[0] : glosses.join('')).toUpperCase(), start: 0, end: glosses.length }]
+  }
+
+  // Longest first, so "an" is never read as the word "a" followed by a stray N.
+  const candidates = words.map((word) => ({ word: word.toUpperCase(), letters: lettersOf(word) }))
+    .sort((a, b) => b.letters.length - a.letters.length)
+  const runs = []
+  for (let start = 0; start < glosses.length;) {
+    const match = candidates.find(({ letters }) => letters.every((letter, i) => glosses[start + i] === letter))
+    if (match) runs.push({ word: match.word, start, end: start + match.letters.length })
+    start += match ? match.letters.length : 1
+  }
+  return runs
+}
+
+/** The word being spelled by the sign at `index` in the unit, or null for an ordinary sign. */
+function spelledWordAt(unit, index) {
+  const runs = spelledRuns(unit)
+  if (unit?.csv) return runs[0]?.word ?? null // the whole chunk is one word
+  if (!Number.isInteger(index)) return null
+  return runs.find((run) => index >= run.start && index < run.end)?.word ?? null
+}
+
+  __x.spelledRuns = spelledRuns;
+  __x.spelledWordAt = spelledWordAt;
+});
+
 __def("src/main.js", function (__x, __req) {
 /**
  * Orchestrator. Runs in the isolated content-script world on a YouTube watch page.
@@ -3645,6 +3783,7 @@ const {
 const { CsvSequencePlayer, describeCsv, isCsvPlan } = __req("src/plan/csv-sequence.js");
 const YouTubeSignScheduler = __req("vendor/YouTubeSignScheduler.js").default; const { YT_STATE } = __req("vendor/YouTubeSignScheduler.js");
 const { decodePackedMotion } = __req("vendor/packedMotion.js");
+const { spelledWordAt } = __req("vendor/spelledWord.js");
 
 /** Promise-wrapped chrome.runtime.sendMessage; rejects with the worker's error text. */
 function callBackground(type, payload) {
@@ -3720,12 +3859,14 @@ class SignoraSession {
       onPickSubtitle: () => this.pickSubtitleFile(),
       onDownloadCaptions: () => this.downloadCaptions(),
       onChangeMode: (mode) => this.setPlaybackMode(mode),
+      onAvatarSpeed: (speed) => this.setAvatarSpeed(speed),
       onCsvToggle: () => { this.csvPlayer?.toggleByUser(); this.paintStatus() },
       onCsvSpeed: (speed) => this.setCsvSpeed(speed),
       onCsvFingerspellingSpeed: (speed) => this.setCsvFingerspellingSpeed(speed),
     }).mount(settings.overlayExpanded)
     this.overlay.update({
       adapterName: settings.avatarAdapter,
+      avatarSpeed: settings.avatarSpeed,
       playbackMode: PLAYBACK_MODES[settings.playbackMode] ? settings.playbackMode : 'play-together',
     })
 
@@ -3983,6 +4124,7 @@ class SignoraSession {
       const patch = {
         progress: state.progress ?? 0,
         activeGloss: state.activeGloss,
+        spelledWord: this.spelledWordNow(),
         rate: this.csvPlayer ? this.csvPlayer.speed : this.media?.getPlaybackRate?.() ?? state.rate ?? 1,
       }
       if (state.reason === 'error') patch.detail = `The avatar could not play this sign: ${state.error}`
@@ -4134,7 +4276,7 @@ class SignoraSession {
       overrunPolicy: overrunPolicyFor(settings),
       prepareMotion: (motion, unit, policy) => {
         // Called as each sign starts, with the policy it plays under.
-        this.adapter?.setPlaybackRate(avatarRateFor(policy, this.media.getPlaybackRate()))
+        this.adapter?.setPlaybackRate(avatarRateFor(policy, this.media.getPlaybackRate(), config().avatarSpeed))
         // 'sync-pause' holds the video for the complete sign at the configured avatar speed.
         return policy === 'sync-pause' ? motion : {
           ...motion,
@@ -4155,7 +4297,7 @@ class SignoraSession {
     this.scheduler.start()
     // Seed the scheduler with the player's current state so a video already playing is picked up.
     this.scheduler.setPlayerState(this.video.paused ? YT_STATE.PAUSED : YT_STATE.PLAYING)
-    this.adapter.setPlaybackRate(avatarRateFor(this.scheduler.overrunPolicy, this.media.getPlaybackRate()))
+    this.adapter.setPlaybackRate(avatarRateFor(this.scheduler.overrunPolicy, this.media.getPlaybackRate(), config().avatarSpeed))
 
     this.syncAdvertisementState()
     this.uiTimer = setInterval(() => {
@@ -4193,6 +4335,17 @@ class SignoraSession {
     log('playback mode', mode)
   }
 
+  /** Change the subtitle avatar's rate without changing the YouTube video speed. */
+  async setAvatarSpeed(speed) {
+    const value = Number(speed)
+    if (![0.5, 0.75, 1, 1.25, 1.5, 2].includes(value)) return
+    const settings = await saveConfig({ avatarSpeed: value })
+    this.overlay.update({ avatarSpeed: value })
+    if (this.scheduler && this.media && !this.csvPlayer) {
+      this.adapter?.setPlaybackRate(avatarRateFor(this.scheduler.overrunPolicy, this.media.getPlaybackRate(), settings.avatarSpeed))
+    }
+  }
+
   bindVideoEvents() {
     const add = (target, name, handler) => {
       target.addEventListener(name, handler)
@@ -4219,7 +4372,7 @@ class SignoraSession {
         if (name === 'ratechange') {
           const rate = this.media.getPlaybackRate()
           // Sync and pause uses a fixed avatar speed; video speed remains the viewer's choice.
-          this.adapter?.setPlaybackRate(avatarRateFor(this.scheduler?.overrunPolicy, rate))
+          this.adapter?.setPlaybackRate(avatarRateFor(this.scheduler?.overrunPolicy, rate, config().avatarSpeed))
           this.overlay.update({ rate })
           return
         }
@@ -4255,6 +4408,19 @@ class SignoraSession {
   }
 
   /**
+   * The word being fingerspelled on screen at this moment, for the bubble above the avatar, or
+   * null while it performs an ordinary sign, holds, waits or rests.
+   */
+  spelledWordNow() {
+    if (this.adShowing) return null
+    if (this.csvPlayer) return spelledWordAt(this.csvPlayer.performingUnit)
+    const active = this.scheduler?.active
+    if (!active) return null
+    const unit = this.allUnits.find((entry) => entry.id === active.id) ?? active
+    return spelledWordAt(unit, this.adapter?.snapshot?.().activeOccurrence)
+  }
+
+  /**
    * Translate the live media/adapter/plan state into the overlay's status line.
    *
    * The caption and glosses shown are those of the unit the avatar is actually signing (or is
@@ -4272,7 +4438,7 @@ class SignoraSession {
     if (this.adShowing) {
       this.overlay.update({
         status: 'advertisement', caption: 'Advertisement — signing paused', glosses: [],
-        activeGloss: null, unitStatus: null, fingerspelledWords: [],
+        activeGloss: null, unitStatus: null, fingerspelledWords: [], spelledWord: null,
       })
       return
     }
@@ -4298,7 +4464,7 @@ class SignoraSession {
 
     const patch = {
       status, progress: snapshot.progress ?? 0, rate: this.media.getPlaybackRate(),
-      modePending: this.scheduler.pendingPolicy !== null,
+      modePending: this.scheduler.pendingPolicy !== null, spelledWord: this.spelledWordNow(),
     }
     const shown = signing
       ? this.allUnits.find((unit) => unit.id === signing.id) ?? signing
@@ -4330,7 +4496,7 @@ class SignoraSession {
     if (this.adShowing) {
       this.overlay.update({
         status: 'advertisement', caption: 'Advertisement — signing paused', glosses: [],
-        activeGloss: null, unitStatus: null, fingerspelledWords: [],
+        activeGloss: null, unitStatus: null, fingerspelledWords: [], spelledWord: null,
       })
       return
     }
@@ -4343,6 +4509,7 @@ class SignoraSession {
       rate: snapshot.speed, modePending: false,
       progress: snapshot.itemCount ? Math.min(1, snapshot.index / snapshot.itemCount) : 0,
       activeGloss: snapshot.state === 'signing' ? avatar.activeGloss ?? null : null,
+      spelledWord: this.spelledWordNow(),
     }
     // A plan that failed for any reason other than missing recordings still has to say so.
     if (this.planStatusValue === 'failed' && !['blocked', 'error'].includes(snapshot.state)) {
@@ -4412,7 +4579,7 @@ class SignoraSession {
     this.csvPlayer = null
     this.pendingAdapter?.destroy?.()
     this.pendingAdapter = null
-    this.overlay?.update({ csv: null })
+    this.overlay?.update({ csv: null, spelledWord: null })
     this.adapter?.destroy?.()
     this.adapter?.clear?.()
     this.adapter = null

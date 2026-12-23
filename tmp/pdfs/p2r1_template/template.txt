@@ -1,0 +1,126 @@
+Sri Sivasubramaniya Nadar College of Engineering
+
+            Department of Computer Science and Engineering
+
+                                  Title
+
+          TITLE OF THE PROJECT
+
+           PHASE 2 - REVIEW REPORT - I
+
+                                   Submitted by
+                         Student Name 1 (Register No.)
+                         Student Name 2 (Register No.)
+                         Student Name 3 (Register No.)
+                         Student Name 4 (Register No.)
+
+                            Under the guidance of
+                         Dr./Mr./Ms. Supervisor Name
+
+                           Academic Year: 2026-2027
+Contents
+
+1 Problem statement          1
+
+1.1 Objectives . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 1
+
+2 Literature Survey          2
+
+3 Methodology                3
+
+3.1 Architectural Design for Proposed System . . . . . . . . . . . . . . . 3
+
+3.2 Modules . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 3
+
+4 Implementation             4
+
+4.1 Module Name . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 4
+
+5 Results and Discussion     5
+
+                          i
+List of Figures
+
+                                                      ii
+List of Tables
+
+                                                     iii
+1. Problem statement
+
+Present a precise, measurable problem with inputs, outputs, constraints, and criteria.
+
+1.1 Objectives
+
+   1. To design and develop . . .
+   2. To implement and evaluate . . .
+   3. To compare the proposed solution with . . .
+
+                                                      1
+2. Literature Survey
+
+Summarize as table format if you have any additional papers to discuss.
+
+                                                      2
+3. Methodology
+
+Describe the complete workflow used to achieve the objectives.
+
+3.1 Architectural Design for Proposed System
+
+Provide a well-defined architecture diagram.
+         Clearly highlight the work completed during Phase-1 and specify the tasks
+
+planned for Phase-2.
+
+3.2 Modules
+
+Include all the modules you have in the project.
+         Differentiate the modules (Phase 1 / Phase 2)
+         Elaborate the Phase 2 Modules.
+
+                                                      3
+4. Implementation
+
+List and describe the modules that have been implemented for this review.
+         Ensure each module's purpose and functionality are explained.
+
+4.1 Module Name
+
+Present the implementation details of completed module for the Phase 2 Review 1
+
+                                                      4
+5. Results and Discussion
+
+Present the overall results of your proposed work with existing work and present
+research based discussion.
+
+                                                      5
+References
+
+ [1] A. Author and B. Author, "Title of the research paper", Journal or Conference
+      Name, vol. 1, no. 1, pp. 1-10, 2025. DOI: https://doi.org/10.3844/jcssp.
+      2021.610.623.
+
+ [2] Wu, F., Souza, A., Zhang, T., Fifty, C., Yu, T., and Weinberger, K, "Simplify-
+      ing graph convolutional networks", In the International Conference on Machine
+      Learning", pages 6861-6871. Available from https://proceedings.mlr.press/
+      v97/wu19e.html
+
+ [3] Zhang, Z. and Fink, O, "Algorithm-informed graph neural networks for leakage
+      detection and localization in water distribution networks", Reliability Engineering
+      & System Safety, page 111494. DOI: https://doi.org/10.1016/j.ress.2025.
+      111494
+
+ [4] , Zhao, F., Liu, J., Zhang, S., Tao, L., Wang, J., Zhang, Z., and Li, N, "A
+      novel method for detecting the leakage duration of water pipe network based
+      on the anchor box mechanism", In 2025 IEEE 2nd International Conference
+      on Energy and Electrical Engineering (EEE), pages 1-5. IEEE, DOI: https:
+      //doi.org/10.1109/eee64897.2025.11162744
+
+ [5] C. Author, Title of the Book, 2nd ed. City, Country: Publisher, 2024.
+ [6] Organization Name, "Title of the webpage," 2026. [Online]. Available: https:
+
+      //example.com. [Accessed: 7-Aug-2026].
+
+                                                      6
+

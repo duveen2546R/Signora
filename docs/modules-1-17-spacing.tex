@@ -1,0 +1,191 @@
+\begingroup
+\setlength{\parskip}{6pt}
+\setlength{\parindent}{0pt}
+
+\subsection{Phase 1 Modules}
+
+\subsubsection*{Module 1: Data Acquisition}
+\noindent\textbf{Purpose:} To record the interpreter's complete ISL performance, covering body, hands, head and face, as one combined motion-capture take.\par\smallskip
+\noindent\textbf{Inputs:} The interpreter's live signing, captured through the Rokoko Smartsuit Pro II, Smartgloves, Headcam, mobile phone and Coil Pro.\par\smallskip
+\noindent\textbf{Outputs:} One named, synchronised take exported as a combined FBX file.\par\smallskip
+\noindent\textbf{Processing:} ISL meaning depends on both hand and non-hand cues, so several Rokoko devices are combined into one recording. All devices are set up and calibrated before recording, and the Coil Pro is mounted on a tripod near the interpreter to reduce drift and improve hand-location accuracy. The interpreter performs the selected signs one by one, and each performance is saved as a labelled take (for example, HELLO\_01). After checking the take in Rokoko Studio, it is exported as a combined FBX file.
+
+{\small
+\begin{longtable}{p{\dimexpr 0.30\linewidth-2\tabcolsep\relax}p{\dimexpr 0.70\linewidth-2\tabcolsep\relax}}
+\caption{Motion-capture components and their roles.} \\
+\hline
+\textbf{Component} & \textbf{Role in the system} \\
+\hline
+Rokoko Smartsuit Pro II & Records torso, shoulder, arm, leg and body motion. \\
+Rokoko Smartgloves & Records finger bending, handshape, wrist movement and hand orientation. \\
+Rokoko Headcam & Captures the face video for expressions and head cues. \\
+Mobile phone (Face Capture app) & Tracks facial movement and sends it to Rokoko Studio. \\
+Coil Pro on tripod & Gives the gloves a position reference and reduces drift. \\
+Rokoko Studio & Combines all channels, records the take and exports the FBX file. \\
+\hline
+\end{longtable}
+}
+
+\subsubsection*{Module 2: Preparation of Motion Data}
+\noindent\textbf{Purpose:} To transform the combined FBX recording into clean motion data for storage, blending and playback.\par\smallskip
+\noindent\textbf{Inputs:} A combined Rokoko FBX recording for each sign, with Sign-start and Sign-end timestamps.\par\smallskip
+\noindent\textbf{Outputs:} A normalised, timestamped motion JSON file divided into Start, Sign and End phases, with a quality-control report.\par\smallskip
+\noindent\textbf{Processing:} The recording uses the Mixamo skeleton at 60~fps with body bones, both hand skeletons and 52 ARKit facial blendshape channels. The system converts the coordinate system and reads the skeleton frame by frame, extracting 23 upper-body pose landmarks, 21 landmarks per hand and 52 facial blendshapes. Corrupted boundary frames are discarded, body and hand landmarks are resampled and smoothed to remove jitter, and skeleton constraints are re-applied to preserve bone lengths. The quality report records frame rate, frame counts, duration, dominant hand, hand-travel distance, facial-channel usage and phase boundaries, and gives warnings where review is needed. The original FBX file is retained as the source record.
+
+\subsubsection*{Module 3: Data Ingestion}
+\noindent\textbf{Purpose:} To register a prepared motion file as a motion clip in the motion library.\par\smallskip
+\noindent\textbf{Inputs:} The combined FBX file, its filename (gloss and take number) and the Sign-start and Sign-end times.\par\smallskip
+\noindent\textbf{Outputs:} A registered motion clip (original FBX, motion JSON and SQLite record) or a failure notification.\par\smallskip
+\noindent\textbf{Processing:} The user uploads the FBX file and marks the Sign phase on the Capture page. The system reads the gloss and take number from the filename and checks the file size, skeleton, frame rate, hand tracks, facial channels and timestamps. An accepted file is converted to JSON, and its gloss, take number, file paths, phase times and quality details are stored in an SQLite database. If any step fails, the file is rejected with an error message.
+
+\subsubsection*{Module 4: Motion Blending}
+\noindent\textbf{Purpose:} To combine two or more sign clips into one smooth flow without stoppage, snapback to the rest pose or jumps between signs.\par\smallskip
+\noindent\textbf{Inputs:} Ordered sign clips from the motion library, each with Start, Sign and End phases.\par\smallskip
+\noindent\textbf{Outputs:} A blended motion stream to animate the avatar, or a diagnostic message explaining why blending cannot be done.\par\smallskip
+\noindent\textbf{Processing:} A single sign is played with all three phases. In a sequence, the first sign keeps its Start and Sign phases, middle signs keep only the Sign phase, and the last sign keeps its Sign and End phases. The steps are:
+\begin{enumerate}[label=\arabic*.]
+    \item Load the requested clips and their phase boundaries.
+    \item Trim each clip to the phases required by its position in the sequence.
+    \item Compare the end pose of one sign with the start pose of the next, using wrist and hand positions, arm orientation, body posture and movement speed.
+    \item Find a suitable transition point and generate transition frames while preserving the meaning of the Sign phase.
+    \item Check the completed track for ordered timestamps and required motion channels before playback.
+\end{enumerate}
+A missing sign can be finger-spelled as a labelled fallback. Missing phase boundaries are sent for review, and unsafe transitions are not played on the avatar.
+
+\subsubsection*{Module 5: Browser and Avatar Playback}
+\noindent\textbf{Purpose:} To display the prepared ISL motion through the 3D avatar in the browser.\par\smallskip
+\noindent\textbf{Inputs:} The motion JSON of a selected clip or blended sequence.\par\smallskip
+\noindent\textbf{Outputs:} The avatar performing the body, hand, head and facial motion in a Unity WebGL canvas.\par\smallskip
+\noindent\textbf{Processing:} The React web application fetches the motion JSON, handles timing and frame selection, and sends the frames to the Unity WebGL application. Unity calibrates the incoming values to the avatar rig and retargets the body, hands, head and face separately. Invalid, incomplete or wrongly ordered frames are discarded, and filtering reduces jitter. If a motion stream is interrupted, the affected part returns gradually to a neutral pose.
+
+\subsubsection*{Module 6: Landmark Extraction and Synchronisation}
+\noindent\textbf{Purpose:} To extract comparable 3D joint positions from the motion-capture FBX file and from two reference videos of the same performance, and to align them on a common time axis.\par\smallskip
+\noindent\textbf{Inputs:} One FBX recording from the motion-capture suit and two phone videos (front view and side view, 70--90$^\circ$ apart) of the same performance, with a still hold before the sign.\par\smallskip
+\noindent\textbf{Outputs:} Time-synchronised 3D trajectories of the upper body and hands from both sources, restricted to the sign window.\par\smallskip
+\noindent\textbf{Processing:} Input checks first confirm that the videos decode, the frame rates and FBX format are supported, a sign window exists and a still hold is present. Each video is processed with the RTMW whole-body pose estimator, which predicts 133 keypoints per person with confidence scores, using test-time augmentation to estimate keypoint uncertainty. SynthPose provides anatomical shoulder points and the elbow point of the signing arm. The two videos are synchronised by cross-correlating wrist speed and then refining the time lag geometrically. The cameras are calibrated from the body keypoints without a calibration board, using the focal length from the phone's video metadata where available. The keypoints are triangulated into 3D and smoothed with a 6 Hz zero-lag Butterworth filter. The sign window is defined from the FBX wrist speed alone.
+
+\subsubsection*{Module 7: Handshape Comparison}
+\noindent\textbf{Purpose:} To compare the handshape of the signing hand recorded by the suit gloves with the handshape reconstructed from video.\par\smallskip
+\noindent\textbf{Inputs:} Front-view video frames from the held handshape and the 3D hand joints of the FBX file.\par\smallskip
+\noindent\textbf{Outputs:} Thumb flexion, thumb opposition and the flexion of the four fingers from both sources, with a handshape decision.\par\smallskip
+\noindent\textbf{Processing:} The signing hand is identified as the hand whose wrist travels further. HaMeR, a 3D hand reconstruction model based on the MANO hand model, is applied to 15 front-view frames in which the handshape is held, with a subset repeated to measure its repeatability. The same finger angles are computed from HaMeR's 3D joints and from the suit's 3D hand joints, so no projection onto the image plane is needed. The handshape is accepted only if the upper confidence bound of the root-mean-square (RMS) difference is below 20$^\circ$ for every finger measure.
+
+\subsection{Phase 2 Modules}
+
+\subsubsection*{Module 8: Monte Carlo Uncertainty Estimation}
+\noindent\textbf{Purpose:} To estimate how much the measured differences could change because of errors in video keypoint detection.\par\smallskip
+\noindent\textbf{Inputs:} Video keypoints, camera calibration, FBX angles and the frames in which the performer is still.\par\smallskip
+\noindent\textbf{Outputs:} 1000 simulated versions of each angle difference.\par\smallskip
+\noindent\textbf{Processing:} A single recording gives only one measured value and no indication of its reliability, so the measurement is repeated by simulation:
+\begin{enumerate}
+    \item Keypoint jitter is measured for each camera and joint while the performer is still, including its correlation between neighbouring frames.
+    \item Random noise with the same size and correlation is added to the video keypoints.
+    \item The whole measurement chain is run again on the noisy keypoints: camera calibration, 3D triangulation, filtering, angle computation and offset correction.
+    \item Steps 2 and 3 are repeated 1000 times.
+\end{enumerate}
+The spread of the results shows the uncertainty of each measurement, and their average shift shows the bias caused by noise, which is removed. If more than 2\% of the simulations fail for an angle, it is reported as inconclusive.
+
+\subsubsection*{Module 9: Two One-Sided Tests (TOST)}
+\noindent\textbf{Purpose:} To test whether the suit and video measurements are equivalent within a margin fixed in advance.\par\smallskip
+\noindent\textbf{Inputs:} Offset-corrected angle differences and the Monte Carlo results of Module 8.\par\smallskip
+\noindent\textbf{Outputs:} A decision of equivalent, not equivalent or inconclusive for each angle.\par\smallskip
+\noindent\textbf{Processing:} An ordinary significance test looks for a difference, and failing to find one does not show that two measurements agree. TOST reverses this: it assumes the measurements are not equivalent until the data show otherwise. For a mean difference $\mu$ and margin $\delta$, two one-sided tests must both be rejected:
+\[
+H_{01}: \mu \le -\delta \qquad H_{02}: \mu \ge \delta
+\]
+The main measure here is the root-mean-square (RMS) difference over the $T$ frames of the sign, where $d_t$ is the angle difference in frame $t$:
+\[
+\mathrm{RMS} = \sqrt{\frac{1}{T}\sum_{t=1}^{T} d_t^{2}}
+\]
+Since RMS cannot be negative, equivalence needs only the upper side. One-sided 95\% confidence bounds are obtained from the Monte Carlo results. With $\delta = 15^\circ$, an angle is equivalent if the upper bound is below $\delta$, not equivalent if the lower bound is above $\delta$, and inconclusive otherwise.
+
+\subsubsection*{Module 10: Fisher--Rao Timing Analysis}
+\noindent\textbf{Purpose:} To separate differences in timing from differences in posture.\par\smallskip
+\noindent\textbf{Inputs:} Angle curves from the FBX file and the video.\par\smallskip
+\noindent\textbf{Outputs:} Local time shifts in milliseconds and a timing decision.\par\smallskip
+\noindent\textbf{Processing:} Each angle curve $f(t)$ is converted to its square-root velocity function:
+\[
+q(t) = \frac{f'(t)}{\sqrt{|f'(t)|}}
+\]
+with $q(t) = 0$ where the curve is flat. Dynamic programming then finds the time-warping function $\gamma$ that best aligns the video curves with the FBX curves:
+\[
+\gamma^{*} = \arg\min_{\gamma} \sum_{\text{angles}} \left\| q_{\mathrm{FBX}} - (q_{\mathrm{video}} \circ \gamma)\sqrt{\gamma'} \right\|^{2}
+\]
+One warp is shared by all angles. It is limited to shifts of $\pm0.25$ s and speed ratios between $1/3$ and $3$, with a small penalty for departing from no warp. The timing measure is the RMS time shift, weighted by movement speed so that still periods contribute little. It is tested against a 90 ms margin. A constant delay is removed by synchronisation, so only local timing differences are tested.
+
+\subsubsection*{Module 11: Ordered Decision Rule}
+\noindent\textbf{Purpose:} To combine the individual results without increasing the chance of a false claim of equivalence.\par\smallskip
+\noindent\textbf{Inputs:} Decisions from Modules 7, 9 and 10.\par\smallskip
+\noindent\textbf{Outputs:} An overall decision for the take.\par\smallskip
+\noindent\textbf{Processing:} The groups are tested in a fixed order: trunk twist, shoulder elevation, shoulder abduction, elbows, left wrist, right wrist, timing and handshape. Testing stops at the first group that is not equivalent. The take is equivalent if every group passes and partially equivalent if only the earlier groups pass; otherwise it takes the decision of the first group.
+
+\subsubsection*{Module 12: Similarity Score and Reporting}
+\noindent\textbf{Purpose:} To present the degree of agreement in a form that is easy to interpret.\par\smallskip
+\noindent\textbf{Inputs:} RMS differences, their uncertainty bounds and the decisions of Module 11.\par\smallskip
+\noindent\textbf{Outputs:} A suit--video similarity score, the percentage of the sign within the margin, and a report with figures.\par\smallskip
+\noindent\textbf{Processing:} For each measure the similarity score is $100 \times 2^{-(\mathrm{RMS}/\delta)^{2}}$, so that 50\% corresponds to a difference equal to the margin. The percentage of frames within the margin is also reported. Both are descriptive and do not affect the decision. A pass indicates agreement between the two measurements of that take only, not the absolute accuracy of the suit.
+
+\subsubsection*{Module 13: Interpreter Comprehension Evaluation of Motion Capture}
+\noindent\textbf{Purpose:} To check how well the motion-capture suit has recorded the signs, and how well a viewer can understand the content of a video from the avatar's signing.\par\smallskip
+\noindent\textbf{Inputs:} A playlist of 21 videos with their SRT files, the library of motion-captured signs, and audio recordings of the interpreter's understanding.\par\smallskip
+\noindent\textbf{Outputs:} A similarity score for each video, an overall score for the playlist, and a list of sentences and signs that were missed or misunderstood.\par\smallskip
+\noindent\textbf{Processing:}
+\begin{enumerate}
+    \item \textbf{Sign collection:} The words used in the 21 videos will be identified from their SRT files, and the corresponding signs will be recorded with the motion-capture suit.
+
+    \item \textbf{Fingerspelling:} Words for which no sign is available will be fingerspelled, letter by letter, using the recorded manual alphabet.
+
+    \item \textbf{Avatar playback:} A Chrome extension will play the avatar with each video, performing the signs and fingerspelled words in time with the SRT file.
+
+    \item \textbf{Interpreter response:} The interpreter will watch the avatar, without the video's sound or subtitles, and say what they understand. The response will be recorded as audio.
+
+    \item \textbf{Transcription:} The Whisper speech recognition model will convert each recording into text.
+
+    \item \textbf{Comparison with the SRT file:} The transcript will be compared with the SRT file of the same video, sentence by sentence. A sentence-transformer model will measure similarity in meaning using cosine similarity, and a natural language inference model will check for contradictions:
+    \[
+    \cos(\mathbf{a},\mathbf{b}) = \frac{\mathbf{a}\cdot\mathbf{b}}{\|\mathbf{a}\|\,\|\mathbf{b}\|}
+    \]
+
+    \item \textbf{Scoring:} A similarity score and the coverage of meaning will be calculated for each video, and then averaged over the 21 videos.
+\end{enumerate}
+
+\textbf{Interpretation:} A high score will indicate that the captured signs conveyed the content of the video clearly. A low score will point to signs, fingerspelled words or transitions that need to be checked and, if necessary, recorded again.
+
+\subsubsection*{Module 14: Subtitle Acquisition and Processing}
+
+\noindent\textbf{Purpose:} To obtain timed subtitles for a YouTube video and prepare them for sign planning.\par\smallskip
+\noindent\textbf{Inputs:} A YouTube URL and an uploaded, bundled, or YouTube caption source.\par\smallskip
+\noindent\textbf{Outputs:} Clean, normalised caption units with text, timestamps, and source cue identifiers.\par\smallskip
+\noindent\textbf{Processing:} The web application accepts a YouTube URL and a matching SRT or WebVTT subtitle file. The Chrome extension obtains subtitles from a manually selected file, a bundled file for a supported video, or timed captions from the YouTube player. YouTube JSON3 or XML captions are converted into WebVTT before backend processing. If captions cannot be obtained automatically, the user can upload a matching subtitle file.
+
+The parser validates timestamps and removes subtitle formatting, HTML tags, duplicate rolling captions, and non-speech content. Long cues are divided into smaller units, while nearby cues from the same speaker can be combined into a complete caption unit.
+
+\subsubsection*{Module 15: Caption-to-Sign Resolution and Plan Generation}
+
+\noindent\textbf{Purpose:} To map caption units to available signs and prepare an ordered video signing plan.\par\smallskip
+\noindent\textbf{Inputs:} Normalised caption units and the current ISL motion library.\par\smallskip
+\noindent\textbf{Outputs:} A signing plan containing caption timings, selected glosses, fingerspelled words, issues, and playback states.\par\smallskip
+\noindent\textbf{Processing:} The system first searches the sign-pattern registry for matching multiword phrases. If no suitable phrase is available, it performs conservative word-level resolution using the motion library. The process supports aliases, number signs, plural handling, function-word processing, and alphabet-based fingerspelling. Fingerspelling is used only when recordings for all required letters are available. If a required word cannot be resolved completely, the caption unit is marked as unsupported.
+
+The backend creates the signing plan asynchronously and records the preparation and motion status of each unit. The web application and Chrome extension display plan progress. If the sign library or relevant policy changes, the earlier plan is marked as stale and must be regenerated.
+
+\subsubsection*{Module 16: Caption Motion Composition and Avatar Playback}
+
+\noindent\textbf{Purpose:} To prepare continuous sign motion for each caption and render it through the avatar.\par\smallskip
+\noindent\textbf{Inputs:} Selected sign clips, their phase boundaries, and avatar playback commands.\par\smallskip
+\noindent\textbf{Outputs:} Caption-specific avatar motion, playback status, or a motion-rejected status.\par\smallskip
+\noindent\textbf{Processing:} The system preserves the meaning-bearing \textit{Sign} phase of each selected recording and creates short bounded transitions between consecutive signs. The resulting motion contains body, hand, head, and facial data. The system checks the composed motion before playback and marks a unit as \texttt{motion-rejected} if it cannot prepare an acceptable sequence.
+
+The prepared motion is sent to the Unity WebGL runtime, where it is validated, filtered, and retargeted to the avatar rig. For extension playback, the avatar is hosted through an iframe and communicates using an origin-restricted message protocol. The avatar host receives playback commands and returns readiness and completion events.
+
+\subsubsection*{Module 17: YouTube Synchronisation and Chrome Extension Integration}
+
+\noindent\textbf{Purpose:} To synchronise avatar signing with YouTube playback and provide signing controls on YouTube watch pages.\par\smallskip
+\noindent\textbf{Inputs:} YouTube player time and events, prepared caption units, backend plan updates, and avatar status events.\par\smallskip
+\noindent\textbf{Outputs:} Synchronised avatar playback and an overlay showing caption and signing information.\par\smallskip
+\noindent\textbf{Processing:} The scheduler uses the YouTube player as the timing master and starts the relevant sign sequence when its caption interval is reached. It handles play, pause, buffering, seeking, playback-rate changes, advertisements, video completion, and delayed motion preparation. The system supports \textit{Continue}, \textit{Pause}, and \textit{Sync-pause} policies to manage signing that extends beyond a caption interval.
+
+The Manifest Version 3 Chrome extension uses a main-world bridge to observe timed-text requests, a content script to manage the signing session, and a service worker to communicate with the backend. Its Shadow DOM overlay displays the subtitle source, current caption, selected glosses, plan progress, unsupported units, playback status, and synchronisation messages.
+
+\end{moduleformat}
+\endgroup

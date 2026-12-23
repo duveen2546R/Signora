@@ -1,0 +1,1394 @@
+Sri Sivasubramaniya Nadar College of Engineering
+
+            Department of Computer Science and Engineering
+
+                                  Title
+
+       CAPTURE TO VALIDATION:
+    BUILDING AND STATISTICALLY
+
+                   VERIFYING A
+    MOTION-SUIT-DRIVEN AVATAR
+
+           PHASE 2 - REVIEW REPORT - I
+
+                                   Submitted by
+            Rachapalli Duveen Kumar Reddy (3122235001045)
+
+                      Keerthipati Vinay (3122235001160)
+                         Bysani Vishal (3122235001161)
+                            Under the guidance of
+                                 Dr. B. Prabavathy
+
+                           Academic Year: 2026-2027
+Contents
+
+1 Problem statement          1
+
+1.1 Objectives . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 1
+
+2 Literature Survey          3
+
+2.1 Feature-Driven Approaches . . . . . . . . . . . . . . . . . . . . . . . . 3
+
+2.2 Reward-Driven Sequential Selection Approaches . . . . . . . . . . . . 4
+
+2.3 Knowledge-Structure-Driven Approaches . . . . . . . . . . . . . . . . 6
+
+2.4 Continuity- and Generation-Driven Approaches . . . . . . . . . . . . 7
+
+2.5 Research Gaps . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 8
+
+3 Methodology                9
+
+3.1 Architectural Design for Proposed System . . . . . . . . . . . . . . . 10
+
+3.1.1 Phase 1 Modules . . . . . . . . . . . . . . . . . . . . . . . . . 11
+
+3.1.2 Phase 2 Modules . . . . . . . . . . . . . . . . . . . . . . . . . 14
+
+4 Implementation             21
+
+4.1 YouTube Subtitle Signing . . . . . . . . . . . . . . . . . . . . . . . . 21
+
+4.1.1 Subtitle Acquisition and Source Selection . . . . . . . . . . . . 21
+
+4.1.2 Subtitle Parsing and Caption Normalization . . . . . . . . . . 22
+
+4.1.3 Caption-to-Sign Resolution . . . . . . . . . . . . . . . . . . . . 22
+
+4.1.4 Video Signing Plan Generation . . . . . . . . . . . . . . . . . 22
+
+4.1.5 Caption Motion Composition . . . . . . . . . . . . . . . . . . 23
+
+4.1.6 YouTube-Avatar Synchronization . . . . . . . . . . . . . . . . 23
+
+4.1.7 Chrome Extension Integration . . . . . . . . . . . . . . . . . . 24
+
+4.1.8 Unity Avatar Playback . . . . . . . . . . . . . . . . . . . . . . 24
+
+4.2 Implementation on a YouTube Playlist . . . . . . . . . . . . . . . . . 24
+
+5 Results and Discussion     26
+
+5.1 Avatar Animation and Browser Playback Results . . . . . . . . . . . 26
+
+5.2 Playlist Signing Results . . . . . . . . . . . . . . . . . . . . . . . . . . 26
+
+5.3 Comparison with Existing Work . . . . . . . . . . . . . . . . . . . . . 28
+
+5.4 Discussion . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 28
+
+                          i
+List of Figures
+
+    3.1 Architecture of the proposed system, including the YouTube subtitle
+           signing workflow. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 10
+
+    5.1 Avatar performing the Signs for a Video in the Youtube through Unity
+           WebGL. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 26
+
+                                                      ii
+List of Tables
+
+    2.1 Feature-Driven Approaches. . . . . . . . . . . . . . . . . . . . . . . . 3
+    2.2 Reward-Driven Sequential Selection Approaches. . . . . . . . . . . . . 5
+    2.3 Knowledge-Structure-Driven Approaches. . . . . . . . . . . . . . . . . 6
+    2.4 Continuity- and Generation-Driven Approaches. . . . . . . . . . . . . 7
+    3.1 Motion-capture components and their roles. . . . . . . . . . . . . . . 11
+    5.1 Signing results for the full playlist. . . . . . . . . . . . . . . . . . . . 27
+    5.2 Comparison of the proposed system with existing approaches. . . . . 28
+
+                                                     iii
+1. Problem statement
+
+People who are Deaf or hard of hearing face challenges accessing spoken content on
+digital platforms such as YouTube due to the limited availability and high cost of
+human sign-language interpreters. Although digital avatars provide an alternative
+for presenting spoken content through sign language, ensuring that their movements
+accurately represent the signs performed by human interpreters remains a significant
+challenge. Existing deep-learning and video-based approaches may produce skeletal
+representations or face difficulties in accurately capturing handshapes, finger move-
+ments, body posture, and other essential signing elements.
+
+         This research aims to develop an Indian Sign Language (ISL) avatar using
+motion-capture data obtained through Rokoko SmartSuit and SmartGloves. The
+captured movements are processed, converted into reusable FBX animations, and
+integrated into a 3D avatar using the Unity platform. The avatar is designed to deliver
+sign-language content through Unity WebGL, with YouTube subtitle integration to
+associate words with their corresponding signs from a predefined sign library. Words
+for which signs are unavailable are handled through alphabet-based finger spelling
+with appropriate labels.
+
+         Furthermore, the research addresses the challenge of objectively validating the
+movements performed by the generated avatar against those performed by a human
+interpreter. Instead of relying solely on subjective manual evaluation, a statistical val-
+idation framework is developed to compare the captured and reproduced movements
+using predefined equivalence limits. This framework aims to determine whether the
+avatar reproduces the interpreter's movements within acceptable tolerances, thereby
+providing measurable evidence of motion similarity and reliability.
+
+1.1 Objectives
+
+   1. To capture Indian Sign Language (ISL) performances, including body, hand,
+       finger, head and facial movements, from an interpreter using a motion-capture
+       setup.
+
+   2. To process the captured motion data and build a reusable library of FBX sign
+       animations.
+
+   3. To integrate the animations into a 3D avatar using Unity and deploy it through
+       Unity WebGL.
+
+                                                      1
+4. To integrate YouTube subtitles with the sign library, using alphabet-based finger
+   spelling for words without an available sign.
+
+5. To generate smooth transitions between consecutive signs for continuous sentence-
+   level playback.
+
+6. To evaluate the similarity between the avatar's movements and the interpreter's
+   movements using a statistical equivalence testing framework with predefined
+   tolerance limits.
+
+                                                  2
+2. Literature Survey
+
+The use of sign language technology increases the accessibility of people with hear-
+ing difficulties. Research studies have considered various methods of sign recogni-
+tion, avatar animation, motion analysis, and validation. Correct signing depends on
+the coordinated effort of hand actions, body pose, facial expressions, and timing.
+The current literature on this issue can be classified according to the following four
+methodologies:
+
+   1. Feature-Based Approaches: Capture quantitative features such as hand land-
+       marks, body pose, and motion trajectory for the analysis of signing dynamics.
+
+   2. Reward-Based Sequential Selection Approaches: Enable sequential motion seg-
+       ment selection and ensure transition between signs.
+
+   3. Knowledge Structure-Based Approaches: Organize signs by means of glosses,
+       annotations, and sign dictionaries.
+
+   4. Continuation and Generation-Based Approaches: Focus on the production of
+       fluid avatar motions and blending of motion segments.
+
+2.1 Feature-Driven Approaches
+
+Feature-driven approaches extract measurable evidence from sign video or motion-
+capture data. These features include body joints, hand landmarks, facial features,
+trajectories, orientation and timing.
+
+         These measurements are necessary for a transparent comparison between a
+reference performance and an avatar-related motion sequence. They support obser-
+vation and quality control, but a landmark set alone cannot establish whether the
+avatar has preserved ISL meaning or handshape clarity.
+
+Table 2.1: Feature-Driven Approaches.
+
+Research paper (au-    Description          Input  Out-   Limitation
+thor and year)                              put
+Realtime Multi-Person  Introduces OpenPose  RGB image     Fails with
+2D Pose Estimation     for body and hand    2D keypoints  occlusion and
+Using Part Affinity    keypoints.                         motion.
+Fields
+Cao et al. (2017)
+
+                       3
+Research paper (au-       Description            Input  Out-     Limitation
+thor and year)                                   put
+MediaPipe Hands:          Supports lightweight   RGB video       Unreliable
+On-Device Real-Time       hand tracking and      21 hand         during hand
+Hand Tracking             fast prototyping.      landmarks       overlap.
+Zhang et al. (2020)
+Effective Whole-Body      Provides detailed      RGB video       Provides only
+Pose Estimation with      whole-body             body, hand and  two-dimensional
+Two-Stage Distillation    localization and       face landmarks  landmarks.
+Yang et al. (2023)        motivates the
+                          DWPose                 Hand            Needs reliable
+Embodied Hands:           reference-video        observations    visible hand
+Modeling and Capturing    branch.                parameterized   landmarks.
+Hands and Bodies          MANO separates         hand pose
+Together                  hand shape from                        Needs tracking
+Romero et al. (2017)      articulation and       RGB image       across video
+RTMPose: Real-Time        constrains hand        multi-person    frames.
+Multi-Person Pose         fitting.               pose landmarks
+Estimation Based on       Demonstrates fast                      Limited
+MMPose                    pose estimation using  RGB image       real-world ISL
+Jiang et al. (2023)       high-resolution        interacting 3D  coverage.
+InterHand2.6M: A          coordinate             hand pose
+Dataset and Baseline for  classification.
+3D Interacting Hand       Focuses on
+Pose Estimation           challenging two-hand
+Moon et al. (2020)        configurations
+                          relevant to signing.
+
+         Inference: Feature-driven methods provide useful information about body
+position, hand movement and facial landmarks. However, video landmarks alone can-
+not fully represent three-dimensional signing motion. Landmark extraction therefore
+needs to be combined with hand modelling and further motion analysis.
+
+2.2 Reward-Driven Sequential Selection Approaches
+
+Reward-driven or quality-driven approaches select motion segments by optimizing a
+score for continuity, target achievement, similarity or physical plausibility. In avatar
+animation, these approaches are useful for choosing transitions between clips instead
+of treating every recording as an isolated unit. However, a high motion-quality score
+
+                                                      4
+does not necessarily preserve the linguistic meaning of a sign.
+
+Table 2.2: Reward-Driven Sequential Selection Approaches.
+
+Research paper (au-      Description            Input  Out-       Limitation
+thor and year)                                  put
+DeepMimic:               Demonstrates           Reference         Not designed for
+Example-Guided Deep      reward-guided          motion            ISL meaning.
+Reinforcement Learning   imitation of example   controlled
+of Physics-Based         motion.                character
+Character Skills                                motion
+Peng et al. (2018)       Builds a graph of
+Motion Graphs            clips and possible     Motion clips      Smoothness
+Kovar et al. (2002)      transitions for        connected         does not ensure
+                         controllable           motion sequence   meaning.
+Neural Kinematic         animation.
+Networks for             Transfers motion       Source skeleton   Hand errors
+Unsupervised Motion      across different       motion            need separate
+Retargetting             skeletons.             target skeleton   checking.
+Villegas et al. (2018)                          motion
+Phase-Functioned Neural  Uses a phase variable
+Networks for Character   to select              Motion phase      No ISL-specific
+Control                  context-sensitive      and control       motion
+Holden et al. (2017)     control behaviour.     signal            constraints.
+                                                continuous
+A Deep Learning          Supports plausible     character         Natural motion
+Framework for Character  motion generation      motion            may lack
+Motion Synthesis and     and editing.           Motion data       meaning.
+Editing                                         synthesized
+Holden et al. (2016)     Provides               character
+1 Euro Filter            speed-adaptive         motion
+Casiez et al. (2012)     quality control for
+                         interactive motion.    Noisy motion      Smoothing does
+                                                signal  filtered  not validate
+                                                motion signal     transitions.
+
+         Inference: This approach helps select motion clips and create smoother tran-
+sitions between them. However, smooth movement alone does not guarantee that the
+intended sign meaning is preserved. Technical transition checks and sign-language
+review are both necessary.
+
+                                                      5
+2.3 Knowledge-Structure-Driven Approaches
+
+Knowledge-structure-driven approaches organize sign units through glosses, corpora,
+annotation schemes, language models or reviewed pattern registries.
+
+         They are important because sign language and written language do not map
+safely through independent word substitution. A structured library can record what
+a clip represents, its review status and the conditions under which it may be used.
+
+Table 2.3: Knowledge-Structure-Driven Approaches.
+
+Research paper (au-       Description             Input  Out-        Limitation
+thor and year)                                    put
+Neural Sign Language      Formalizes              Sign video         No reviewed ISL
+Translation               sign-language           spoken-language    avatar library.
+Camgöz et al. (2018)      translation as a        text
+                          sequence problem
+RWTH-PHOENIX-             rather than word        Annotated sign     German Sign
+Weather Corpus            replacement.            video  corpus      Language, not
+Extensions                Provides gloss, hand    and benchmark      ISL.
+Forster et al. (2014)     and orientation
+Sign Language             annotations for         Interdisciplinary  No direct avatar
+Recognition, Generation,  research.               evidence           validation
+and Translation           Highlights linguistic,  design guidance    method.
+Bragg et al. (2019)       community and
+How2Sign                  accessibility           Multi-view sign    ASL data, not
+Duarte et al. (2021)      considerations.         data               local ISL.
+                          Demonstrates the        annotated
+BSL-1K: Scaling Up        value of multimodal     dataset            BSL data, not
+Co-Articulated Sign       sign data and signer    Broadcast sign     ISL motion.
+Language Recognition      studies.                video 
+Using Mouthing Cues       Shows how large,        labelled sign
+Albanie et al. (2020)     naturally               instances
+Word-Level Deep Sign      co-articulated data
+Language Recognition      can support             Sign video         No avatar
+from Video                recognition research.   word-level sign    motion or
+Li et al. (2020)          Provides a large ASL    label              validation.
+                          benchmark for
+                          isolated signs.
+
+Inference: Glosses, annotations and reviewed libraries help organise sign-
+
+                          6
+language resources clearly. However, labels alone do not provide complete avatar
+motion or confirm correct sign performance. A reviewed motion library is therefore
+needed for reliable avatar playback.
+
+2.4 Continuity- and Generation-Driven Approaches
+
+Continuity- and generation-driven approaches focus on producing smooth and natu-
+ral motion through synthesis, phase-aware control, blending or style transfer. They
+are relevant because a YouTube subtitle-signing workflow must join available signs
+without a distracting neutral reset after every word. Nevertheless, visual smoothness
+is not enough when a transition changes signing location, hand orientation or facial
+expression.
+
+Table 2.4: Continuity- and Generation-Driven Approaches.
+
+Research paper (au-      Description             Input  Out-       Limitation
+thor and year)                                   put
+A Deep Learning          Produces coherent       Motion data       Smooth motion
+Framework for Character  character movement      synthesized       may lack
+Motion Synthesis and     and supports motion     character         meaning.
+Editing                  editing.                motion
+Holden et al. (2016)                                               Needs
+Phase-Functioned Neural  Uses phase              Motion phase      ISL-specific
+Networks for Character   information to          and control       adaptation and
+Control                  support continuous      signal            testing.
+Holden et al. (2017)     character control.      continuous
+                                                 motion            No proof of sign
+Unpaired Motion Style    Demonstrates            Video motion      accuracy.
+Transfer from Video to   transfer from video to  animated
+Animation                animation without       motion            May remove fast
+Aberman et al. (2020)    paired examples.                          hand
+1 Euro Filter            Reduces visible jitter  Noisy motion      movements.
+Casiez et al. (2012)     while limiting lag.     signal  filtered  Smooth joins
+                                                 signal            may change
+Motion Graphs            Connects compatible     Motion clips      meaning.
+Kovar et al. (2002)      clips to generate a     graph-based
+                         controllable sequence.  motion sequence
+
+                         7
+Research paper (au-      Description           Input  Out-     Limitation
+thor and year)                                 put
+Smoothing and            Provides a classical  Sampled signal  May remove
+Differentiation of Data  local smoothing        smoothed       timing details.
+by Simplified Least      approach for noisy    trajectory and
+Squares Procedures       motion signals.       derivatives
+Savitzky and Golay
+(1964)
+
+         Inference: Continuity methods can make avatar motion appear smoother and
+more natural. However, a visually smooth transition may still change hand location,
+orientation or sign meaning. Motion quality must therefore be checked along with
+sign accuracy.
+
+2.5 Research Gaps
+
+Sign language avatars that are currently being developed are typically analyzed through
+visual inspection performed by sign language interpreters or proficient signers. Though
+informative, such evaluations are inevitably subjective.
+
+   · Current methods fail to provide any objective comparison of the human and
+       avatar signing movements.
+
+   · It would be necessary to establish a consistent statistical method to test if there
+       is a sufficient similarity between the motion of human signs and avatars.
+
+         The present research fills this gap.
+
+                         8
+3. Methodology
+
+The system converts subtitled English into Indian Sign Language (ISL) performed
+by a 3D avatar in a web browser, and includes a toolkit that checks how well the
+motion-capture suit recorded the signs.
+
+         Sign library. Signs are performed by a signer wearing the Rokoko suit and
+gloves and exported as FBX files with a Mixamo skeleton at 60 frames per second,
+covering the body, both hands and the face. The server reads each file, extracts the
+body joints, 21 points per hand and the facial channels, divides it into Start, Sign
+and End phases, checks its quality and stores it as normalised motion data.
+
+         Avatar playback. The motion is sent to the Unity avatar, which is calibrated
+to its rest pose. Each frame is validated and filtered, and applied through separate
+controllers for the body, hands, head and face. The signs of a sentence are joined by
+short bounded transitions into one continuous track, so the avatar is driven by the
+signer's actual movement.
+
+         YouTube subtitle signing. The subtitles of a video (SRT, WebVTT or
+YouTube captions) are parsed into timed caption units. Each unit is converted into
+signs by searching the library for phrases and words, and words with no recorded sign
+are fingerspelled. A signing plan is prepared for the whole video, and the motion of
+each unit is composed from the saved signs. A scheduler follows the YouTube player,
+and handles pausing, seeking, buffering and advertisements, so that the avatar stays
+in step with the video. This is provided on the Watch page and through a Chrome
+extension.
+
+         Validation of motion capture. The suit recording is compared with two
+phone videos (front and about 70-90 to the side) of the same performance. Input
+checks first verify the videos, the FBX file and a still hold before the sign. Body and
+hand keypoints are detected in the videos, the videos are synchronised and calibrated,
+and the keypoints are triangulated into 3D. Nine upper-body angles, timing and
+handshape are then computed in the same way from both sources. Monte Carlo
+simulation estimates the measurement uncertainty, and statistical equivalence tests
+against margins fixed in advance decide whether the two sources agree. A similarity
+score and a report summarise the result. A pass shows agreement between the suit
+and the video for that recording only, not absolute accuracy.
+
+         Interpreter-based evaluation. The avatar will sign a playlist of videos,
+with fingerspelling for words that have no recorded sign. An interpreter will watch the
+avatar and say what she understands. The speech will be transcribed with Whisper
+and compared with the subtitle file using sentence-meaning models, giving a similarity
+
+                                                      9
+score for each video. This indirectly shows how well the suit captured the signs and
+how well viewers can understand them.
+
+3.1 Architectural Design for Proposed System
+
+Figure 3.1: Architecture of the proposed system, including the YouTube subtitle
+signing workflow.
+
+                                                     10
+The system is organised into the modules below. Each module has a specific role and
+passes its output to the next stage of the pipeline.
+
+3.1.1 Phase 1 Modules
+
+Module 1: Data Acquisition
+
+Purpose: To record the interpreter's complete ISL performance, covering body,
+hands, head and face, as one combined motion-capture take.
+
+Inputs: The interpreter's live signing, captured through the Rokoko Smartsuit Pro
+II, Smartgloves, Headcam, mobile phone and Coil Pro.
+
+Outputs: One named, synchronised take exported as a combined FBX file.
+
+Processing: ISL meaning depends on both hand and non-hand cues, so several
+Rokoko devices are combined into one recording. All devices are set up and cali-
+brated before recording, and the Coil Pro is mounted on a tripod near the interpreter
+to reduce drift and improve hand-location accuracy. The interpreter performs the se-
+lected signs one by one, and each performance is saved as a labelled take (for example,
+HELLO_01). After checking the take in Rokoko Studio, it is exported as a combined
+FBX file.
+
+                  Table 3.1: Motion-capture components and their roles.
+
+Component                Role in the system
+Rokoko Smartsuit Pro II  Records torso, shoulder, arm, leg and body motion.
+Rokoko Smartgloves       Records finger bending, handshape, wrist movement and hand
+                         orientation.
+Rokoko Headcam           Captures the face video for expressions and head cues.
+Mobile phone (Face Cap-  Tracks facial movement and sends it to Rokoko Studio.
+ture app)
+Coil Pro on tripod       Gives the gloves a position reference and reduces drift.
+Rokoko Studio            Combines all channels, records the take and exports the FBX
+                         file.
+
+Module 2: Preparation of Motion Data
+
+Purpose: To transform the combined FBX recording into clean motion data for
+storage, blending and playback.
+Inputs: A combined Rokoko FBX recording for each sign, with Sign-start and Sign-
+end timestamps.
+
+                                                     11
+Outputs: A normalised, timestamped motion JSON file divided into Start, Sign and
+End phases, with a quality-control report.
+
+Processing: The recording uses the Mixamo skeleton at 60 fps with body bones, both
+hand skeletons and 52 ARKit facial blendshape channels. The system converts the
+coordinate system and reads the skeleton frame by frame, extracting 23 upper-body
+pose landmarks, 21 landmarks per hand and 52 facial blendshapes. Corrupted bound-
+ary frames are discarded, body and hand landmarks are resampled and smoothed to
+remove jitter, and skeleton constraints are re-applied to preserve bone lengths. The
+quality report records frame rate, frame counts, duration, dominant hand, hand-travel
+distance, facial-channel usage and phase boundaries, and gives warnings where review
+is needed. The original FBX file is retained as the source record.
+
+Module 3: Data Ingestion
+
+Purpose: To register a prepared motion file as a motion clip in the motion library.
+
+Inputs: The combined FBX file, its filename (gloss and take number) and the Sign-
+start and Sign-end times.
+
+Outputs: A registered motion clip (original FBX, motion JSON and SQLite record)
+or a failure notification.
+
+Processing: The user uploads the FBX file and marks the Sign phase on the Capture
+page. The system reads the gloss and take number from the filename and checks
+the file size, skeleton, frame rate, hand tracks, facial channels and timestamps. An
+accepted file is converted to JSON, and its gloss, take number, file paths, phase times
+and quality details are stored in an SQLite database. If any step fails, the file is
+rejected with an error message.
+
+Module 4: Motion Blending
+
+Purpose: To combine two or more sign clips into one smooth flow without stoppage,
+snapback to the rest pose or jumps between signs.
+
+Inputs: Ordered sign clips from the motion library, each with Start, Sign and End
+phases.
+
+Outputs: A blended motion stream to animate the avatar, or a diagnostic message
+explaining why blending cannot be done.
+
+Processing: A single sign is played with all three phases. In a sequence, the first
+sign keeps its Start and Sign phases, middle signs keep only the Sign phase, and the
+
+                                                     12
+last sign keeps its Sign and End phases. The steps are:
+
+   1. Load the requested clips and their phase boundaries.
+   2. Trim each clip to the phases required by its position in the sequence.
+   3. Compare the end pose of one sign with the start pose of the next, using wrist
+
+       and hand positions, arm orientation, body posture and movement speed.
+   4. Find a suitable transition point and generate transition frames while preserving
+
+       the meaning of the Sign phase.
+   5. Check the completed track for ordered timestamps and required motion channels
+
+       before playback.
+
+A missing sign can be finger-spelled as a labelled fallback. Missing phase boundaries
+are sent for review, and unsafe transitions are not played on the avatar.
+
+Module 5: Browser and Avatar Playback
+
+Purpose: To display the prepared ISL motion through the 3D avatar in the browser.
+Inputs: The motion JSON of a selected clip or blended sequence.
+Outputs: The avatar performing the body, hand, head and facial motion in a Unity
+WebGL canvas.
+Processing: The React web application fetches the motion JSON, handles timing
+and frame selection, and sends the frames to the Unity WebGL application. Unity
+calibrates the incoming values to the avatar rig and retargets the body, hands, head
+and face separately. Invalid, incomplete or wrongly ordered frames are discarded, and
+filtering reduces jitter. If a motion stream is interrupted, the affected part returns
+gradually to a neutral pose.
+
+Module 6: Landmark Extraction and Synchronisation
+
+Purpose: To extract comparable 3D joint positions from the motion-capture FBX
+file and from two reference videos of the same performance, and to align them on a
+common time axis.
+Inputs: One FBX recording from the motion-capture suit and two phone videos
+(front view and side view, 70-90 apart) of the same performance, with a still hold
+before the sign.
+
+                                                     13
+Outputs: Time-synchronised 3D trajectories of the upper body and hands from both
+sources, restricted to the sign window.
+
+Processing: Input checks first confirm that the videos decode, the frame rates and
+FBX format are supported, a sign window exists and a still hold is present. Each video
+is processed with the RTMW whole-body pose estimator, which predicts 133 keypoints
+per person with confidence scores, using test-time augmentation to estimate keypoint
+uncertainty. SynthPose provides anatomical shoulder points and the elbow point of
+the signing arm. The two videos are synchronised by cross-correlating wrist speed and
+then refining the time lag geometrically. The cameras are calibrated from the body
+keypoints without a calibration board, using the focal length from the phone's video
+metadata where available. The keypoints are triangulated into 3D and smoothed with
+a 6 Hz zero-lag Butterworth filter. The sign window is defined from the FBX wrist
+speed alone.
+
+Module 7: Handshape Comparison
+
+Purpose: To compare the handshape of the signing hand recorded by the suit gloves
+with the handshape reconstructed from video.
+
+Inputs: Front-view video frames from the held handshape and the 3D hand joints of
+the FBX file.
+
+Outputs: Thumb flexion, thumb opposition and the flexion of the four fingers from
+both sources, with a handshape decision.
+
+Processing: The signing hand is identified as the hand whose wrist travels further.
+HaMeR, a 3D hand reconstruction model based on the MANO hand model, is applied
+to 15 front-view frames in which the handshape is held, with a subset repeated to
+measure its repeatability. The same finger angles are computed from HaMeR's 3D
+joints and from the suit's 3D hand joints, so no projection onto the image plane is
+needed. The handshape is accepted only if the upper confidence bound of the root-
+mean-square (RMS) difference is below 20 for every finger measure.
+
+3.1.2 Phase 2 Modules
+
+Module 8: Monte Carlo Uncertainty Estimation
+
+Purpose: To estimate how much the measured differences could change because of
+errors in video keypoint detection.
+
+                                                     14
+Inputs: Video keypoints, camera calibration, FBX angles and the frames in which
+the performer is still.
+Outputs: 1000 simulated versions of each angle difference.
+Processing: A single recording gives only one measured value and no indication of
+its reliability, so the measurement is repeated by simulation:
+
+   1. Keypoint jitter is measured for each camera and joint while the performer is
+       still, including its correlation between neighbouring frames.
+
+   2. Random noise with the same size and correlation is added to the video keypoints.
+
+   3. The whole measurement chain is run again on the noisy keypoints: camera
+       calibration, 3D triangulation, filtering, angle computation and offset correction.
+
+   4. Steps 2 and 3 are repeated 1000 times.
+
+The spread of the results shows the uncertainty of each measurement, and their av-
+erage shift shows the bias caused by noise, which is removed. If more than 2% of the
+simulations fail for an angle, it is reported as inconclusive.
+
+Module 9: Two One-Sided Tests (TOST)
+
+Purpose: To test whether the suit and video measurements are equivalent within a
+margin fixed in advance.
+
+Inputs: Offset-corrected angle differences and the Monte Carlo results of Module 8.
+
+Outputs: A decision of equivalent, not equivalent or inconclusive for each angle.
+
+Processing: An ordinary significance test looks for a difference, and failing to find
+one does not show that two measurements agree. TOST reverses this: it assumes the
+measurements are not equivalent until the data show otherwise. For a mean difference
+µ and margin , two one-sided tests must both be rejected:
+
+H01 : µ  - H02 : µ  
+
+The main measure here is the root-mean-square (RMS) difference over the T frames
+of the sign, where dt is the angle difference in frame t:
+
+RMS =      1 2 T
+                  dt
+
+           T t=1
+
+       15
+Since RMS cannot be negative, equivalence needs only the upper side. One-sided 95%
+confidence bounds are obtained from the Monte Carlo results. With  = 15, an angle
+is equivalent if the upper bound is below , not equivalent if the lower bound is above
+, and inconclusive otherwise.
+
+Module 10: Fisher-Rao Timing Analysis
+
+Purpose: To separate differences in timing from differences in posture.
+
+Inputs: Angle curves from the FBX file and the video.
+
+Outputs: Local time shifts in milliseconds and a timing decision.
+
+Processing: Each angle curve f (t) is converted to its square-root velocity function:
+
+            q(t) =  f (t)
+                    |f (t)|
+
+with q(t) = 0 where the curve is flat. Dynamic programming then finds the time-
+warping function  that best aligns the video curves with the FBX curves:
+
+ = arg min                                             2
+
+                    qFBX - (qvideo  ) 
+
+            angles
+
+One warp is shared by all angles. It is limited to shifts of ±0.25 s and speed ratios
+between 1/3 and 3, with a small penalty for departing from no warp. The timing
+measure is the RMS time shift, weighted by movement speed so that still periods
+contribute little. It is tested against a 90 ms margin. A constant delay is removed by
+synchronisation, so only local timing differences are tested.
+
+Module 11: Ordered Decision Rule
+
+Purpose: To combine the individual results without increasing the chance of a false
+claim of equivalence.
+
+Inputs: Decisions from Modules 7, 9 and 10.
+
+Outputs: An overall decision for the take.
+
+Processing: The groups are tested in a fixed order: trunk twist, shoulder elevation,
+shoulder abduction, elbows, left wrist, right wrist, timing and handshape. Testing
+stops at the first group that is not equivalent. The take is equivalent if every group
+passes and partially equivalent if only the earlier groups pass; otherwise it takes the
+decision of the first group.
+
+                                                     16
+Module 12: Similarity Score and Reporting
+
+Purpose: To present the degree of agreement in a form that is easy to interpret.
+Inputs: RMS differences, their uncertainty bounds and the decisions of Module 11.
+Outputs: A suit-video similarity score, the percentage of the sign within the margin,
+and a report with figures.
+Processing: For each measure the similarity score is 100 × 2-(RMS/)2, so that 50%
+corresponds to a difference equal to the margin. The percentage of frames within
+the margin is also reported. Both are descriptive and do not affect the decision. A
+pass indicates agreement between the two measurements of that take only, not the
+absolute accuracy of the suit.
+
+Module 13: Interpreter Comprehension Evaluation of Motion Capture
+
+Purpose: To check how well the motion-capture suit has recorded the signs, and
+how well a viewer can understand the content of a video from the avatar's signing.
+Inputs: A playlist of 21 videos with their SRT files, the library of motion-captured
+signs, and audio recordings of the interpreter's understanding.
+Outputs: A similarity score for each video, an overall score for the playlist, and a
+list of sentences and signs that were missed or misunderstood.
+Processing:
+
+   1. Sign collection: The words used in the 21 videos will be identified from their
+       SRT files, and the corresponding signs will be recorded with the motion-capture
+       suit.
+
+   2. Fingerspelling: Words for which no sign is available will be fingerspelled,
+       letter by letter, using the recorded manual alphabet.
+
+   3. Avatar playback: A Chrome extension will play the avatar with each video,
+       performing the signs and fingerspelled words in time with the SRT file.
+
+   4. Interpreter response: The interpreter will watch the avatar, without the
+       video's sound or subtitles, and say what they understand. The response will be
+       recorded as audio.
+
+   5. Transcription: The Whisper speech recognition model will convert each record-
+       ing into text.
+
+                                                     17
+   6. Comparison with the SRT file: The transcript will be compared with the
+       SRT file of the same video, sentence by sentence. A sentence-transformer model
+       will measure similarity in meaning using cosine similarity, and a natural lan-
+       guage inference model will check for contradictions:
+
+                                             cos(a, b) = a · b
+                                                             a b
+
+   7. Scoring: A similarity score and the coverage of meaning will be calculated for
+       each video, and then averaged over the 21 videos.
+
+Interpretation: A high score will indicate that the captured signs conveyed the
+content of the video clearly. A low score will point to signs, fingerspelled words or
+transitions that need to be checked and, if necessary, recorded again.
+
+Module 14: Subtitle Acquisition and Processing
+
+Purpose: To obtain timed subtitles for a YouTube video and prepare them for sign
+planning.
+
+Inputs: A YouTube URL and an uploaded, bundled, or YouTube caption source.
+
+Outputs: Clean, normalised caption units with text, timestamps, and source cue
+identifiers.
+
+Processing: The web application accepts a YouTube URL and a matching SRT
+or WebVTT subtitle file. The Chrome extension obtains subtitles from a manually
+selected file, a bundled file for a supported video, or timed captions from the YouTube
+player. YouTube JSON3 or XML captions are converted into WebVTT before backend
+processing. If captions cannot be obtained automatically, the user can upload a
+matching subtitle file.
+The parser validates timestamps and removes subtitle formatting, HTML tags, du-
+plicate rolling captions, and non-speech content. Long cues are divided into smaller
+units, while nearby cues from the same speaker can be combined into a complete
+caption unit.
+
+Module 15: Caption-to-Sign Resolution and Plan Generation
+
+Purpose: To map caption units to available signs and prepare an ordered video
+signing plan.
+
+Inputs: Normalised caption units and the current ISL motion library.
+
+                                                     18
+Outputs: A signing plan containing caption timings, selected glosses, fingerspelled
+words, issues, and playback states.
+
+Processing: The system first searches the sign-pattern registry for matching multi-
+word phrases. If no suitable phrase is available, it performs conservative word-level
+resolution using the motion library. The process supports aliases, number signs, plural
+handling, function-word processing, and alphabet-based fingerspelling. Fingerspelling
+is used only when recordings for all required letters are available. If a required word
+cannot be resolved completely, the caption unit is marked as unsupported.
+The backend creates the signing plan asynchronously and records the preparation and
+motion status of each unit. The web application and Chrome extension display plan
+progress. If the sign library or relevant policy changes, the earlier plan is marked as
+stale and must be regenerated.
+
+Module 16: Caption Motion Composition and Avatar Playback
+
+Purpose: To prepare continuous sign motion for each caption and render it through
+the avatar.
+
+Inputs: Selected sign clips, their phase boundaries, and avatar playback commands.
+
+Outputs: Caption-specific avatar motion, playback status, or a motion-rejected sta-
+tus.
+
+Processing: The system preserves the meaning-bearing Sign phase of each selected
+recording and creates short bounded transitions between consecutive signs. The re-
+sulting motion contains body, hand, head, and facial data. The system checks the
+composed motion before playback and marks a unit as motion-rejected if it cannot
+prepare an acceptable sequence.
+The prepared motion is sent to the Unity WebGL runtime, where it is validated,
+filtered, and retargeted to the avatar rig. For extension playback, the avatar is hosted
+through an iframe and communicates using an origin-restricted message protocol. The
+avatar host receives playback commands and returns readiness and completion events.
+
+Module 17: YouTube Synchronisation and Chrome Extension Integration
+
+Purpose: To synchronise avatar signing with YouTube playback and provide signing
+controls on YouTube watch pages.
+
+Inputs: YouTube player time and events, prepared caption units, backend plan up-
+dates, and avatar status events.
+
+                                                     19
+Outputs: Synchronised avatar playback and an overlay showing caption and signing
+information.
+Processing: The scheduler uses the YouTube player as the timing master and starts
+the relevant sign sequence when its caption interval is reached. It handles play, pause,
+buffering, seeking, playback-rate changes, advertisements, video completion, and de-
+layed motion preparation. The system supports Continue, Pause, and Sync-pause
+policies to manage signing that extends beyond a caption interval.
+The Manifest Version 3 Chrome extension uses a main-world bridge to observe timed-
+text requests, a content script to manage the signing session, and a service worker
+to communicate with the backend. Its Shadow DOM overlay displays the subtitle
+source, current caption, selected glosses, plan progress, unsupported units, playback
+status, and synchronisation messages.
+
+                                                     20
+4. Implementation
+
+Sign Library Preparation: The current ISL motion library contains 434 canonical
+sign recordings collected from the available motion-capture vocabulary. For each
+recording, sign-phase boundaries are stored to divide the motion into Start, Sign, and
+End phases.
+
+4.1 YouTube Subtitle Signing
+
+The YouTube Subtitle Signing Module was implemented in Phase 2 to enable users to
+view a YouTube video along with Indian Sign Language (ISL) avatar playback. The
+module processes timed English subtitles, identifies available sign recordings, prepares
+motion sequences, and synchronizes the ISL avatar with the video timeline.
+
+         The overall implementation flow is:
+
+ YouTube Video and Subtitles  Subtitle Processing  Sign Resolution  Motion
+       Composition  Video-Avatar Synchronization  Unity Avatar Playback
+
+4.1.1 Subtitle Acquisition and Source Selection
+
+Purpose: To obtain a valid timed subtitle source for the selected YouTube video.
+Functionality: The web application accepts a YouTube URL and a matching English
+subtitle file in SRT or WebVTT format. The system validates the video URL, video
+identifier, subtitle format, and file content before generating a signing plan.
+
+         A Chrome extension is also implemented to support subtitle signing directly
+on YouTube watch pages. It obtains subtitles using the following priority:
+
+   1. A subtitle file manually selected by the user.
+   2. A bundled subtitle file for supported lesson videos.
+   3. Timed captions obtained from the YouTube player.
+
+         If captions cannot be obtained automatically, the user is informed through the
+interface and can upload an SRT or VTT file manually.
+
+                                                     21
+4.1.2 Subtitle Parsing and Caption Normalization
+
+Purpose: To convert raw subtitles into clean and time-aligned caption units for sign
+planning.
+Functionality: The subtitle parser supports UTF-8 encoded SRT and WebVTT files.
+It validates subtitle timestamps and removes HTML tags, subtitle formatting tags,
+duplicate rolling captions, and non-speech content such as music, applause, or silence.
+
+         Long subtitle text is divided into smaller caption units, while nearby subtitle
+cues belonging to the same speaker can be combined into a complete unit. Each unit
+stores the caption text, normalized caption text, start and end timestamps, original
+subtitle cue identifiers, and speaker information when available.
+
+         For the Chrome extension, YouTube caption data in JSON3 or XML format
+is converted into WebVTT format before it is sent to the backend.
+
+4.1.3 Caption-to-Sign Resolution
+
+Purpose: To map subtitle text to available ISL glosses and recorded sign clips.
+Functionality: For every caption unit, the system first searches the sign-pattern
+registry for a matching multiword phrase. Phrase-level matching is given priority
+over individual-word matching so that meaningful expressions can be represented by
+appropriate sign sequences.
+
+         When a suitable phrase is unavailable, the system uses a conservative literal-
+signing preview based on the available sign library. The module supports single-word
+sign recordings, multiword phrase patterns, sign aliases, number signs, controlled
+plural handling, function-word processing, and alphabet-based fingerspelling.
+
+         Fingerspelling is used only when recordings for all required letters are avail-
+able. If an essential word cannot be resolved to a sign or complete fingerspelling,
+the complete caption unit is marked as unsupported. The system does not silently
+generate a partial sign sequence.
+
+4.1.4 Video Signing Plan Generation
+
+Purpose: To create and manage a complete signing plan for the subtitle timeline of
+a YouTube video.
+Functionality: After caption processing, the backend creates an ordered video sign-
+ing plan. Each caption unit stores its subtitle timing, text, selected glosses, finger-
+spelled words, issues, generated motion location, and playback status.
+
+                                                     22
+         The plan is prepared asynchronously so that long videos do not block the user
+interface. The system uses plan states such as pending, processing, ready, unsup-
+ported, motion-rejected, and failed.
+
+         The frontend and Chrome extension continuously poll the backend to display
+preparation progress. The signing plan is linked to the subtitle hash, sign-library
+version, translation-policy version, and motion-composition version. If the sign library
+changes, an earlier plan is marked as stale and must be prepared again.
+
+4.1.5 Caption Motion Composition
+
+Purpose: To combine selected sign clips into one continuous motion sequence for
+each caption unit.
+Functionality: Each sign recording contains Start, Sign, and End phases. During
+subtitle playback, the system preserves the meaning-bearing Sign phase of every se-
+lected sign and creates short transitions between signs.
+
+         The composed motion sequence contains body pose landmarks, left-hand land-
+marks, right-hand landmarks, head motion data, and facial-expression blendshape
+values. The system validates transitions before playback. If a safe motion sequence
+cannot be generated, the caption unit is marked as motion-rejected and is not
+played.
+
+         The module also reports whether reviewed phase boundaries or automatically
+detected phase intervals were used.
+
+4.1.6 YouTube-Avatar Synchronization
+
+Purpose: To synchronize avatar signing with the timing and state of the YouTube
+video.
+Functionality: The YouTube player is treated as the timing master. The scheduler
+monitors the current video time and triggers avatar motion when the corresponding
+caption interval is reached.
+
+         The scheduler handles video play and pause, buffering, forward and backward
+seeking, playback-rate changes, video completion, advertisement periods, and delayed
+motion preparation.
+
+         Three synchronization policies are implemented:
+
+   1. Continue: The video continues while the avatar completes the sign.
+
+   2. Pause: The video pauses only when the sign exceeds its caption interval.
+
+                                                     23
+   3. Sync-pause: The video pauses at the start of a caption unit and resumes after
+       the avatar completes the sign.
+
+         When the user pauses the YouTube video, avatar motion is also paused. When
+the user seeks to another position, the active sign is reset and the scheduler resumes
+from the next relevant caption unit.
+
+4.1.7 Chrome Extension Integration
+
+Purpose: To provide subtitle signing directly within YouTube watch pages.
+Functionality: A Manifest Version 3 Chrome extension was implemented for YouTube.
+The extension contains a main-world bridge for observing YouTube timed-text re-
+quests, an isolated content script for managing the signing session, a service worker
+for backend communication, and a Shadow DOM overlay for displaying signing status
+and controls.
+
+         The overlay displays the subtitle source, current caption, selected glosses, plan
+progress, unsupported units, playback status, and synchronization messages. The
+service worker handles backend communication, while the content script manages the
+YouTube player and avatar session.
+
+4.1.8 Unity Avatar Playback
+
+Purpose: To render the prepared sign motion through the 3D avatar.
+Functionality: Prepared motion data is sent to the Unity WebGL runtime, where it
+is validated, filtered, and retargeted to the avatar. The Unity runtime applies body,
+hand, head, and facial movement to the avatar rig.
+
+         For Chrome extension playback, the avatar is hosted through an iframe and
+communicates using an origin-restricted message protocol. The extension can send
+commands to play, pause, resume, clear, and control avatar motion. The Unity host
+returns readiness and completion events to the scheduler.
+
+4.2 Implementation on a YouTube Playlist
+
+The subtitle signing workflow was implemented for the YouTube playlist Basic English
+Grammar with Esther, available at:
+
+                                                  https:
+   //www.youtube.com/playlist?list=PL2IkMHFHWdErCjwGKA3InTW6a0gfMPRRM
+
+                                                     24
+         Subtitle files in SRT format were bundled with the Chrome extension for 24
+lessons of this playlist, with each file mapped to its video using the YouTube video
+ID. When one of these lessons is opened, the extension loads the matching subtitle file
+automatically, without waiting for YouTube captions or requiring a manual upload.
+The avatar then signs the lesson content using the recorded ISL sign library. A subtitle
+file selected manually by the user takes priority over the bundled file, and YouTube
+captions are used for videos that have no bundled file.
+
+                                                     25
+5. Results and Discussion
+
+This chapter presents the results of applying the proposed subtitle signing pipeline to
+a complete YouTube lesson series, compares the work with existing approaches, and
+discusses the observed limitations.
+
+5.1 Avatar Animation and Browser Playback Re-
+       sults
+
+The prepared motion was sent from the browser interface to the Unity WebGL run-
+time, which retargeted the body, arm, hand, head and available facial movement to
+the avatar. The avatar played the prepared motion in the browser, showing that
+motion captured with the Rokoko setup can be replayed without the original capture
+environment.
+
+Figure 5.1: Avatar performing the Signs for a Video in the Youtube through Unity
+WebGL.
+
+5.2 Playlist Signing Results
+
+The pipeline was run on the 24 lessons of the YouTube playlist Basic English Grammar
+with Esther. Table 5.1 gives, for each lesson, the video duration, the number of signs,
+the number of fingerspelled words and the computed avatar signing duration, with
+words signed at 2× and fingerspelling at 1.5× the recorded speed.
+
+                                                     26
+           Table 5.1: Signing results for the full playlist.
+
+No. Video title                      Video Signs FS words Avatar
+
+1  Learn English Consonants and 5:20 172                      149 12:38
+
+   Vowels
+
+2  Learn Singular Nouns a / an + 5:49 291                     75  9:37
+
+   noun
+
+3  Learn Singular and Plural Nouns 9:39 581                   156 18:03
+
+   +s +es
+
+4  Learn Subject Pronouns            6:27 338                 97 15:05
+
+5  Learn Subject Pronouns + `be' 7:09 359                     96 13:14
+
+   verb (am, is, are)
+
+6  Learn Subject Pronouns + Not      5:17 245                 49  7:41
+
+7  Learn Subject Pronoun Question 11:34 647                   216 24:36
+
+   Forms
+
+8  Subject Pronouns - Extra Gram- 3:38 159                    47  6:23
+
+   mar Review
+
+9  Grammar Checkup #1 - Subject 6:01 326                      82 11:20
+
+   Pronouns, `be' Verbs
+
+10 What + `be' Verb English Ques- 5:07 187                    80  8:10
+
+   tions
+
+11 Learn THIS / THAT                 4:07 199                 85  7:05
+
+12 Learn THESE / THOSE               4:43 226                 83 10:16
+
+13 Practice THIS THAT THESE 2:08     89                       35  3:16
+
+   THOSE
+
+14 Learn Possessive Adjectives       8:18 475                 141 17:24
+
+15 Learn Possessive Pronouns         5:38 235                 133 14:16
+
+16 Grammar Checkup #2 - This, 7:28 350                        139 14:21
+
+   That, These, Those, Possessive
+
+   Adjectives + Pronouns
+
+17 Learn Articles a / an / the       6:51 406                 148 13:14
+
+18 Learn Prepositions IN ON UN- 5:14 264                      69  9:22
+
+   DER
+
+19 Learn Adjectives                  4:50 262                 67  8:33
+
+20 Grammar Checkup #3 - Articles, 7:45 385                    140 16:04
+
+   Prepositions, Adjectives
+
+21 Learn HAVE and HAS                4:36 260                 59  8:04
+
+22 Learn DON'T HAVE and 4:44 236                              124 10:41
+
+   DOESN'T HAVE
+
+23 Learn to ask English questions us- 4:34 291                87 10:13
+
+   ing HAVE
+
+                                 27
+No. Video title            Video Signs FS words Avatar
+
+24 Grammar Checkup #4 - HAVE / 5:03 257               96  9:58
+
+HAS, DON'T HAVE / DOESN'T
+
+HAVE
+
+Lesson durations are in minutes:seconds and totals are in hours:minutes:seconds. FS
+denotes fingerspelled. Avatar durations are computed from the composed motion
+sequences and include transitions within each subtitle unit, but exclude video pauses
+and loading time.
+
+5.3 Comparison with Existing Work
+
+Table 5.2 compares the proposed system with representative approaches from the
+literature. The comparison is qualitative, since these works address different tasks
+and use different datasets.
+
+       Table 5.2: Comparison of the proposed system with existing approaches.
+
+Existing approach      What it provides               Proposed system
+Video-based pose       Body or hand landmarks from    Records body, hand, head and
+estimation (Cao et     ordinary video.                facial motion directly with a
+al., 2017; Zhang et                                   motion-capture setup and
+al., 2020)             Translates sign video into     drives a 3D avatar.
+Neural sign language   spoken-language text.          Works in the other direction,
+translation (Camgöz                                   from subtitle text to avatar
+et al., 2018)          Connects motion clips through  signing.
+Motion graphs          compatible transitions.        Joins sign clips while
+(Kovar et al., 2002)                                  preserving the Sign phase of
+                       Large annotated ASL data for   each recording.
+Sign language          research.                      Provides a reusable
+datasets (Duarte et                                   motion-captured ISL library of
+al., 2021; Li et al.,                                 434 recordings.
+2020)
+
+5.4 Discussion
+
+Coverage: The pipeline produced signing sequences for all 1341 subtitle units that
+required signing, using 374 distinct recorded signs and letters. This shows that the
+library covers the vocabulary of the lesson series through either a recorded sign or
+
+                                                     28
+fingerspelling. Coverage does not by itself show that the signed sentences are linguis-
+tically correct.
+
+         Fingerspelling: A total of 2453 words were fingerspelled, requiring 7364
+letters. Fingerspelling allows words without a recorded sign to be presented, but it
+takes considerably longer than a single sign. Recording dedicated signs for frequently
+fingerspelled words would reduce this time.
+
+         Duration: The computed avatar duration is about 1.97 times the video dura-
+tion, and it exceeds the video duration in all 24 lessons, even at the increased signing
+speeds. Continuous playback therefore cannot stay aligned with the video, and the
+video must be paused or the avatar allowed to finish after it.
+
+         Limitations: The signing follows a simplified subtitle line and has not been
+verified as grammatical ISL by an interpreter. The durations are computed values
+and do not include delays during browser playback. Statistical equivalence testing
+and the interpreter comprehension evaluation remain to be carried out on a sufficient
+set of recordings.
+
+                                                     29
+References
+
+ [1] Bai, S., Kolter, J. Z., & Koltun, V. (2018). An empirical evaluation of generic
+      convolutional and recurrent networks for sequence modeling. arXiv. https://
+      arxiv.org/abs/1803.01271
+
+ [2] Bland, J. M., & Altman, D. G. (1986). Statistical methods for assessing agree-
+      ment between two methods of clinical measurement. The Lancet, 327(8476), 307-
+      310. doi: https://doi.org/10.1016/S0140-6736(86)90837-8
+
+ [3] Camgöz, N. C., Koller, O., Hadfield, S., & Bowden, R. (2020). Sign language
+      transformers: Joint end-to-end sign language recognition and translation. In
+      Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern
+      Recognition (pp. 10023-10033). doi: https://doi.org/10.1109/CVPR42600.
+      2020.01004
+
+ [4] Casiez, G., Roussel, N., & Vogel, D. (2012). 1 Euro filter: A simple speed-
+      based low-pass filter for noisy input in interactive systems. In Proceedings of the
+      SIGCHI Conference on Human Factors in Computing Systems (pp. 2527-2530).
+      doi: https://doi.org/10.1145/2207676.2208639
+
+ [5] Holden, D., Saito, J., & Komura, T. (2016). A deep learning framework for
+      character motion synthesis and editing. ACM Transactions on Graphics, 35(4).
+      doi: https://doi.org/10.1145/2897824.2925975
+
+ [6] Huynh, D. Q. (2009). Metrics for 3D rotations: Comparison and analysis. Journal
+      of Mathematical Imaging and Vision, 35, 155-164. doi: https://doi.org/10.
+      1007/s10851-009-0161-2
+
+ [7] Koller, O. (2020). Quantitative survey of the state of the art in sign language
+      recognition. arXiv. https://arxiv.org/abs/2008.09918
+
+ [8] Pataky, T. C. (2010). Generalized n-dimensional biomechanical field analysis
+      using statistical parametric mapping. Journal of Biomechanics, 43(10), 1976-
+      1982. doi: https://doi.org/10.1016/j.jbiomech.2010.03.008
+
+ [9] Romero, J., Tzionas, D., & Black, M. J. (2017). Embodied hands: Modeling and
+      capturing hands and bodies together. ACM Transactions on Graphics, 36(6),
+      245:1-245:17. doi: https://doi.org/10.1145/3130800.3130883
+
+[10] Schuirmann, D. J. (1987). A comparison of the two one-sided tests procedure
+      and the power approach for assessing the equivalence of average bioavailability.
+
+                                                     30
+      Journal of Pharmacokinetics and Biopharmaceutics, 15(6), 657-680. doi: https:
+      //doi.org/10.1007/BF01068419
+
+[11] Srivastava, A., Wu, W., Kurtek, S., Klassen, E., & Marron, J. S. (2011). Regis-
+      tration of functional data using Fisher-Rao metric. arXiv. https://arxiv.org/
+      abs/1103.3817
+
+[12] Villegas, R., Yang, J., Ceylan, D., & Hodgins, J. (2018). Neural kinematic net-
+      works for unsupervised motion retargetting. In Proceedings of the IEEE/CVF
+      Conference on Computer Vision and Pattern Recognition (pp. 8639-8648). doi:
+      https://doi.org/10.1109/CVPR.2018.00901
+
+[13] Yang, Z., Zeng, A., Yuan, C., & Li, Y. (2023). Effective whole-body pose estima-
+      tion with two-stages distillation. arXiv. https://arxiv.org/abs/2307.15880
+
+[14] Zhang, F., Bazarevsky, V., Vakunov, A., Tkachenka, A., Sung, G., Chang, C.-L.,
+      & Grundmann, M. (2020). MediaPipe hands: On-device real-time hand tracking.
+      arXiv. https://arxiv.org/abs/2006.10214
+
+[15] Albanie, S., Varol, G., Momeni, L., Afouras, T., Chung, J. S., Fox, N., & Zis-
+      serman, A. (2020). BSL-1K: Scaling up co-articulated sign language recognition
+      using mouthing cues. In Proceedings of the European Conference on Computer
+      Vision (pp. 35-53). doi: https://doi.org/10.1007/978-3-030-58621-8_3
+
+[16] Aberman, K., Weng, Y., Lischinski, D., Cohen-Or, D., & Chen, B. (2020). Un-
+      paired motion style transfer from video to animation. ACM Transactions on
+      Graphics, 39(4), Article 64. https://arxiv.org/abs/2005.05751
+
+[17] Bogo, F., Kanazawa, A., Lassner, C., Gehler, P., Romero, J., & Black, M. J.
+      (2016). Keep it SMPL: Automatic estimation of 3D human pose and shape from
+      a single image. In European Conference on Computer Vision (pp. 561-578). doi:
+      https://doi.org/10.1007/978-3-319-46454-1_35
+
+[18] Bragg, D., Koller, O., Bellard, M., Berke, L., Boudreault, P., Braffort, A.,
+      Caselli, N., Huenerfauth, M., Kacorri, H., Verhoef, T., Vogler, C., & Morris,
+      M. R. (2019). Sign language recognition, generation, and translation: An inter-
+      disciplinary perspective. In Proceedings of the 21st International ACM SIGAC-
+      CESS Conference on Computers and Accessibility (pp. 16-31). doi: https:
+      //doi.org/10.1145/3308561.3353774
+
+[19] Cao, Z., Simon, T., Wei, S.-E., & Sheikh, Y. (2017). Realtime multi-person 2D
+      pose estimation using part affinity fields. In Proceedings of the IEEE Conference
+      on Computer Vision and Pattern Recognition (pp. 7291-7299). doi: https://
+      doi.org/10.1109/CVPR.2017.143
+
+                                                     31
+[20] Camgöz, N. C., Hadfield, S., Koller, O., Ney, H., & Bowden, R.
+      (2018). Neural sign language translation. In Proceedings of the IEEE
+      Conference on Computer Vision and Pattern Recognition (pp. 7784-
+      7793). https://openaccess.thecvf.com/content_cvpr_2018/html/Camgoz_
+      Neural_Sign_Language_CVPR_2018_paper.html
+
+[21] Duarte, A., Palaskar, S., Ventura, L., Ghadiyaram, D., DeHaan, K., Metze,
+      F., Torres, J., & Giro-i-Nieto, X. (2021). How2Sign: A large-scale multi-
+      modal dataset for continuous American Sign Language. In Proceedings of
+      the IEEE/CVF Conference on Computer Vision and Pattern Recognition
+      (pp. 2735-2744). https://openaccess.thecvf.com/content/CVPR2021/html/
+      Duarte_How2Sign_A_Large-Scale_Multimodal_Dataset_for_Continuous_
+      American_Sign_Language_CVPR_2021_paper.html
+
+[22] Forster, J., Schmidt, C., Koller, O., Bellgardt, M., & Ney, H. (2014). Ex-
+      tensions of the sign language recognition and translation corpus RWTH-
+      PHOENIX-Weather. In Proceedings of the 9th International Conference on Lan-
+      guage Resources and Evaluation (pp. 1911-1916). https://aclanthology.org/
+      L14-1472/
+
+[23] Holden, D., Komura, T., & Saito, J. (2017). Phase-functioned neural networks
+      for character control. ACM Transactions on Graphics, 36(4), Article 42. doi:
+      https://doi.org/10.1145/3072959.3073663
+
+[24] Jiang, T., Lu, P., Zhang, L., Ma, N., Han, R., Lyu, C., Li, Y., & Chen, K.
+      (2023). RTMPose: Real-time multi-person pose estimation based on MMPose.
+      arXiv preprint arXiv:2303.07399. https://arxiv.org/abs/2303.07399
+
+[25] Vaezi Joze, H. R., & Koller, O. (2018). MS-ASL: A large-scale data set
+      and benchmark for understanding American Sign Language. arXiv preprint
+      arXiv:1812.01053. https://arxiv.org/abs/1812.01053
+
+[26] Koller, O., Forster, J., & Ney, H. (2015). Continuous sign language recogni-
+      tion: Towards large vocabulary statistical recognition systems handling mul-
+      tiple signers. Computer Vision and Image Understanding, 141, 108-125. doi:
+      https://doi.org/10.1016/j.cviu.2015.09.013
+
+[27] Kovar, L., Gleicher, M., & Pighin, F. (2002). Motion graphs. ACM Transactions
+      on Graphics, 21(3), 473-482. doi: https://doi.org/10.1145/566654.566605
+
+[28] Lakens, D. (2017). Equivalence tests: A practical primer for t tests, correlations,
+      and meta-analyses. Social Psychological and Personality Science, 8(4), 355-362.
+      doi: https://doi.org/10.1177/1948550617697177
+
+                                                     32
+[29] Li, D., Rodriguez, C., Yu, X., & Li, H. (2020). Word-level deep sign language
+      recognition from video: A new large-scale dataset and methods comparison. In
+      Proceedings of the IEEE/CVF Winter Conference on Applications of Computer
+      Vision (pp. 1459-1469). https://openaccess.thecvf.com/content_WACV_
+      2020/html/Li_Word-level_Deep_Sign_Language_Recognition_from_Video_
+      A_New_Large-scale_WACV_2020_paper.html
+
+[30] Loper, M., Mahmood, N., Romero, J., Pons-Moll, G., & Black, M. J. (2015).
+      SMPL: A skinned multi-person linear model. ACM Transactions on Graphics,
+      34(6), Article 248. doi: https://doi.org/10.1145/2816795.2818013
+
+[31] Moon, G., Yu, S. I., Chang, H., & Lee, K. M. (2020). InterHand2.6M: A dataset
+      and baseline for 3D interacting hand pose estimation from a single RGB image.
+      In European Conference on Computer Vision (pp. 548-564). doi: https://doi.
+      org/10.1007/978-3-030-58580-8_33
+
+[32] Pataky, T. C. (2012). One-dimensional statistical parametric mapping in Python.
+      Computer Methods in Biomechanics and Biomedical Engineering, 15(3), 295-
+      301. doi: https://doi.org/10.1080/10255842.2010.527837
+
+[33] Pavlakos, G., Choutas, V., Ghorbani, N., Bolkart, T., Osman, A. A. A.,
+      Tzionas, D., & Black, M. J. (2019). Expressive body capture: 3D hands, face,
+      and body from a single image. In Proceedings of the IEEE/CVF Conference
+      on Computer Vision and Pattern Recognition (pp. 10975-10985). https://
+      openaccess.thecvf.com/content_CVPR_2019/html/Pavlakos_Expressive_
+      Body_Capture_3D_Hands_Face_and_Body_From_a_CVPR_2019_paper.html
+
+[34] Peng, X. B., Abbeel, P., Levine, S., & van de Panne, M. (2018). DeepMimic:
+      Example-guided deep reinforcement learning of physics-based character skills.
+      ACM Transactions on Graphics, 37(4), Article 143. doi: https://doi.org/10.
+      1145/3197517.3201311
+
+[35] Ramsay, J. O., & Silverman, B. W. (2005). Functional Data Analysis (2nd ed.).
+      Springer. doi: https://doi.org/10.1007/b98888
+
+[36] Savitzky, A., & Golay, M. J. E. (1964). Smoothing and differentiation of data by
+      simplified least squares procedures. Analytical Chemistry, 36(8), 1627-1639. doi:
+      https://doi.org/10.1021/ac60214a047
+
+[37] Simon, T., Joo, H., Matthews, I., & Sheikh, Y. (2017). Hand key-
+      point detection in single images using multiview bootstrapping. In Proceed-
+      ings of the IEEE Conference on Computer Vision and Pattern Recogni-
+
+                                                     33
+      tion (pp. 1145-1153). https://openaccess.thecvf.com/content_cvpr_2017/
+      html/Simon_Hand_Keypoint_Detection_CVPR_2017_paper.html
+[38] Westlake, W. J. (1976). Symmetrical confidence intervals for bioequivalence tri-
+      als. Biometrics, 32(4), 741-744. doi: https://doi.org/10.2307/2529259
+[39] Zimmermann, C., & Brox, T. (2017). Learning to estimate 3D hand pose
+      from single RGB images. In Proceedings of the IEEE International Conference
+      on Computer Vision (pp. 4903-4911). https://openaccess.thecvf.com/
+      content_iccv_2017/html/Zimmermann_Learning_to_Estimate_ICCV_2017_
+      paper.html
+[40] Zimmermann, C., Ceylan, D., Yang, J., Russell, B., Argus, M., & Brox,
+      T. (2019). FreiHAND: A dataset for markerless capture of hand pose and
+      shape from single RGB images. In Proceedings of the IEEE/CVF Interna-
+      tional Conference on Computer Vision (pp. 813-822). https://openaccess.
+      thecvf.com/content_ICCV_2019/html/Zimmermann_FreiHAND_A_Dataset_
+      for_Markerless_Capture_of_Hand_Pose_and_ICCV_2019_paper.html
+
+                                                     34
+

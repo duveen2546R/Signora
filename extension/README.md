@@ -373,6 +373,11 @@ is playing) waits frozen on its first frame.
 When a unit is fingerspelled, the panel labels it **Fingerspelling (alphabet fallback, not a
 reviewed ISL sign)**; other literal units are labelled **Literal preview**.
 
+While the letters are being signed, the whole word is shown in a speech bubble above the avatar's
+head (caption and CSV playback alike). It appears with the word's first letter and goes away when
+the next sign, hold or rest begins. `vendor/spelledWord.js`, shared with the `/watch` page, works out
+which word a letter belongs to.
+
 ### Fallback when YouTube will not release captions
 
 Observed on this very video: with the video paused and CC off, the player never requested timed

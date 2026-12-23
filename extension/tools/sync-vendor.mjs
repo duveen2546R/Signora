@@ -28,6 +28,11 @@ export const VENDORED = [
     from: resolve(repoRoot, 'frontend/src/unity/packedMotion.js'),
     to: resolve(repoRoot, 'extension/vendor/packedMotion.js'),
   },
+  {
+    // Names the word being fingerspelled, for the bubble above the avatar here and on /watch.
+    from: resolve(repoRoot, 'frontend/src/video/spelledWord.js'),
+    to: resolve(repoRoot, 'extension/vendor/spelledWord.js'),
+  },
 ]
 
 const check = process.argv.includes('--check')

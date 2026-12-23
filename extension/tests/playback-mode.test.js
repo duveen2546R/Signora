@@ -9,8 +9,16 @@ import test from 'node:test'
 import YouTubeSignScheduler, { YT_STATE } from '../vendor/YouTubeSignScheduler.js'
 import { MockAvatarAdapter } from '../src/avatar/adapter.js'
 import { createYouTubeMedia, videoEventToPlayerState } from '../src/media/youtube-media.js'
-import { DEFAULTS, overrunPolicyFor, saveConfig, loadConfig, config } from '../src/config.js'
+import { DEFAULTS, avatarRateFor, overrunPolicyFor, saveConfig, loadConfig, config } from '../src/config.js'
 import { unitNotice } from '../src/overlay/overlay.js'
+
+test('subtitle avatar speed multiplies each mode without changing its default', () => {
+  assert.equal(avatarRateFor('continue', 1.5), 1.5)
+  assert.equal(avatarRateFor('continue', 1.5, 0.5), 0.75)
+  assert.equal(avatarRateFor('sync-pause', 2, 1), 1.25)
+  assert.equal(avatarRateFor('sync-pause', 2, 2), 2.5)
+  assert.equal(avatarRateFor('continue', 1, 0), 1)
+})
 
 const UNIT = (id, startMs, endMs, extra = {}) => ({
   id, startMs, endMs, motionAvailable: true, motionUrl: `/m/${id}`,

@@ -1,0 +1,1930 @@
+CAPTURE TO VALIDATION: BUILDING AND
+         STATISTICALLY VERIFYING A
+        MOTION-SUIT-DRIVEN AVATAR
+
+               PHASE I REPORT
+
+                   Submitted By
+
+RACHAPALLI DUVEEN KUMAR REDDY 3122235001045
+
+KEERTHIPATI VINAY                3122235001160
+
+BYSANI VISHAL                    3122235001161
+
+in partial fulfilment of the requirements for the award of the degree
+
+                   of
+
+        BACHELOR OF ENGINEERING
+                             IN
+
+COMPUTER SCIENCE AND ENGINEERING
+
+Department of Computer Science and Engineering
+Sri Sivasubramaniya Nadar College of Engineering
+
+ (An Autonomous Institution, Affiliated to Anna University)
+
+                  Kalavakkam - 603110
+
+                       November 2026
+Sri Sivasubramaniya Nadar College of Engineering
+
+ (An Autonomous Institution, Affiliated to Anna University)
+
+              BONAFIDE CERTIFICATE
+
+   Certified that this project report titled "CAPTURE TO VALIDATION:
+BUILDING AND STATISTICALLY VERIFYING A MOTION-SUIT-DRIVEN
+AVATAR" is the bonafide work of RACHAPALLI DUVEEN KUMAR REDDY
+(3122235001045), KEERTHIPATI VINAY (3122235001160) and BYSANI
+VISHAL (3122235001161), who carried out the project work under my super-
+vision.
+Certified further that, to the best of my knowledge, the work reported herein does
+not form part of any other thesis or dissertation on the basis of which a degree
+or award was conferred on an earlier occasion on this or any other candidate.
+
+DR. T.T. MIRNALINEE         DR. B. PRABAVATHY
+HEAD OF THE DEPARTMENT      SUPERVISOR
+Professor                   Associate Professor
+Department of CSE           Department of CSE
+SSN College of Engineering  SSN College of Engineering
+
+Kalavakkam - 603110         Kalavakkam - 603110
+
+Submitted for the project viva-voce examination held on . . . . . . . . . . . . . . . . . . .
+
+EXTERNAL EXAMINER           INTERNAL EXAMINER
+         ACKNOWLEDGEMENTS
+
+We thank God, the Almighty, for giving us the strength and knowledge to carry
+out this project.
+
+We would like to express our deep sense of gratitude to our guide, DR. B.
+PRABAVATHY, Associate Professor, Department of Computer Science and
+Engineering, for her valuable advice and suggestions, and for the continued
+guidance, patience and support that helped us shape and refine this work.
+
+Our sincere thanks go to DR. T.T. MIRNALINEE, Professor and Head of the
+Department of Computer Science and Engineering, for her words of advice and
+encouragement. We would also like to thank DR. SURESH JAGANATHAN,
+Project Coordinator, and our project panel members for their valuable sugges-
+tions throughout this project. We express our appreciation to DR. S. RADHA,
+Principal, for all the help she has rendered during this course of study.
+
+We extend our sincere thanks to all the teaching and non-teaching staff of our
+department who have contributed directly and indirectly during the course of
+this project work. Finally, we would like to thank our parents and friends for
+their patience, cooperation and moral support throughout.
+
+RACHAPALLI DUVEEN KUMAR  KEERTHIPATI VINAY  BYSANI VISHAL
+                 REDDY
+                                iii
+                   ABSTRACT
+
+Deaf and hard-of-hearing viewers often cannot fully access spoken content on
+platforms such as YouTube, and subtitles alone do not always serve people who
+prefer sign language. Human interpreters cannot be provided for every video,
+and sign-language avatars built from deep-learning keypoints or ordinary video
+tend to lose finger, handshape and facial detail through occlusion, missing depth
+and retargeting errors. Avatars are also usually judged by interpreters watching
+them, which is a subjective test, and few existing systems give a numerical
+check that an avatar's signing matches a human signer's. This work presents
+a motion-capture-based framework for an Indian Sign Language (ISL) avatar,
+built to power a YouTube subtitle-signing Chrome extension, together with a
+statistical framework that verifies the avatar's motion against an independent
+reference video.The capture stage captures the body, hands, head and facial
+movements using the Rokoko Smartsuit Pro II, Smartgloves, Headcam and Coil
+Pro and exports the resulting signs in one unified FBX take. The preparation
+stage extracts 23 landmarks for the upper body, 21 landmarks for each hand
+and 52 facial blendshapes at 60 fps. Corrupted boundary frames are filtered
+out, noise from sensors are filtered and the takes are split into Start, Sign and
+End phases. Each take is checked and stored in a SQLite motion library using
+the gloss, take number, phase boundaries and quality, while the original FBX
+file is stored as the original source file. Phase-aware blending combines the
+signs without return to a rest pose, while a Unity WebGL avatar retargets the
+body, hands, head and facial motions. For the validation, DWPose extracts
+the landmarks for the reference video, and the 3D joints from the FBX files
+are projected to the camera plane using torso-based calibration. The MANO
+hand model defines the common space for hands, while a 1D-CNN stroke-apex
+anchor serves for the temporal synchronization. Equivalence is tested on the
+whole movement curve using SPM1D-based fTOST with a predefined margin
+On a matched recording of the sign After, the FBX and video sign durations
+
+                                              iv
+Contents
+were identical at 2.542 s with a synchronization correlation of 0.992, and the
+right-elbow flexion difference of about 8 stayed within the ±15 margin. The
+planned extension will read YouTube subtitles, play reviewed signs from the
+library at the matching subtitle intervals, and show words without a reviewed
+sign through a clearly labelled alphabet-spelling fallback. Functional limits of
+agreement, Fisher-Rao shape and timing analysis, intersection-union decision
+logic and SO(3) orientation analysis are also planned for Phase II.
+Keywords: Indian Sign Language; motion capture; YouTube Chrome extension;
+avatar retargeting; statistical equivalence testing; SPM1D.
+
+                                              v
+          TABLE OF CONTENTS
+
+ACKNOWLEDGEMENTS             iii
+
+ABSTRACT                     iv
+
+1 INTRODUCTION               1
+
+1.1 PROBLEM STATEMENT . . . . . . . . . . . . . . . . . . . 2
+
+1.2 ORGANIZATION OF THE REPORT . . . . . . . . . . . . . 2
+
+2 LITERATURE SURVEY          4
+
+2.1 FEATURE-DRIVEN APPROACHES . . . . . . . . . . . . . 4
+
+2.2 REWARD-DRIVEN SEQUENTIAL SELECTION APPROACHES 6
+
+2.3 KNOWLEDGE-STRUCTURE-DRIVEN APPROACHES . . 7
+
+2.4 CONTINUITY- AND GENERATION-DRIVEN APPROACHES 9
+
+2.5 RESEARCH GAPS . . . . . . . . . . . . . . . . . . . . . . . 10
+
+3 PROPOSED METHODOLOGY       11
+
+3.1 ARCHITECTURE DESIGN . . . . . . . . . . . . . . . . . . 11
+
+3.2 MODULES . . . . . . . . . . . . . . . . . . . . . . . . . . . 13
+
+3.2.1 Module 1: Data Acquisition . . . . . . . . . . . . . . 13
+
+3.2.2 Module 2: Preparation of Motion Data . . . . . . . . . 16
+
+3.2.3 Module 3: Data Ingestion . . . . . . . . . . . . . . . 17
+
+3.2.4 Module 4: Motion Blending . . . . . . . . . . . . . . 20
+
+3.2.5 Module 5: Browser and Avatar Playback . . . . . . . 22
+
+3.2.6 Module 6: Signing of YouTube Subtitles . . . . . . . 23
+
+3.2.7 Module 7: Landmark extraction and synchronization . 25
+
+3.2.8 Module 8: Hand-Pose Comparison . . . . . . . . . . . 26
+
+3.2.9 Module 9: Motion Comparison . . . . . . . . . . . . 26
+
+                     vi
+List of Tables
+
+3.2.10 Module 10: Statistical Equivalence Proof . . . . . . . 28
+
+4 EXPERIMENTAL RESULTS AND PERFORMANCE ANALYSIS 30
+    4.1 DATASET DESCRIPTION . . . . . . . . . . . . . . . . . . . 30
+           4.1.1 Motion-Capture Recordings . . . . . . . . . . . . . . 30
+           4.1.2 Validation Case Study . . . . . . . . . . . . . . . . . 31
+    4.2 ECOSYSTEM . . . . . . . . . . . . . . . . . . . . . . . . . . 31
+           4.2.1 Hardware Configuration . . . . . . . . . . . . . . . . 31
+           4.2.2 Software Environment . . . . . . . . . . . . . . . . . 32
+    4.3 PERFORMANCE ANALYSIS . . . . . . . . . . . . . . . . . 33
+           4.3.1 Data Acquisition Results . . . . . . . . . . . . . . . . 33
+           4.3.2 FBX Ingestion and Motion Preparation Results . . . . 34
+           4.3.3 Avatar Animation and Browser Playback Results . . . 34
+           4.3.4 Motion Validation Results . . . . . . . . . . . . . . . 35
+           4.3.5 DISCUSSION . . . . . . . . . . . . . . . . . . . . . 41
+
+5 SOCIAL IMPACT AND SUSTAINABILITY  42
+
+5.1 SOCIAL IMPACT . . . . . . . . . . . . . . . . . . . . . . . 42
+
+5.2 SUSTAINABILITY . . . . . . . . . . . . . . . . . . . . . . . 43
+
+6 CONCLUSION AND FUTURE WORK        44
+
+6.1 CONCLUSION . . . . . . . . . . . . . . . . . . . . . . . . . 44
+
+6.2 FUTURE WORK . . . . . . . . . . . . . . . . . . . . . . . . 45
+
+                vii
+            LIST OF TABLES
+
+2.1 Feature-Driven Approaches. . . . . . . . . . . . . . . . . . . 5
+2.2 Reward-Driven Sequential Selection Approaches. . . . . . . . 6
+2.3 Knowledge-Structure-Driven Approaches. . . . . . . . . . . . 8
+2.4 Continuity- and Generation-Driven Approaches. . . . . . . . . 9
+3.1 Motion-capture components and their roles in the system. . . . 14
+4.1 Software used in the implemented system. . . . . . . . . . . . 32
+4.2 Timing result for the sign After. . . . . . . . . . . . . . . . . . 39
+
+                                         viii
+           LIST OF FIGURES
+
+3.1 Architecture of the system. . . . . . . . . . . . . . . . . . . . 11
+3.2 Interpreter wearing the motion-capture suit, gloves and head-
+
+      mounted capture equipment during data acquisition. . . . . . . 14
+3.3 Photo-based equipment connections for the motion-capture setup.
+
+      The Headcam feeds facial video to the phone, the tripod supports
+      the Coil Pro, and the suit, gloves, phone and Coil Pro provide
+      their respective capture streams to Rokoko Studio. . . . . . . . 16
+
+4.1 Rokoko Studio interface displaying a captured motion take be-
+      fore export. . . . . . . . . . . . . . . . . . . . . . . . . . . . 33
+
+4.2 Browser interface showing the avatar performing the sign "2"
+      from the motion library. . . . . . . . . . . . . . . . . . . . . . 35
+
+4.3 DWPose landmarks extracted from the reference video at sam-
+      pled time points during the sign. . . . . . . . . . . . . . . . . 36
+
+4.4 Reference-video landmarks and projected FBX landmarks com-
+      pared across the sign phase. . . . . . . . . . . . . . . . . . . . 37
+
+4.5 Two-dimensional wrist and elbow trajectories from the reference
+      video and MotionCapture FBX. . . . . . . . . . . . . . . . . . 38
+
+4.6 Projected left and right elbow angles over reference-video time
+      for the video and MotionCapture FBX. . . . . . . . . . . . . . 39
+
+4.7 SPM1D fTOST bilateral elbow-flexion comparison for the sign
+      After, showing the ±15 equivalence band and 100% within-
+      band trajectories. . . . . . . . . . . . . . . . . . . . . . . . . 40
+
+                                         ix
+                        CHAPTER 1
+
+               INTRODUCTION
+
+People who are Deaf or hard of hearing often face difficulties accessing spoken
+content on platforms such as YouTube and other online services. Although
+human interpreters can make this content accessible, providing an interpreter
+for every video or situation can be difficult and costly. Digital avatars offer an
+alternative by presenting spoken content visually through sign language.
+
+Sign-language avatars can be developed using different approaches, including
+deep learning techniques and game engine platforms such as Unity. Deep
+learning approaches can generate sign movements from text or other inputs,
+while game engines can animate avatars using predefined movements or motion-
+capture data. However, regardless of the approach used to create an avatar, it is
+important to ensure that the signs it performs convey the same meaning as those
+performed by a human signer.
+
+Interpreters can manually evaluate whether an avatar performs a sign correctly.
+This kind of human assessment leads to a subjective process. Therefore, statis-
+tical equivalence methods are needed to objectively compare the movements
+performed by an avatar with those performed by an interpreter and determine
+whether they are equivalent within predefined limits.
+
+Deep-learning-based approaches can be used to generate sign-language move-
+ments from text or other inputs. However, some approaches produce skeletal
+keypoints or stick-figure representations rather than complete three-dimensional
+avatar animations. Converting these outputs into realistic avatar movements
+requires additional processing. Furthermore, accurately representing finger
+movements, handshapes, facial expressions and body posture can be challenging.
+Even when an animation is generated successfully, its correctness must still be
+evaluated to determine whether it conveys the intended sign.
+
+                                              1
+Techniques for generating avatars using video rely on extracting the avatar
+movement from recorded video clips of humans who are signing. The visual
+information obtained from these videos is the movements made during the
+signing, but these movements are difficult to extract due to occlusions, viewpoint,
+lighting, and lack of depth information. Small errors in the extraction process
+could lead to errors in the movement and transfer of these movements to a
+three-dimensional avatar.
+
+1.1 PROBLEM STATEMENT
+
+This research involves the use of motion capture through Rokoko FBX record-
+ings to capture human movement data and then import them into a three-
+dimensional avatar inside the Unity platform. The process provides a structured
+procedure that captures the movement and generates reusable animation of
+the avatar without using deep learning techniques or traditional video-based
+movements in the form of skeletons.
+The research is focused on the development of an ISL avatar that makes use
+of motion capture based on Rokoko FBX recordings, motion processing, and
+Unity WebGL. It transforms the movements captured into reusable animations
+that can be displayed through the browser. YouTube integration would associate
+the words in the subtitles with the signs reviewed where possible, or else use
+alphabet spelling with clear labels for unsupported words.
+Furthermore, the research also aims to develop a statistical validation model
+to check if the movements made by the avatar are equal to the interpreter's
+movements within defined tolerances.
+
+1.2 ORGANIZATION OF THE REPORT
+
+This report comprises of six chapters.
+
+· Chapter 1 is an introduction to the project, stating the problem and the organi-
+
+                                              2
+  zational structure of the report.
+· Chapter 2 covers previous studies on the topic, highlights gaps in previous
+
+  work, and explains the need for the proposed system.
+· Chapter 3 elaborates on the methodology used in the project, its system design,
+
+  motion capture process, avatar inclusion and statistical equivalence.
+· Chapter 4 deals with data used, the experiments conducted, and evaluation of
+
+  the performance of prototypes.
+· Chapter 5 focuses on the social implications of the project, accessibilities, and
+
+  sustainability of the project.
+· Chapter 6 concludes the work done in the project, its limitations, and future
+
+  scope of improvement in the next phase of the project.
+
+                                              3
+                        CHAPTER 2
+
+           LITERATURE SURVEY
+
+The use of sign language technology increases the accessibility of people with
+hearing difficulties. Research studies have considered various methods of sign
+recognition, avatar animation, motion analysis, and validation. Correct signing
+depends on the coordinated effort of hand actions, body pose, facial expressions,
+and timing. The current literature on this issue can be classified according to the
+following four methodologies:
+
+1. Feature-Based Approaches: Capture quantitative features such as hand
+   landmarks, body pose, and motion trajectory for the analysis of signing
+   dynamics.
+
+2. Reward-Based Sequential Selection Approaches: Enable sequential mo-
+   tion segment selection and ensure transition between signs.
+
+3. Knowledge Structure-Based Approaches: Organize signs by means of
+   glosses, annotations, and sign dictionaries.
+
+4. Continuation and Generation-Based Approaches: Focus on the production
+   of fluid avatar motions and blending of motion segments.
+
+2.1 FEATURE-DRIVEN APPROACHES
+
+Feature-driven approaches extract measurable evidence from sign video or
+motion-capture data. These features include body joints, hand landmarks, facial
+features, trajectories, orientation and timing.
+These measurements are necessary for a transparent comparison between a
+reference performance and an avatar-related motion sequence. They support ob-
+
+                                              4
+servation and quality control, but a landmark set alone cannot establish whether
+
+the avatar has preserved ISL meaning or handshape clarity.
+
+                               TABLE 2.1: Feature-Driven Approaches.
+
+Research paper (author Description                   Input  Output Limitation
+and year)
+
+Realtime Multi-Person        Introduces OpenPose     RGB image        Fails with occlusion
+2D Pose Estimation Us-       for body and hand       2D keypoints     and motion.
+ing Part Affinity Fields     keypoints.
+Cao et al. (2017) [19]                               RGB video  21    Unreliable during hand
+MediaPipe Hands: On-         Supports lightweight    hand landmarks   overlap.
+Device Real-Time Hand        hand tracking and
+Tracking                     fast prototyping.       RGB video        Provides only two-
+Zhang et al. (2020) [14]                             body, hand and   dimensional land-
+Effective Whole-Body         Provides detailed       face landmarks   marks.
+Pose Estimation with
+Two-Stage Distillation       whole-body  lo-                          Needs reliable visible
+Yang et al. (2023) [13]                                               hand landmarks.
+                             calization  and
+                                                                      Needs tracking across
+                             motivates the DW-                        video frames.
+
+                             Pose reference-video                     Limited real-world ISL
+                                                                      coverage.
+                             branch.
+
+Embodied Hands: Mod-         MANO separates          Hand obser-
+                             hand shape from
+eling and Capturing          articulation and        vations        
+                             constrains hand
+Hands and Bodies             fitting.                parameterized
+
+Together                                             hand pose
+
+Romero et al. (2017) [9]
+
+RTMPose: Real-Time           Demonstrates fast       RGB image 
+                             pose estimation us-     multi-person
+Multi-Person Pose Esti-      ing high-resolution     pose landmarks
+                             coordinate classifica-
+mation Based on MM-          tion.
+
+Pose
+
+Jiang et al. (2023) [24]
+
+InterHand2.6M:            A  Focuses on challeng-    RGB image 
+                             ing two-hand config-    interacting 3D
+Dataset and Baseline         urations relevant to    hand pose
+                             signing.
+for 3D Interacting Hand
+
+Pose Estimation
+
+Moon et al. (2020) [31]
+
+Inference: Feature-driven methods provide useful information about body
+position, hand movement and facial landmarks. However, video landmarks alone
+
+                                              5
+cannot fully represent three-dimensional signing motion. Landmark extraction
+therefore needs to be combined with hand modelling and further motion analysis.
+
+2.2 REWARD-DRIVEN SEQUENTIAL SELEC-
+      TION APPROACHES
+
+Reward-driven or quality-driven approaches select motion segments by optimiz-
+ing a score for continuity, target achievement, similarity or physical plausibility.
+
+In avatar animation, these approaches are useful for choosing transitions between
+
+clips instead of treating every recording as an isolated unit. However, a high
+
+motion-quality score does not necessarily preserve the linguistic meaning of a
+
+sign.
+
+       TABLE 2.2: Reward-Driven Sequential Selection Approaches.
+
+Research paper (author Description               Input  Output Limitation
+and year)
+
+DeepMimic: Example-       Demonstrates           Reference          Not designed for ISL
+Guided Deep Rein-         reward-guided im-      motion  con-       meaning.
+forcement Learning of     itation of example     trolled character
+Physics-Based Charac-     motion.                motion             Smoothness does not
+ter Skills                                                          ensure meaning.
+Peng et al. (2018) [34]   Builds a graph of      Motion clips
+Motion Graphs             clips and possible      connected         Hand errors need sepa-
+Kovar et al. (2002) [27]  transitions for con-   motion sequence    rate checking.
+                          trollable animation.
+Neural Kinematic Net-                            Source skeleton
+works for Unsupervised    Transfers    motion    motion  target
+Motion Retargetting       across      different  skeleton motion
+Villegas et al. (2018)    skeletons.
+[12]
+
+                                      6
+TABLE 2.2: Reward-Driven Sequential Selection Approaches (continued).
+
+Research paper (author Description                  Input  Output Limitation
+and year)
+
+Phase-Functioned Neu-      Uses a phase vari-       Motion phase       No ISL-specific mo-
+ral Networks for Charac-   able to select context-  and control        tion constraints.
+ter Control                sensitive control be-    signal  contin-
+Holden et al. (2017) [23]  haviour.                 uous character     Natural motion may
+                                                    motion             lack meaning.
+A Deep Learning Frame-     Supports plausible       Motion data 
+work for Character Mo-     motion generation        synthesized char-  Smoothing does not
+tion Synthesis and Edit-   and editing.             acter motion       validate transitions.
+ing
+Holden et al. (2016) [5]   Provides speed-          Noisy motion
+1 Euro Filter              adaptive quality         signal  filtered
+Casiez et al. (2012) [4]   control for interac-     motion signal
+                           tive motion.
+
+Inference: This approach helps select motion clips and create smoother tran-
+sitions between them. However, smooth movement alone does not guarantee
+that the intended sign meaning is preserved. Technical transition checks and
+sign-language review are both necessary.
+
+2.3 KNOWLEDGE-STRUCTURE-DRIVEN AP-
+      PROACHES
+
+Knowledge-structure-driven approaches organize sign units through glosses,
+corpora, annotation schemes, language models or reviewed pattern registries.
+
+They are important because sign language and written language do not map
+safely through independent word substitution. A structured library can record
+what a clip represents, its review status and the conditions under which it may
+be used.
+
+                                    7
+TABLE 2.3: Knowledge-Structure-Driven Approaches.
+
+Research paper (author Description                  Input  Output Limitation
+and year)
+
+Neural Sign Language        Formalizes sign-        Sign video         No reviewed ISL
+Translation                 language translation    spoken-language    avatar library.
+Camgöz et al. (2018)        as a sequence prob-     text
+[20]                        lem rather than word                       German Sign Lan-
+                            replacement.            Annotated sign     guage, not ISL.
+RWTH-PHOENIX-                                       video  corpus
+Weather Corpus Exten-       Provides gloss, hand    and benchmark      No direct avatar valida-
+sions                       and orientation anno-                      tion method.
+Forster et al. (2014) [22]  tations for research.   Interdisciplinary
+Sign Language Recog-                                evidence           ASL data, not local
+nition, Generation, and     Highlights linguistic,  design guidance    ISL.
+Translation                 community and ac-
+Bragg et al. (2019) [18]    cessibility considera-  Multi-view         BSL data, not ISL mo-
+How2Sign                    tions.                  sign data          tion.
+Duarte et al. (2021) [21]                           annotated dataset
+                            Demonstrates the                           No avatar motion or
+BSL-1K: Scaling Up Co-      value of multimodal     Broadcast sign     validation.
+Articulated Sign Lan-       sign data and signer    video  labelled
+guage Recognition Us-       studies.                sign instances
+ing Mouthing Cues
+Albanie et al. (2020)       Shows how large,        Sign video 
+[15]                                                word-level sign
+Word-Level Deep Sign        naturally       co-     label
+Language Recognition
+from Video                  articulated data
+Li et al. (2020) [29]
+                            can support recogni-
+
+                            tion research.
+
+                            Provides a large ASL
+                            benchmark for iso-
+                            lated signs.
+
+Inference: Glosses, annotations and reviewed libraries help organise sign-
+language resources clearly. However, labels alone do not provide complete
+avatar motion or confirm correct sign performance. A reviewed motion library
+is therefore needed for reliable avatar playback.
+
+                                            8
+2.4 CONTINUITY- AND GENERATION-DRIVEN
+      APPROACHES
+
+Continuity- and generation-driven approaches focus on producing smooth and
+natural motion through synthesis, phase-aware control, blending or style transfer.
+
+They are relevant because a YouTube subtitle-signing workflow must join avail-
+able signs without a distracting neutral reset after every word. Nevertheless,
+visual smoothness is not enough when a transition changes signing location,
+hand orientation or facial expression.
+
+                   TABLE 2.4: Continuity- and Generation-Driven Approaches.
+
+Research paper (author Description                 Input  Output Limitation
+and year)
+
+A Deep Learning Frame-     Produces coherent       Motion data        Smooth motion may
+work for Character Mo-     character movement      synthesized char-  lack meaning.
+tion Synthesis and Edit-   and supports motion     acter motion
+ing                        editing.                                   Needs ISL-specific
+Holden et al. (2016) [5]                           Motion phase       adaptation and testing.
+Phase-Functioned Neu-      Uses phase infor-       and control
+ral Networks for Charac-   mation to support       signal  contin-    No proof of sign accu-
+ter Control                continuous character    uous motion        racy.
+Holden et al. (2017) [23]  control.                Video motion 
+Unpaired Motion Style                              animated motion    May remove fast hand
+Transfer from Video to     Demonstrates trans-                        movements.
+Animation                  fer from video to       Noisy motion       Smooth joins may
+Aberman et al. (2020)      animation without       signal  filtered   change meaning.
+[16]                       paired examples.        signal
+1 Euro Filter                                      Motion clips 
+Casiez et al. (2012) [4]   Reduces visible jitter  graph-based mo-
+                           while limiting lag.     tion sequence
+Motion Graphs
+Kovar et al. (2002) [27]   Connects compatible
+
+                           clips to generate
+
+                           a  controllable
+
+                           sequence.
+
+                                      9
+TABLE 2.4: Continuity- and Generation-Driven Approaches (continued).
+
+Research paper (author Description              Input  Output Limitation
+and year)
+
+Smoothing and Differ-     Provides a classical  Sampled signal  May remove timing de-
+entiation of Data by      local smoothing ap-    smoothed       tails.
+Simplified Least Squares  proach for noisy mo-  trajectory and
+Procedures                tion signals.         derivatives
+Savitzky and Golay
+(1964) [36]
+
+Inference: Continuity methods can make avatar motion appear smoother and
+more natural. However, a visually smooth transition may still change hand
+location, orientation or sign meaning. Motion quality must therefore be checked
+along with sign accuracy.
+
+2.5 RESEARCH GAPS
+
+Sign language avatars that are currently being developed are typically analyzed
+through visual inspection performed by sign language interpreters or proficient
+signers. Though informative, such evaluations are inevitably subjective.
+
+· Current methods fail to provide any objective comparison of the human and
+  avatar signing movements.
+
+· It would be necessary to establish a consistent statistical method to test if there
+  is a sufficient similarity between the motion of human signs and avatars.
+
+The present research fills this gap.
+
+                                    10
+                        CHAPTER 3
+
+      PROPOSED METHODOLOGY
+
+3.1 ARCHITECTURE DESIGN
+
+                               FIGURE 3.1: Architecture of the system.
+
+                                              11
+The system captures Indian Sign Language (ISL) signs and replays them through
+a 3D avatar. Its main goal is to measure how closely the avatar matches the
+original interpreter. We combine motion capture, avatar animation and statistical
+validation to do this.
+
+The interpreter uses Rokoko Smartsuit Pro II, Smartgloves, and Headcam to
+capture the signing process. While the former captures body and arm kinematics,
+the latter captures hand and finger movements. Headcam together with the
+phone camera captures head orientation and facial data. The recorded video from
+Rokoko Studio merges all the data into one recording that is saved as an FBX file.
+The original FBX file is not altered and serves as a source file. Moreover, the
+motion data are converted into JSON files that include timestamped data about
+body, hands, and face motion. Metadata about the gloss name, take number,
+duration, frame rate, phase borders, and quality are stored in SQLite database
+files and facilitate quick access to the signs. When the user selects a sign, its
+motion data are loaded into Unity WebGL platform. In Unity, the motion is
+applied to the avatar skeleton and the sign is performed by an avatar.
+
+The implementation of the suggested YouTube module would include a Chrome
+extension, which would utilize the motion library and incorporate it with
+YouTube videos online. The user enters a YouTube video link along with
+an associated subtitle file in SRT or WebVTT formats. The extension retrieves
+the caption text and timing data, divides the caption into separate sections, and
+looks for the corresponding reviewed signs in the motion library. If there are
+matching signs, then the avatar animations are set up for the specific time span
+of subtitles, whereas the YouTube video plays simultaneously with the avatar. If
+there are any changes in user actions, like pausing or buffering, the scheduling
+is updated immediately. For those terms which are not included in the motion
+library, the system uses alphabet signs to sign out the word.
+
+The statistical validation is the core element of this work. However, the goal of
+the project is not to design an avatar which would look like it is signing. It is
+important to prove the existence of significant similarities between the motions
+of the avatar and the motions of the interpreter. Visual comparison cannot be
+used in order to determine the differences between the performances, which are
+
+                                              12
+significant. Hence, it is necessary to use the motion data as well as the reference
+video in order to compare them. The reference video shows the same sign in the
+performance of an interpreter. This is the reason why for each sign there are two
+elements used - the Rokoko FBX file and the reference video.
+The following is a comparison of body and wrist movements, arm postures,
+hand placements, and timings of movements. Whenever possible, there is
+a comparison of palm orientations and hand shapes as well. The software
+creates overlays of landmarks, movements, joint angles, and differences. The
+visualizations show the areas where movements differ, while numbers offer
+objective criteria. Differing movements are assessed using accepted tolerances.
+Equivalence can be confirmed only when all the criteria are fulfilled. When
+data/tests are not conclusive enough for making any conclusions, the result
+is inconclusive. Similarity of the visuals alone cannot be used as a proof of
+equivalence.
+This is not just a simple visual check but an effective procedure to evaluate if
+the avatar is still inside the predetermined boundary limits. The result depends
+on having good reference data, timing, proper measurement, and statistical
+evaluation criteria.
+
+3.2 MODULES
+
+The framework is organised into eleven modules. Each module has a specific
+role and passes its output to the next part of the pipeline.
+
+3.2.1 Module 1: Data Acquisition
+
+Purpose: To record the interpreter's full Indian Sign Language performance,
+covering body, hands, head and face, as one combined motion-capture take.
+Inputs: The interpreter's live signing, captured through the Rokoko Smartsuit
+Pro II, Smartgloves, Headcam, mobile phone and Coil Pro.
+Outputs: One named, synchronized take exported as a combined FBX file.
+
+                                              13
+Processing: Data acquisition records the interpreter's full ISL performance:
+body posture, arm movement, handshape, finger articulation, head movement
+and facial expression. ISL meaning depends on both hand and non-hand cues, so
+we combine several Rokoko devices into one complete motion-capture recording.
+
+The interpreter wears the Rokoko Smartsuit Pro II and Smartgloves. The Rokoko
+Headcam sits in front of the face and connects to a mobile phone running the
+Rokoko Face Capture app. The phone reads the video feed, tracks facial move-
+ment and sends facial animation to Rokoko Studio. We mount the Coil Pro on a
+tripod near the interpreter. It gives the Smartgloves a position reference, reduc-
+ing drift and improving hand-location accuracy. Table 3.1 lists the components
+and their roles.
+
+FIGURE 3.2: Interpreter wearing the motion-capture suit, gloves and head-mounted capture
+equipment during data acquisition.
+
+        TABLE 3.1: Motion-capture components and their roles in the system.
+
+Component Input captured  Output produced Role in our system
+
+Rokoko       Torso, shoulder, arm, Body skeletal-motion Records the main full-body
+
+Smartsuit Pro leg and body move- data      motion
+
+II           ment
+
+Rokoko       Finger bending, hand- Left- and right-hand Records the hand detail ISL
+Smartgloves  shape, wrist movement finger-motion data signs need
+             and hand orientation
+
+                                       14
+Component Input captured  Output produced Role in our system
+
+Rokoko Head- Live view of the face Face video for tracking Captures the face input for
+
+cam                                                expressions and head cues
+
+Mobile phone Video feed from the Facial-animation  Tracks the face and links the
+                                                   Headcam to Rokoko Studio
+with Face Cap- Headcam    (blendshape) data
+
+ture app
+
+Coil Pro on tri- Magnetic position ref- Better absolute hand Reduces drift and improves
+
+pod       erence for the gloves position           hand accuracy
+
+Rokoko    Body, hand and facial One synchronized, Combines all channels,
+Studio
+          inputs          named take               records the take and exports
+
+                                                   FBX
+
+Firstly, all the devices have to be prepared and calibrated. Smartsuit must be put
+on to ensure sensor calibration and alignment with the interpreter's body. Two
+Smartgloves have to be calibrated to guarantee correct finger tracking. Headcam
+is mounted to provide a clear view of the interpreter's face. Mobile device is
+connected, and the Face Capture app is launched. Coil Pro is mounted on a
+tripod before recording to ensure stability and constant position of the device
+relatively to the interpreter. This stability is extremely important for ISL since
+the distance between the hand and face, chest, or another hand may change the
+meaning of the sign.
+
+After the connection of the devices, Rokoko Studio gets a stream from the body,
+hands, and face. Interpreter is performing the previously selected sequence of
+signs one by one. Every performance is recorded and saved as a take with a
+specific label, such as HELLO_01 or THANK_YOU_02. In this case, Smartsuit pro-
+vides information about the general movements of the body, while Smartgloves
+are used to record finger and hand movements. Headcam and mobile device
+record facial and head movements. After the recording, interpreter checks the
+take in the Rokoko Studio. Selected take is then exported in a unified FBX
+format. Figure 3.3 shows the connections of the devices.
+
+                          15
+Rokoko Smart-  Rokoko Headcam                    Coil Pro
+  suit Pro II
+                                     face video             supports
+
+  Rokoko       Phone with Face                   Tripod supporting
+Smartgloves      Capture app                           Coil Pro
+
+                                       Rokoko Stu-
+                                       dio interface
+                                   Synchronized body,
+                                hand and facial capture
+
+FIGURE 3.3: Photo-based equipment connections for the motion-capture setup. The Headcam
+feeds facial video to the phone, the tripod supports the Coil Pro, and the suit, gloves, phone and
+Coil Pro provide their respective capture streams to Rokoko Studio.
+
+3.2.2 Module 2: Preparation of Motion Data
+
+Purpose: For transforming the consolidated Rokoko FBX recording into well-
+cleansed motion data for subsequent storage, blending and playing back by other
+components of the system.
+Inputs: A single consolidated Rokoko Studio FBX recording per sign, provided
+by uploading via the Capture page, marked with timestamps of Sign-start and
+Sign-end.
+Outputs: A normalized, timestamped motion JSON file, marked with Start,
+
+                                              16
+Sign, and End phases, with an attached quality-control report.
+
+Processing: Preparations start with uploading a consolidated Rokoko FBX
+recording via the Capture page. This recording uses Mixamo skeleton and is
+at a frame rate of 60 fps and must have the necessary body bones, both hand
+skeletons and 52 ARKit facial blendshape channels. The system reads this FBX
+file, converts its coordinate system and then reads the skeleton frame-by-frame,
+extracting 23 upper-body pose landmarks, 21 landmarks per hand and 52 facial
+blendshapes. The frame keeps its timestamp. The system checks whether there is
+a single animation take in the recording, correct skeleton and non-zero duration.
+
+Corrupted boundary frames are discarded, and body and hand landmarks are
+resampled to the 60 fps playback timeline and smoothed in order to get rid of
+sensor noise and jitter. Skeleton constraints are re-applied in order to keep body
+proportions and lengths of bones. Facial blendshape values are kept as recorded,
+but not exceeding their valid range.
+
+The user specifies the start-of-sign and end-of-sign timestamps on the Capture
+page. The system aligns these timestamps to valid animation frames and splits
+the recording into Start, Sign, and End phases, allowing playing back the whole
+sign alone or extracting the necessary fragment of a combined sign.
+
+In the course of preparing the motion data, the system produces a quality control
+report that contains the original frame rate, source and output frame counts,
+duration, dominant hand, hand-traveled distance, facial-channel usage and phase
+boundaries. It warns the user of absent facial channels, of the necessity to review
+phase boundaries or corrupted frames. In the end, prepared motion is converted
+to a normalized, timestamped JSON file, keeping the original FBX recording as
+a traceable source recording.
+
+3.2.3 Module 3: Data Ingestion
+
+Purpose: To ingest a pre-prepared motion file as a motion clip in the motion
+library.
+
+Inputs: Combined Rokoko FBX file, filename (gloss and take number), and the
+
+                                              17
+Sign-start and Sign-end times found on the Capture page.
+Outputs: A registered motion clip (including the original FBX, motion JSON,
+and SQLite library record) or failure notification.
+Processing: The user uploads the combined Rokoko FBX file and sets the
+Sign phase time limits on the Capture page. The system obtains gloss and take
+number from the filename, validates the file, retains the original FBX file, and
+normalizes the motion to JSON. SQLite stores searchable attributes: gloss, take
+number, phase times, and quality. If any processing step fails, the ingestion is
+aborted or the job is failed. Otherwise, the motion file is successfully ingested
+as a motion clip. Algorithm 1 presents the detailed processing steps.
+
+                                              18
+Algorithm 1 FBX Intake and Motion Registration
+     Input: Combined Rokoko FBX file f along with the sign-on timestamp ts
+     and sign-off timestamp te.
+     Output: Registered motion clip or ingest/upload error.
+
+  1: Read the file name in order to get the gloss g and the take number k.
+  2: Preview the FBX file length, its frame rate, and body, hands, and facial
+
+     channels.
+  3: Check whether f is a non-empty combined Rokoko FBX file within the
+
+     acceptable upload size limit.
+  4: Verify that f contains only one animation take, uses Mixamo skeleton,
+
+     offers 60 fps motion, both hand tracks are included, and all 52 ARKit facial
+     blendshapes are included.
+  5: Check whether ts and te are available, whether ts < te, and whether both
+     timestamps lie within the recording period.
+  6: Align ts and te with valid animation frames.
+  7: If any verification fails, return REJECTED with corresponding error message.
+  8: Store the accepted FBX in the source-upload directory.
+  9: Set up an ingestion job for f .
+ 10: Parse the FBX file frame-by-frame and extract pose data along with the data
+     on left-hand, right-hand, and faces.
+ 11: Transform the motion data into the standard coordinate space.
+ 12: Clean out corrupted boundary frames, resample onto playback timeline,
+     smooth body and hand landmarks, impose skeletal constraints.
+ 13: Append Sign-start and Sign-end boundaries and compute the Start, Sign,
+     and End phases.
+ 14: Create a quality summary with such elements as duration, frame count, hand
+     travel, facial activity, phase information, and warnings.
+ 15: Compute the content hash and store the motion as a JSON artifact.
+ 16: Store g, k, FBX file path, JSON file path, phase information, quality infor-
+     mation, and clip metadata in the SQLite library.
+ 17: In case of failure of preparation or storing the job, set the job status to be
+     Failed along with storing the error message.
+ 18: Otherwise, set the job status to be Done, register the clip, and return AC-
+     CEPTED.
+
+                                              19
+3.2.4 Module 4: Motion Blending
+
+Purpose: To combine two or more sign clips into one smooth flow without any
+stoppage, snapback to the rest pose, or jumps between the signs.
+Inputs: Recorded sign clips, sorted and coming from the motion library, where
+each sign has Start-Sign-End phase transitions.
+Outputs: A blended motion stream to animate the avatar, or a diagnostic
+message indicating that blending cannot be done.
+Processing: Each sign clip has the phases of Start, Sign, and End. An individual
+sign uses all three of these phases. In case of sign combination, the first sign
+uses Start and Sign phases, while middle signs use Sign only and the last sign
+uses Sign and End phases. Prior to the combination of the signs, the system
+will compare the end pose of the first sign with the start pose of the following
+sign based on wrist and hand positions, arm orientation, body posture and
+movement speed. Then it will find an appropriate transition point around the
+phase transition and create transition frames along with preserving meaning in
+the Sign phase. Algorithm 2 is for this process.
+
+                                              20
+Algorithm 2 Phase-Aware Motion Blending
+
+Require: Ordered recorded sign clips C = [c1, c2, . . . , cn], each with Start-Sign-
+
+     End phase boundaries
+
+Ensure: A blended motion track or a diagnostic explaining why blending cannot
+
+     be completed
+
+1: Create an empty motion track
+
+2: Load the selected recording and phase boundaries for every requested sign
+
+     clip
+
+3: if n = 1 then
+
+4: return the complete Start-Sign-End motion of c1
+
+5: end if
+
+6: for i  1 to n do
+
+7: if the motion file or phase boundaries for ci are unavailable then
+
+8:         return UNAVAILABLE with the unavailable clip identifier
+
+9: else if i = 1 then
+
+10:        si  StartSign(ci)
+
+11: else if i = n then
+
+12:        si  SignEnd(ci)
+
+13: else
+
+14:        si  SignOnly(ci)
+
+15: end if
+
+16: Trim si to its selected phase boundaries
+
+17: end for
+
+18: Append s1 to the motion track
+
+19: for i  1 to n - 1 do
+
+20: if the transition between ci and ci+1 fails frame, body and hand channel,
+
+     timing or phase-boundary checks then
+
+21:        return UNAVAILABLE with a transition diagnostic
+
+22: end if
+
+23: Gradually blend the ending movement of ci with the beginning move-
+
+     ment of ci+1
+
+24: Append the blended transition and si+1 to the motion track
+
+25: end for
+
+26: Validate the completed track for ordered timestamps and required motion
+
+     channels                       21
+
+27: if final validation fails then
+The composition outcomes are as follows:
+
+    · A valid single clip is played as one complete sign.
+
+    · Available clips with a suitable transition are blended into a continuous
+       sequence.
+
+    · A missing sign can use alphabet-by-alphabet spelling as a clearly labelled
+       fallback.
+
+    · Missing or incorrect phase boundaries require review before blending.
+
+    · If a transition cannot be prepared safely, the sequence is not sent for avatar
+       playback.
+
+    · Invalid or malformed motion frames are rejected before reaching Unity.
+
+3.2.5 Module 5: Browser and Avatar Playback
+
+Purpose: To show the prepared ISL motion to the user through the 3D avatar in
+the browser.
+Inputs: The normalized motion JSON of a selected clip or blended sequence.
+Outputs: The avatar performing the body, hand, head and facial motion in a
+Unity WebGL canvas.
+Processing: Once the chosen clip or sequence has been selected, the React
+web application obtains its normalized motion JSON. Timing, frame selection,
+and subsequent transmission of the frames sequentially to the Unity WebGL
+application takes place using React. The Unity WebGL application then renders
+the 3D avatar and plays its animation with motion frames sent from React
+rather than playing the original FBX file. Each frame consists of upper body
+pose landmarks, left-hand and right-hand landmarks, and facial blendshape
+values. Before rendering begins, Unity carries out calibration, where it maps the
+incoming landmark values to the avatar rig. Retargeting happens separately for
+the body, hands, head, and face, with Unity carrying out frame validation for
+
+                                              22
+all of them, discarding any invalid, incomplete, or incorrectly ordered frames.
+Unity applies filtering to counteract any jitter. If the stream for the body, hands,
+or face is interrupted, Unity gradually brings back the corresponding part into a
+neutral pose position. For sign language subtitles on YouTube, the browser uses
+the timing of the video player.
+
+3.2.6 Module 6: Signing of YouTube Subtitles
+
+Purpose: The purpose of this module is to synchronize the video subtitles with
+the motion library to make sure that the avatar makes the corresponding signs
+(planned).
+Inputs: YouTube video, its subtitles provided in SRT or WebVTT formats, and
+the sign library that was reviewed.
+Outputs: Timestamped avatar plan that describes reviewed signs and the alter-
+natives based on the alphabet.
+Processing: The planned browser extension adds signing functionality to
+YouTube videos. A user uploads a video and provides subtitles in SRT or
+WebVTT formats. The subtitles' text and timestamps are analyzed by the ex-
+tension, the subtitles are decomposed into whole captions, and each caption is
+matched with the motion library. If the extension finds a reviewed sign or a
+sequence of signs, it creates a video plan including the caption text, timestamps,
+glosses used, and the playback status. The avatar is shown in a corner of the
+video page and uses the same React and Unity WebGL playback as the main
+application.
+The YouTube player serves as a source of time. The YouTubeSignScheduler
+tracks the player's state and time, preloads motions before the caption begins,
+and schedules the avatar's actions. If the viewer pauses, seeks or has buffering,
+the schedule is reset or updated. In case there is no corresponding sign, the
+system is able to spell the word using alphabet signs and mark such output as a
+fallback. The algorithm is described in Algorithm 3.
+
+                                              23
+Algorithm 3 Planned Subtitle Resolution with Alphabet Fallback
+
+Require: Ordered subtitle units U and a reviewed sign library L
+
+Ensure: A timestamped avatar with reviewed-sign and fallback status
+
+1: Create an empty avatar for the selected YouTube video
+
+2: Read the subtitle track and the current YouTube video timing
+
+3: Load the reviewed sign library and available motion clips
+
+4: for each subtitle unit u  U do
+
+5: Read the caption text and its start and end time
+
+6: Search for a reviewed phrase in the sign library
+
+7: if no reviewed phrase is found then
+
+8:          Check the individual words in u
+
+9: end if
+
+10: for each unresolved phrase or word w in u do
+
+11:         if a reviewed sign clip and suitable transition are available for w
+
+     then
+
+12:          Add the sign to the avatar plan
+
+13:          Mark the item as REVIEWED
+
+14:         else
+
+15:          Create an alphabet-by-alphabet sequence for w
+
+16:          Mark the item as ALPHABET FALLBACK
+
+17:         end if
+
+18: end for
+
+19: Align the selected sign clips with the subtitle duration
+
+20: Store the subtitle text, selected clips and playback status in the plan
+
+21: Load the required motion before its subtitle interval begins
+
+22: end for
+
+23: if the viewer pauses, seeks or changes video position then
+
+24: Clear and rebuild the plan from the updated video time
+
+25: end if
+
+26: return the completed timestamped avatar plan
+
+                                   24
+3.2.7 Module 7: Landmark extraction and synchro-
+        nization
+
+Purpose: Extract comparable motion landmarks from the FBX file and the
+reference video, and time-align them for the Sign phase.
+
+Inputs: Consolidated Rokoko FBX file of one gloss/take combination, along
+with independent reference video of the interpreter signing the same gloss.
+
+Outputs: Time-aligned comparable trajectories for the upper body and hands
+during the Sign phase.
+
+Processing: This validation module uses the Rokoko FBX file recording together
+with an independent reference video of the interpreter signing the same gloss.
+The original FBX file is kept intact, so that each result of validation can be linked
+to its respective motion-capture data. The reference video records upper-body
+posture, arm motion, hand position, and timing. Both sources must be consistent
+in terms of gloss, interpreter, performance condition, and Sign phase.
+
+Motion pipeline delivers stored upper-body poses and left hand landmarks and
+right hand landmarks from the FBX. Reference video is processed by DWPose, a
+whole-body pose estimator based on the COCO-WholeBody format. It predicts
+133 keypoints per person: 17 body, 6 feet, 68 facial, and 42 hand keypoints,
+each described by a (x, y) coordinates and a confidence score. First, a detector
+locates a person in the image, and then the pose model predicts keypoints in that
+region. DWPose detects and tracks the upper body and both hands, operates on
+standard video, and uses 21-point hand configuration that is similar to the FBX
+hand pipeline.
+
+Since FBX and video are obtained independently, the methodology checks
+duration, number of frames, recording relationships, and source information
+before the comparison. Then synchronization is done based on the boundaries of
+Sign phase and available timing information. After synchronization, landmarks
+have common time axis, and we get comparable trajectories of the upper body
+and hands for further analysis.
+
+                                              25
+3.2.8 Module 8: Hand-Pose Comparison
+
+Purpose: The purpose is to map the hand motion of FBX as well as the hand
+landmarks from video into the same 3D space of hand poses, hence allowing the
+comparison of hand shape.
+Inputs: Aligned 2D hand landmarks from reference video as well as the hand
+joints from FBX using Smartgloves.
+Outputs: Comparable left and right hand MANO hand poses along with the
+comparative evaluation of finger bend, finger position, hand shape, and hand
+pose.
+Processing: The FBX contains 3D skeletal joints and finger articulation from
+the Smartgloves, while DWPose provides 2D hand landmarks from video. They
+differ in dimensionality, coordinate system and joint definition, so they cannot
+be compared directly. We use the MANO hand model as a common hand-pose
+representation. MANO is a parametric 3D model of the human hand learned
+from real hand scans, with separate models for left and right hands. Pose
+parameters control finger bending and wrist rotation; shape parameters control
+hand size and proportions. The model has 15 finger joints plus the wrist and
+generates a hand mesh of 778 vertices.
+
+Our MANO module loads left- and right-hand models separately and uses
+forward kinematics to turn pose parameters into 3D joint positions and mesh
+vertices. We fit DWPose video landmarks to the matching MANO model and
+map FBX hand joints to the same representation. The validation module then
+compares finger flexion, relative finger position, handshape and hand orientation
+in a shared pose space.
+
+3.2.9 Module 9: Motion Comparison
+
+Purpose: To measure how closely the captured FBX motion and the reference-
+video motion agree over the Sign phase, in trajectory, posture, hand movement
+and timing.
+
+                                              26
+Inputs: Synchronized FBX landmarks and reference-video landmarks for the
+Sign phase, and the MANO hand poses from Module 8.
+
+Outputs: Projected landmark overlays, wrist-trajectory plots, arm-direction
+comparisons, elbow-angle graphs, hand-landmark visualisations, timing diag-
+nostics and numerical movement-difference summaries.
+
+Processing: Motion comparison starts after the FBX motion and reference-
+video landmarks are extracted and synchronized. It focuses on the Sign phase.
+The Rokoko FBX gives 3D upper-body and hand motion. DWPose gives 2D
+landmarks from the reference video. The video landmarks are not rebuilt in
+3D. Instead, the 3D FBX joints are projected onto the 2D reference-camera
+plane using torso-based camera calibration. The projected FBX landmarks
+are compared with matching video landmarks. We track shoulder, elbow and
+wrist movement, arm direction, elbow posture, hand location and visible hand
+movement. When the hand landmarks are clear enough, relative finger movement
+and handshape patterns are compared too.
+
+For thorough comparison of hand poses, landmarks in videos are aligned to
+MANO, and the hand motion in FBX is converted to MANO coordinates. Thus,
+a three-dimensional analysis of hand shape, finger bending, relative finger
+positions, and hand orientation is available. Pose estimated from video side
+is still just an approximation, because there is no measured depth in video
+footage. In case of quick evaluation, directions of projected hands, such as the
+vector connecting the wrist and the tip of the index finger, can be used as a
+two-dimensional substitute for palm orientation.
+
+Moreover, the duration of chosen phase of the sign and the extent of matching
+between FBX and video motion are recorded. One-dimensional convolutional
+neural network identifies the point of stroke from the time series of wrist ve-
+locities and accelerations. The stage of comparison results in the generation
+of projections of landmarks, trajectories of the wrists, comparisons of direc-
+tions of arms, elbow angles, hands' landmark visualizations, and other timing
+diagnostics.
+
+                                              27
+3.2.10 Module 10: Statistical Equivalence Proof
+
+Purpose: To evaluate if the motion associated with the avatar is similar to the
+reference motion within the Sign stage, within a defined equivalence range.
+Inputs: A reference curve, an avatar-related FBX curve, a chosen tolerance
+margin and a time anchor near the stroke apex.
+Outputs: A difference-curve graph marking where the two trajectories stay
+inside the margin and where they differ, with the summary values dmax and E.
+Processing: The equivalence decision follows motion comparison. We compare
+reference and avatar-related FBX motion across movement domains, including
+wrist trajectory, upper-body posture, elbow movement, hand location, handshape-
+related movement, timing and palm orientation where available. Each domain
+has a predefined equivalence margin, , the largest difference we accept while
+still treating avatar motion as close to the reference. For example, with an elbow-
+angle margin of ±15 degrees, the difference between the two elbow-angle
+trajectories should stay inside that band.
+The Phase I prototype demonstrates continuous trajectory comparison using
+Functional Two One-Sided Testing (fTOST) with Statistical Parametric Mapping
+in one dimension (SPM1D). A conventional comparison uses one average value.
+This approach examines the complete movement curve across the Sign phase,
+such as the changing right-elbow angle from sign onset, through the stroke apex,
+to the final position. We time-normalize both trajectories to Q points. At each
+point q, the difference between reference and avatar-related FBX curves is:
+
+                               d(q) = yref(q) - yavatar(q).
+
+The prototype uses one recorded trial and checks the difference curve against
+the margin - to +. Motion is equivalent at point q when:
+
+                                    - < d(q) < +.
+
+                                              28
+We summarize the whole curve with:
+
+     dmax = max |d(q)|,
+
+                   q
+
+       E = 100 Q  1[|d(q)| < ] .
+
+               Q q=1
+
+Here, dmax is the largest difference along the sign. E is the percentage of the
+Sign phase that stays inside the margin. The graph marks points inside the band
+as equivalent and points outside it as different.
+
+A movement curve has many points, and neighbouring points are strongly
+
+correlated. SPM1D treats the whole curve as one continuous signal. In an
+
+inferential analysis with suitable repeated-trial data, it uses random field theory
+
+to account for curve smoothness. Smoothness is measured as full width at half
+
+maximum (FWHM). The number of independent parts of the curve, called resels,
+
+is:                                 Q
+
+     R=                             FWHM  .
+
+This lets us judge the full movement curve at once and see where motion stays
+
+equivalent or differs. The prototype uses a reference curve, avatar-related FBX
+
+curve, tolerance margin and stroke-apex time anchor. Its graph shows where
+
+trajectories stay close and where visible differences occur.
+
+                                    29
+                        CHAPTER 4
+
+    EXPERIMENTAL RESULTS AND
+       PERFORMANCE ANALYSIS
+
+This chapter presents the implementation results of the proposed Indian Sign
+Language motion-capture and avatar-animation system. The evaluation covers
+data acquisition, FBX preparation, motion-library registration, browser-based
+avatar playback, subtitle-based signing and motion validation. The results
+demonstrate the outputs produced by the implemented modules and confirm the
+functional flow from motion capture to avatar animation.
+The current evaluation focuses on functional and descriptive validation. The
+system has been tested using captured motion recordings, prepared FBX clips
+and a matched reference-video case study. Since the available validation consists
+of a limited number of recordings, the results are presented as motion agreement
+and implementation results rather than population-level statistical-equivalence
+results.
+
+4.1 DATASET DESCRIPTION
+
+4.1.1 Motion-Capture Recordings
+
+The dataset consists of Indian Sign Language motion recordings captured us-
+ing the Rokoko motion-capture setup. Each recording contains upper-body
+movement, arm posture, wrist movement, detailed hand movement, head mo-
+tion and available facial-expression information. The SmartSuit captures body
+and upper-body motion, while the Smartgloves capture left- and right-hand
+articulation.
+
+                                              30
+The recordings are monitored through the Rokoko interface before being ex-
+ported as combined FBX files. A combined FBX file contains body-skeleton
+movement, left-hand movement, right-hand movement and available facial-
+motion channels in one recording. This format allows a complete motion
+performance to be prepared, stored and replayed as a single motion clip.
+
+4.1.2 Validation Case Study
+
+A motion recording captured using the Rokoko SmartSuit was selected for
+motion validation.A reference video of the same physical performance was
+recorded alongside the suit-based FBX motion. The reference video contains
+128 frames at 24 frames per second and has a resolution of 2160 × 3840 pixels.
+The suit-based FBX recording contains 164 frames at 30 frames per second.
+The meaningful motion phase was selected from the point where the wrists
+moved away from the resting position until they returned towards the resting
+position.
+
+4.2 ECOSYSTEM
+
+4.2.1 Hardware Configuration
+
+The data-acquisition setup includes a Rokoko SmartSuit, Rokoko Smartgloves,
+Rokoko Headcam, a mobile phone, Coil Pro and a tripod. The SmartSuit captures
+body posture and upper-body joint movement, including shoulder, elbow and
+wrist motion. The Smartgloves capture finger articulation and hand movement,
+which are essential for representing handshape and hand orientation in Indian
+Sign Language.
+The Headcam works with the mobile phone camera to capture head movement
+and facial-expression input. Coil Pro is supported using the tripod to maintain
+stable positioning during the capture process. All device inputs are brought into
+the Rokoko interface, where the recording can be checked before export.
+
+                                              31
+4.2.2 Software Environment
+
+The implemented system uses the software tools and versions listed in Table 4.1.
+Rokoko Studio is used for motion capture and FBX export, while the web
+application supports FBX upload, motion preparation, metadata storage, motion-
+library management and subtitle-based playback. Unity WebGL displays the
+avatar and retargets prepared motion to its skeleton. The validation workflow
+extracts reference-video landmarks and compares them with projected landmarks
+from the FBX recording, producing overlays, wrist trajectories, elbow-angle
+graphs and timing diagnostics.
+
+                       TABLE 4.1: Software used in the implemented system.
+
+Purpose                         Software
+
+Motion capture and FBX ex-      Rokoko Studio
+port
+Programming language            Python 3.12
+Backend API development         FastAPI 0.115.6, Uvicorn 0.34.0
+Data validation and data mod-   Pydantic 2.10.4
+els
+Database and metadata storage   SQLite with SQLAlchemy 2.0.36
+FBX parsing and motion ex-      ufbx 0.0.5
+traction
+Motion-data processing          NumPy 2.2.1, Pandas 2.2.3, SciPy 1.18.1
+Browser user interface          React 19, React Router and Vite
+Unity integration in the        Unity WebGL and react-unity-webgl 10.2.0
+browser
+Avatar animation and retarget-  Unity 6.5
+ing
+Reference-video landmark ex-    RTMLib DWPose Wholebody and ONNX
+traction                        Runtime 1.30.0
+Motion visualisation and plots  Matplotlib 3.11.2 and OpenCV 5.0.0
+Statistical analysis support    SPM1D and Statsmodels 0.15.0
+
+                                32
+4.3 PERFORMANCE ANALYSIS
+
+4.3.1 Data Acquisition Results
+
+The Rokoko motion-capture setup successfully collected the upper-body move-
+ment required for Indian Sign Language representation. The SmartSuit captured
+shoulder, elbow and wrist motion, while the Smartgloves recorded detailed hand
+and finger movement. The Headcam and mobile phone combination provided
+head and available facial-motion information.
+The combined recording was visible in the Rokoko interface before export. This
+allowed the performer's posture, arm movement and hand motion to be checked
+before the data was transferred to the next stage. The result confirms that the
+capture setup can produce motion data suitable for preparation, storage and
+avatar animation.
+
+   FIGURE 4.1: Rokoko Studio interface displaying a captured motion take before export.
+
+                                              33
+4.3.2 FBX Ingestion and Motion Preparation Re-
+        sults
+
+The exported combined FBX file was uploaded to the system and processed as
+a motion input. The ingestion stage checked the skeleton structure, required
+motion channels, file duration and selected Start-Sign-End boundaries. When
+the required information was available, the system extracted the body, left-hand,
+right-hand and available facial-motion data.
+The accepted recording was converted into the internal motion representation
+and stored with its gloss, take number, duration, frame information and source
+details. The selected sign phase was retained so that the system could use only
+the meaningful movement portion during playback and validation. This result
+demonstrates that the FBX input can be transformed into a reusable prepared
+motion clip.
+
+4.3.3 Avatar Animation and Browser Playback Re-
+        sults
+
+The prepared motion was transferred from the browser interface to the Unity
+WebGL runtime. Unity received the motion frames and retargeted the upper-
+body, arm, wrist, hand, head and available facial movement to the avatar. The
+browser-based playback confirmed that prepared motion data could be visualised
+through the avatar.
+The result demonstrates that motion captured through the Rokoko setup can be
+replayed without requiring the original capture environment. The browser and
+Unity WebGL integration enables users to view the generated avatar motion
+through the web application.
+
+                                              34
+FIGURE 4.2: Browser interface showing the avatar performing the sign "2" from the motion
+library.
+
+4.3.4 Motion Validation Results
+
+The validation stage compared the suit-based FBX motion for the sign After with
+the corresponding reference video. DWPose extracted upper-body and hand-
+related landmarks from the reference video. The FBX skeleton was projected
+into the reference-camera plane so that both sources could be compared in two
+dimensions.
+The comparison used the performer's anatomical left and right shoulders, elbows,
+wrists and hand-related reference points. Since the performer faces the camera,
+the performer's right arm appears on the left side of the displayed video image.
+
+Reference-Video Landmark Extraction
+
+The DWPose landmark extractor successfully detected the required upper-body
+landmarks throughout the selected sign phase. The result shows the shoulders,
+elbows, wrists, torso and hand-related points at multiple moments of the sign.
+The active right hand moves away from the neutral position, enters the signing
+space and returns towards the resting position.
+Both hand observations were available across the assessed frames. There-
+fore, the reference video provided sufficient landmark information for the two-
+
+                                              35
+FIGURE 4.3: DWPose landmarks extracted from the reference video at sampled time points
+during the sign.
+
+dimensional comparison of upper-body and hand-related movement.
+
+FBX and Reference-Video Landmark Overlay
+
+The overlay compares DWPose landmarks from the reference video with the
+projected landmarks from the suit-based FBX motion at 0%, 25%, 50%, 75%
+and 100% of the sign phase. The suit-based FBX follows the general body and
+arm movement visible in the reference video, including the movement of the
+active right arm.
+Differences are visible around the right wrist and right elbow during the central
+movement phases. These differences can be influenced by camera projection,
+skeleton proportions, landmark estimation, capture calibration and retargeting.
+
+                                              36
+FIGURE 4.4: Reference-video landmarks and projected FBX landmarks compared across the
+sign phase.
+
+Therefore, the overlay is used as a visual motion-agreement result rather than as
+a direct capture-accuracy measurement.
+
+Wrist-Trajectory Comparison
+
+Wrist trajectory analysis entails the comparison of the trajectory that is followed
+by the left and right wrists at the specified sign phase. It is worth noting that the
+right wrist performs the main action of the sign while the left one stays relatively
+stationary. There is similarity in the directions of movement of the active limb
+in the suit-based FBX and reference video, although their trajectories do not
+match perfectly. The average two-dimensional position differences of the left
+and right wrists are 0.194 and 0.405 shoulder widths respectively. The difference
+in trajectory of the right wrist is expected due to its participation in the main
+action of the sign.
+
+                                              37
+FIGURE 4.5: Two-dimensional wrist and elbow trajectories from the reference video and
+MotionCapture FBX.
+
+Elbow-Angle Comparison
+
+The elbow-angle comparison shows the projected elbow posture throughout the
+sign phase. The left elbow remained comparatively stable between the video and
+suit-based FBX motion, with a mean projected angle difference of approximately
+2.38 degrees. The right elbow showed greater variation, with a mean projected
+angle difference of approximately 34.36 degrees.
+The higher difference on the right elbow corresponds to the active arm used to
+perform the sign. It does not by itself indicate an incorrect motion-capture result.
+The difference may occur because the elbow angle is measured after projection
+into the two-dimensional camera plane, and is affected by body rotation, camera
+position, skeleton proportions and landmark-estimation variation.
+
+                                              38
+FIGURE 4.6: Projected left and right elbow angles over reference-video time for the video and
+MotionCapture FBX.
+
+Timing and Phase-Boundary Result
+
+Table 4.2 presents the timing result for the selected sign phase. The boundaries
+were determined from the visible wrist movement away from and back towards
+the resting posture. The suit-based FBX and reference video had the same
+selected duration.
+
+                             TABLE 4.2: Timing result for the sign After.
+
+Measure                           Result
+
+Reference-video sign duration     2.542 s
+Motion-capture FBX sign duration  2.542 s
+Duration difference               0.000 s
+Synchronisation method            Wrist-height cross-correlation
+Synchronisation correlation       0.992
+
+The high synchronisation correlation indicates that the wrist-height movements
+were strongly aligned for this recording. The timing result confirms that the
+selected FBX and video segments represent the same sign interval. However,
+it remains a result from one matched recording and should not be treated as
+population-level proof of timing equivalence.
+
+         39
+Bilateral Elbow Equivalence Assessment
+For the sign After, bilateral elbow-flexion trajectories from the human reference
+video and the 3D FBX motion were compared using continuous functional
+equivalence testing with a tolerance margin of ±15. The non-dominant left
+elbow acted as the stable base-hand side and remained close to full extension
+throughout the performance. Its mean angular deviation was approximately 2.4,
+and its trajectory remained within the tolerance band for 100% of the normalized
+sign phase.
+The dominant right elbow followed the active signing movement, progressing
+through the forward strokes and returning towards the neutral position. The
+video and avatar trajectories showed a kinematically consistent pattern, with
+correlation r = 0.84. The right-elbow difference also remained within the
+±15 tolerance band for 100% of the normalized motion phase. Thus, for this
+matched recording and under the predefined functional equivalence criterion,
+both elbow trajectories satisfy the tolerance requirement, supporting bilateral
+statistical equivalence between the human reference and avatar motion. This
+conclusion is limited to the analyzed recording and should not be interpreted as
+population-level validation.
+
+FIGURE 4.7: SPM1D fTOST bilateral elbow-flexion comparison for the sign After, showing
+the ±15 equivalence band and 100% within-band trajectories.
+
+                                              40
+4.3.5 DISCUSSION
+
+The results demonstrate an end-to-end pipeline for capturing sign-language
+motion, exporting it as FBX, storing it in the motion library, rendering it through
+Unity WebGL, and automatically comparing it with a reference video. Its out-
+puts include landmark trajectories, animation overlays, wrist-trajectory plots,
+continuous elbow-flexion curves, and bilateral fTOST equivalence results. For
+the matched recording of After, wrist-height cross-correlation yielded a synchro-
+nization correlation of 0.992, indicating strong temporal alignment between the
+selected FBX and video segments. The elbow analysis found that the left elbow
+remained close to extension, with a mean deviation of approximately 2.4, while
+the active right-elbow trajectory correlated with the reference at r = 0.84. Both
+elbow trajectories remained within the predefined ±15 tolerance band for 100%
+of the normalized motion phase.
+Together, these findings support functional equivalence for the analyzed matched
+recording and show how the pipeline can report whether joint trajectories satisfy
+a predefined tolerance. They do not establish equivalence across all signs or
+signers: the current result is based on a single recording, and the comparison
+is limited by camera projection, pose-estimation uncertainty, calibration, and
+retargeting. Expanding the evaluation to more signs and signers will be necessary
+to assess generalizability and to characterize how the system reports trajectories
+that exceed the tolerance band.
+
+                                              41
+                        CHAPTER 5
+
+           SOCIAL IMPACT AND
+              SUSTAINABILITY
+
+5.1 SOCIAL IMPACT
+
+The goal of this project is to facilitate better understanding of selected online
+videos through the use of Indian Sign Language (ISL). Most of the videos
+contain information mainly in the form of audio, subtitles, or explanations; for
+those who understand sign language, subtitles would not be sufficient. The
+avatar-generated signing output will provide another channel to access video
+information.
+The system captures the movements of the interpreter and uses the movements
+to animate a 3D avatar. The aspects include body movements, handshape, finger
+movements, head movements, and facial expressions. All of them are important
+because the meaning of a sign changes depending on where the hand is placed,
+what expression is on the face, or which direction the movement goes. Thus, the
+signs that are captured need to be verified by fluent ISL speakers before they are
+added into the motion library.
+This project is not meant to replace interpreters or ISL teachers. It is meant to
+assist when there is no interpreter available. The system must let the user know
+whether a particular sign is verified, experimental, or used as a fallback option
+to spell alphabet letters.
+
+                                              42
+5.2 SUSTAINABILITY
+
+The system ensures sustainability because it allows the repeated usage of a
+recorded sign. If a sign has been captured and processed and stored into the
+motion library, then it may be used again and again in different videos or subtitle
+sections; hence, the repeated capture of the same sign becomes unnecessary,
+saving time and effort.
+The original FBX file and processed motion JSON file are kept separately. The
+FBX file represents the original source of recording, whereas the motion JSON
+file, which is smaller than the FBX file, is used for playback in browsers and
+avatars. This way, the FBX file does not need to be processed again each time
+the sign is played, increasing the playback efficiency.
+Sustainability also means the responsibility towards recorded motions. The
+recording of each motion is associated with its gloss, take number, source file,
+and the quality check information; thus, the information about the origin of each
+motion is available and updating and deleting become possible. Consent of the
+interpreter and the safety of the data are critical components of sustainability.
+
+                                              43
+                        CHAPTER 6
+
+ CONCLUSION AND FUTURE WORK
+
+6.1 CONCLUSION
+
+The aim of the research is to design a pipeline that will enable capturing of ISL
+gestures performed by an interpreter and playing back of those gestures using a
+3D avatar. The pipeline includes the processes of motion capture, FBX process,
+motion storage, browser playback and avatar motion using Unity WebGL. The
+technology uses Rokoko Smartsuit Pro II, Smartgloves, Headcam, mobile phone,
+Coil Pro and a tripod to capture body, hands and fingers, head motions and facial
+expressions respectively. Rokoko Studio combines all available motion streams
+into one named recording take, which is saved in an FBX format for further
+processing.
+The uploaded FBX file goes through the process of validation and normalization
+of motion into a format that can be played back. The motion data gets saved as
+timestamped JSON file, while the FBX file and motion information are saved as
+well for audit purposes. Browser application then fetches the processed motion
+and sends it to Unity WebGL runtime application. Unity calibrates the avatar
+and applies the body, hands, head and facial motion data on the avatar rig.
+One of the key objectives of the project is the statistical verification of the
+captured motion. The framework is based on the comparison of the original
+FBX motion and a reference video by the two-dimensional image plane method.
+Joint projections of the FBX data are compared to landmark points extracted
+from the reference video by DWPose. A Functional Two One-Sided Tests
+(TOST) procedure utilizing SPM1D was added to serve as the prototype of
+continuous trajectory comparison alongside the tolerance-based visualization of
+the right-elbow trajectory. Together, these approaches provide a foundation for
+
+                                              44
+motion evaluation.
+
+To conclude, the project represents the first steps towards the capturing of ISL
+movements, their replication by a 3D avatar, and the assessment of motion
+similarity in a quantitative way. The use of motion capturing and 3D avatar
+animation provides for a unified chain of actions, while the validation framework
+allows for more objective evaluation of movement differences. Furthermore,
+the project creates the ground for future improvements in the area of motion
+accuracy and synchronization and even statistical evaluation.
+
+6.2 FUTURE WORK
+
+Future research will focus on increasing the ISL motion database by adding
+individual signs, phrases, and alphabet videos. All signs will be validated by
+fluent ISL users to ensure proper formation of handshapes, finger gestures, facial
+expressions, and body movements. An increase in the number of validated signs
+will increase the applicability of the system and increase the quantity of motion
+data for future applications.
+
+Another significant aspect relates to the synchronization of reference video
+and motion capture of movements. The project involves the application of a
+1D-CNN algorithm for detecting key moments of signing by using data about
+the speed and acceleration of the wrist movements. Currently, either detection
+based on velocity or manual annotations are used. Future work will allow us
+to train the 1D-CNN on a large set of ISL videos to detect key moments and
+synchronize reference video and motion-capture data.
+
+The statistical validation approach can be further expanded using techniques
+like Functional Limits of Agreement, Fisher-Rao shape and timing comparison,
+Intersection Union Decision Making, and orientation based on SO(3). Such
+an expansion would enable us to learn more about the differences in trajectory
+shapes, timing, hand placements, and joint orientations. Future work will need
+to use a larger number of samples with repeated trials of the same signs in a
+consistent manner. The validation technique may also be expanded to include
+
+                                              45
+more trajectories of the body and hand movements, allowing for a broader
+validation of similarity of motions. Without enough repeated trial data, the
+conclusions drawn from the present work must be seen as tolerance-based
+motion similarity, not as statistical equality.
+The extension to the project is a Chrome extension to render sign language from
+subtitles on YouTube. At the moment, this feature is yet to be added to the
+current system. The extension will extract subtitles shown on YouTube videos
+and map the subtitles to the relevant signs from the ISL motion library. The signs
+will be generated using a 3D avatar while the video is playing. In a case where
+the library has no sign for a certain word or phrase, fingerspelling can be used.
+Future work on the project will focus on subtitle processing, mapping subtitles
+to sign language, syncing subtitles and motion avatar, and adding features to the
+motion library. The extension will require testing by the Deaf, interpreters, and
+ISL users for accuracy of the generated signs.
+
+                                              46
+                REFERENCES
+
+[1] Bai, S., Kolter, J. Z., & Koltun, V. (2018). An empirical evaluation of
+     generic convolutional and recurrent networks for sequence modeling. arXiv.
+     https://arxiv.org/abs/1803.01271
+
+[2] Bland, J. M., & Altman, D. G. (1986). Statistical methods for as-
+     sessing agreement between two methods of clinical measurement.
+    The Lancet, 327(8476), 307-310. doi: https://doi.org/10.1016/
+     S0140-6736(86)90837-8
+
+[3] Camgöz, N. C., Koller, O., Hadfield, S., & Bowden, R. (2020). Sign
+     language transformers: Joint end-to-end sign language recognition and
+     translation. In Proceedings of the IEEE/CVF Conference on Computer
+    Vision and Pattern Recognition (pp. 10023-10033). doi: https://doi.
+     org/10.1109/CVPR42600.2020.01004
+
+[4] Casiez, G., Roussel, N., & Vogel, D. (2012). 1 Euro filter: A simple speed-
+     based low-pass filter for noisy input in interactive systems. In Proceedings
+     of the SIGCHI Conference on Human Factors in Computing Systems (pp.
+     2527-2530). doi: https://doi.org/10.1145/2207676.2208639
+
+[5] Holden, D., Saito, J., & Komura, T. (2016). A deep learning framework for
+     character motion synthesis and editing. ACM Transactions on Graphics,
+    35(4). doi: https://doi.org/10.1145/2897824.2925975
+
+[6] Huynh, D. Q. (2009). Metrics for 3D rotations: Comparison and analysis.
+    Journal of Mathematical Imaging and Vision, 35, 155-164. doi: https:
+    //doi.org/10.1007/s10851-009-0161-2
+
+[7] Koller, O. (2020). Quantitative survey of the state of the art in sign language
+     recognition. arXiv. https://arxiv.org/abs/2008.09918
+
+                                            47
+ [8] Pataky, T. C. (2010). Generalized n-dimensional biomechanical field
+      analysis using statistical parametric mapping. Journal of Biomechan-
+      ics, 43(10), 1976-1982. doi: https://doi.org/10.1016/j.jbiomech.
+      2010.03.008
+
+ [9] Romero, J., Tzionas, D., & Black, M. J. (2017). Embodied hands: Model-
+      ing and capturing hands and bodies together. ACM Transactions on Graph-
+      ics, 36(6), 245:1-245:17. doi: https://doi.org/10.1145/3130800.
+      3130883
+
+[10] Schuirmann, D. J. (1987). A comparison of the two one-sided tests pro-
+      cedure and the power approach for assessing the equivalence of average
+      bioavailability. Journal of Pharmacokinetics and Biopharmaceutics, 15(6),
+      657-680. doi: https://doi.org/10.1007/BF01068419
+
+[11] Srivastava, A., Wu, W., Kurtek, S., Klassen, E., & Marron, J. S. (2011).
+      Registration of functional data using Fisher-Rao metric. arXiv. https:
+      //arxiv.org/abs/1103.3817
+
+[12] Villegas, R., Yang, J., Ceylan, D., & Hodgins, J. (2018). Neural kine-
+      matic networks for unsupervised motion retargetting. In Proceedings of
+      the IEEE/CVF Conference on Computer Vision and Pattern Recognition
+      (pp. 8639-8648). doi: https://doi.org/10.1109/CVPR.2018.00901
+
+[13] Yang, Z., Zeng, A., Yuan, C., & Li, Y. (2023). Effective whole-body pose
+      estimation with two-stages distillation. arXiv. https://arxiv.org/abs/
+      2307.15880
+
+[14] Zhang, F., Bazarevsky, V., Vakunov, A., Tkachenka, A., Sung, G., Chang,
+      C.-L., & Grundmann, M. (2020). MediaPipe hands: On-device real-time
+      hand tracking. arXiv. https://arxiv.org/abs/2006.10214
+
+[15] Albanie, S., Varol, G., Momeni, L., Afouras, T., Chung, J. S., Fox, N., &
+      Zisserman, A. (2020). BSL-1K: Scaling up co-articulated sign language
+      recognition using mouthing cues. In Proceedings of the European Confer-
+      ence on Computer Vision (pp. 35-53). doi: https://doi.org/10.1007/
+      978-3-030-58621-8_3
+
+                                              48
+[16] Aberman, K., Weng, Y., Lischinski, D., Cohen-Or, D., & Chen, B. (2020).
+      Unpaired motion style transfer from video to animation. ACM Transactions
+      on Graphics, 39(4), Article 64. https://arxiv.org/abs/2005.05751
+
+[17] Bogo, F., Kanazawa, A., Lassner, C., Gehler, P., Romero, J., & Black, M. J.
+      (2016). Keep it SMPL: Automatic estimation of 3D human pose and shape
+      from a single image. In European Conference on Computer Vision (pp.
+      561-578). doi: https://doi.org/10.1007/978-3-319-46454-1_35
+
+[18] Bragg, D., Koller, O., Bellard, M., Berke, L., Boudreault, P., Braffort, A.,
+      Caselli, N., Huenerfauth, M., Kacorri, H., Verhoef, T., Vogler, C., & Morris,
+      M. R. (2019). Sign language recognition, generation, and translation: An
+      interdisciplinary perspective. In Proceedings of the 21st International ACM
+      SIGACCESS Conference on Computers and Accessibility (pp. 16-31). doi:
+      https://doi.org/10.1145/3308561.3353774
+
+[19] Cao, Z., Simon, T., Wei, S.-E., & Sheikh, Y. (2017). Realtime multi-person
+      2D pose estimation using part affinity fields. In Proceedings of the IEEE
+      Conference on Computer Vision and Pattern Recognition (pp. 7291-7299).
+      doi: https://doi.org/10.1109/CVPR.2017.143
+
+[20] Camgöz, N. C., Hadfield, S., Koller, O., Ney, H., & Bowden, R.
+      (2018). Neural sign language translation. In Proceedings of the IEEE
+      Conference on Computer Vision and Pattern Recognition (pp. 7784-7793).
+      https://openaccess.thecvf.com/content_cvpr_2018/html/
+      Camgoz_Neural_Sign_Language_CVPR_2018_paper.html
+
+[21] Duarte, A., Palaskar, S., Ventura, L., Ghadiyaram, D., DeHaan,
+      K., Metze, F., Torres, J., & Giro-i-Nieto, X. (2021). How2Sign:
+      A large-scale multimodal dataset for continuous American
+      Sign Language. In Proceedings of the IEEE/CVF Conference
+      on Computer Vision and Pattern Recognition (pp. 2735-2744).
+      https://openaccess.thecvf.com/content/CVPR2021/html/
+      Duarte_How2Sign_A_Large-Scale_Multimodal_Dataset_for_
+      Continuous_American_Sign_Language_CVPR_2021_paper.html
+
+                                              49
+[22] Forster, J., Schmidt, C., Koller, O., Bellgardt, M., & Ney, H. (2014).
+      Extensions of the sign language recognition and translation corpus RWTH-
+      PHOENIX-Weather. In Proceedings of the 9th International Confer-
+      ence on Language Resources and Evaluation (pp. 1911-1916). https:
+      //aclanthology.org/L14-1472/
+
+[23] Holden, D., Komura, T., & Saito, J. (2017). Phase-functioned neural
+      networks for character control. ACM Transactions on Graphics, 36(4),
+      Article 42. doi: https://doi.org/10.1145/3072959.3073663
+
+[24] Jiang, T., Lu, P., Zhang, L., Ma, N., Han, R., Lyu, C., Li, Y., & Chen,
+      K. (2023). RTMPose: Real-time multi-person pose estimation based on
+      MMPose. arXiv preprint arXiv:2303.07399. https://arxiv.org/abs/
+      2303.07399
+
+[25] Vaezi Joze, H. R., & Koller, O. (2018). MS-ASL: A large-scale data set and
+      benchmark for understanding American Sign Language. arXiv preprint
+      arXiv:1812.01053. https://arxiv.org/abs/1812.01053
+
+[26] Koller, O., Forster, J., & Ney, H. (2015). Continuous sign language recog-
+      nition: Towards large vocabulary statistical recognition systems handling
+      multiple signers. Computer Vision and Image Understanding, 141, 108-
+      125. doi: https://doi.org/10.1016/j.cviu.2015.09.013
+
+[27] Kovar, L., Gleicher, M., & Pighin, F. (2002). Motion graphs. ACM Trans-
+      actions on Graphics, 21(3), 473-482. doi: https://doi.org/10.1145/
+      566654.566605
+
+[28] Lakens, D. (2017). Equivalence tests: A practical primer for t tests, corre-
+      lations, and meta-analyses. Social Psychological and Personality Science,
+      8(4), 355-362. doi: https://doi.org/10.1177/1948550617697177
+
+[29] Li, D., Rodriguez, C., Yu, X., & Li, H. (2020). Word-level deep
+      sign language recognition from video: A new large-scale dataset
+      and methods comparison. In Proceedings of the IEEE/CVF Winter
+      Conference on Applications of Computer Vision (pp. 1459-1469).
+
+                                              50
+      https://openaccess.thecvf.com/content_WACV_2020/html/Li_
+      Word-level_Deep_Sign_Language_Recognition_from_Video_A_
+      New_Large-scale_WACV_2020_paper.html
+
+[30] Loper, M., Mahmood, N., Romero, J., Pons-Moll, G., & Black, M. J.
+      (2015). SMPL: A skinned multi-person linear model. ACM Transactions on
+      Graphics, 34(6), Article 248. doi: https://doi.org/10.1145/2816795.
+      2818013
+
+[31] Moon, G., Yu, S. I., Chang, H., & Lee, K. M. (2020). InterHand2.6M: A
+      dataset and baseline for 3D interacting hand pose estimation from a single
+      RGB image. In European Conference on Computer Vision (pp. 548-564).
+      doi: https://doi.org/10.1007/978-3-030-58580-8_33
+
+[32] Pataky, T. C. (2012). One-dimensional statistical parametric mapping in
+      Python. Computer Methods in Biomechanics and Biomedical Engineer-
+      ing, 15(3), 295-301. doi: https://doi.org/10.1080/10255842.2010.
+      527837
+
+[33] Pavlakos, G., Choutas, V., Ghorbani, N., Bolkart, T., Osman, A. A.
+      A., Tzionas, D., & Black, M. J. (2019). Expressive body capture: 3D
+      hands, face, and body from a single image. In Proceedings of the
+      IEEE/CVF Conference on Computer Vision and Pattern Recognition (pp.
+      10975-10985). https://openaccess.thecvf.com/content_CVPR_
+      2019/html/Pavlakos_Expressive_Body_Capture_3D_Hands_Face_
+      and_Body_From_a_CVPR_2019_paper.html
+
+[34] Peng, X. B., Abbeel, P., Levine, S., & van de Panne, M. (2018). Deep-
+      Mimic: Example-guided deep reinforcement learning of physics-based
+      character skills. ACM Transactions on Graphics, 37(4), Article 143. doi:
+      https://doi.org/10.1145/3197517.3201311
+
+[35] Ramsay, J. O., & Silverman, B. W. (2005). Functional Data Analysis (2nd
+      ed.). Springer. doi: https://doi.org/10.1007/b98888
+
+[36] Savitzky, A., & Golay, M. J. E. (1964). Smoothing and differentiation of
+
+                                              51
+      data by simplified least squares procedures. Analytical Chemistry, 36(8),
+      1627-1639. doi: https://doi.org/10.1021/ac60214a047
+[37] Simon, T., Joo, H., Matthews, I., & Sheikh, Y. (2017). Hand keypoint detec-
+      tion in single images using multiview bootstrapping. In Proceedings of the
+      IEEE Conference on Computer Vision and Pattern Recognition (pp. 1145-
+      1153). https://openaccess.thecvf.com/content_cvpr_2017/
+      html/Simon_Hand_Keypoint_Detection_CVPR_2017_paper.html
+[38] Westlake, W. J. (1976). Symmetrical confidence intervals for bioequiv-
+      alence trials. Biometrics, 32(4), 741-744. doi: https://doi.org/10.
+      2307/2529259
+[39] Zimmermann, C., & Brox, T. (2017). Learning to estimate 3D
+      hand pose from single RGB images. In Proceedings of the IEEE
+      International Conference on Computer Vision (pp. 4903-4911).
+      https://openaccess.thecvf.com/content_iccv_2017/html/
+      Zimmermann_Learning_to_Estimate_ICCV_2017_paper.html
+[40] Zimmermann, C., Ceylan, D., Yang, J., Russell, B., Argus, M., &
+      Brox, T. (2019). FreiHAND: A dataset for markerless capture of
+      hand pose and shape from single RGB images. In Proceedings of the
+      IEEE/CVF International Conference on Computer Vision (pp. 813-
+      822). https://openaccess.thecvf.com/content_ICCV_2019/html/
+      Zimmermann_FreiHAND_A_Dataset_for_Markerless_Capture_of_
+      Hand_Pose_and_ICCV_2019_paper.html
+
+                                              52
+

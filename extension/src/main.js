@@ -29,6 +29,7 @@ import {
 import { CsvSequencePlayer, describeCsv, isCsvPlan } from './plan/csv-sequence.js'
 import YouTubeSignScheduler, { YT_STATE } from '../vendor/YouTubeSignScheduler.js'
 import { decodePackedMotion } from '../vendor/packedMotion.js'
+import { spelledWordAt } from '../vendor/spelledWord.js'
 
 /** Promise-wrapped chrome.runtime.sendMessage; rejects with the worker's error text. */
 function callBackground(type, payload) {
@@ -104,12 +105,14 @@ export class SignoraSession {
       onPickSubtitle: () => this.pickSubtitleFile(),
       onDownloadCaptions: () => this.downloadCaptions(),
       onChangeMode: (mode) => this.setPlaybackMode(mode),
+      onAvatarSpeed: (speed) => this.setAvatarSpeed(speed),
       onCsvToggle: () => { this.csvPlayer?.toggleByUser(); this.paintStatus() },
       onCsvSpeed: (speed) => this.setCsvSpeed(speed),
       onCsvFingerspellingSpeed: (speed) => this.setCsvFingerspellingSpeed(speed),
     }).mount(settings.overlayExpanded)
     this.overlay.update({
       adapterName: settings.avatarAdapter,
+      avatarSpeed: settings.avatarSpeed,
       playbackMode: PLAYBACK_MODES[settings.playbackMode] ? settings.playbackMode : 'play-together',
     })
 
@@ -367,6 +370,7 @@ export class SignoraSession {
       const patch = {
         progress: state.progress ?? 0,
         activeGloss: state.activeGloss,
+        spelledWord: this.spelledWordNow(),
         rate: this.csvPlayer ? this.csvPlayer.speed : this.media?.getPlaybackRate?.() ?? state.rate ?? 1,
       }
       if (state.reason === 'error') patch.detail = `The avatar could not play this sign: ${state.error}`
@@ -518,7 +522,7 @@ export class SignoraSession {
       overrunPolicy: overrunPolicyFor(settings),
       prepareMotion: (motion, unit, policy) => {
         // Called as each sign starts, with the policy it plays under.
-        this.adapter?.setPlaybackRate(avatarRateFor(policy, this.media.getPlaybackRate()))
+        this.adapter?.setPlaybackRate(avatarRateFor(policy, this.media.getPlaybackRate(), config().avatarSpeed))
         // 'sync-pause' holds the video for the complete sign at the configured avatar speed.
         return policy === 'sync-pause' ? motion : {
           ...motion,
@@ -539,7 +543,7 @@ export class SignoraSession {
     this.scheduler.start()
     // Seed the scheduler with the player's current state so a video already playing is picked up.
     this.scheduler.setPlayerState(this.video.paused ? YT_STATE.PAUSED : YT_STATE.PLAYING)
-    this.adapter.setPlaybackRate(avatarRateFor(this.scheduler.overrunPolicy, this.media.getPlaybackRate()))
+    this.adapter.setPlaybackRate(avatarRateFor(this.scheduler.overrunPolicy, this.media.getPlaybackRate(), config().avatarSpeed))
 
     this.syncAdvertisementState()
     this.uiTimer = setInterval(() => {
@@ -577,6 +581,17 @@ export class SignoraSession {
     log('playback mode', mode)
   }
 
+  /** Change the subtitle avatar's rate without changing the YouTube video speed. */
+  async setAvatarSpeed(speed) {
+    const value = Number(speed)
+    if (![0.5, 0.75, 1, 1.25, 1.5, 2].includes(value)) return
+    const settings = await saveConfig({ avatarSpeed: value })
+    this.overlay.update({ avatarSpeed: value })
+    if (this.scheduler && this.media && !this.csvPlayer) {
+      this.adapter?.setPlaybackRate(avatarRateFor(this.scheduler.overrunPolicy, this.media.getPlaybackRate(), settings.avatarSpeed))
+    }
+  }
+
   bindVideoEvents() {
     const add = (target, name, handler) => {
       target.addEventListener(name, handler)
@@ -603,7 +618,7 @@ export class SignoraSession {
         if (name === 'ratechange') {
           const rate = this.media.getPlaybackRate()
           // Sync and pause uses a fixed avatar speed; video speed remains the viewer's choice.
-          this.adapter?.setPlaybackRate(avatarRateFor(this.scheduler?.overrunPolicy, rate))
+          this.adapter?.setPlaybackRate(avatarRateFor(this.scheduler?.overrunPolicy, rate, config().avatarSpeed))
           this.overlay.update({ rate })
           return
         }
@@ -639,6 +654,19 @@ export class SignoraSession {
   }
 
   /**
+   * The word being fingerspelled on screen at this moment, for the bubble above the avatar, or
+   * null while it performs an ordinary sign, holds, waits or rests.
+   */
+  spelledWordNow() {
+    if (this.adShowing) return null
+    if (this.csvPlayer) return spelledWordAt(this.csvPlayer.performingUnit)
+    const active = this.scheduler?.active
+    if (!active) return null
+    const unit = this.allUnits.find((entry) => entry.id === active.id) ?? active
+    return spelledWordAt(unit, this.adapter?.snapshot?.().activeOccurrence)
+  }
+
+  /**
    * Translate the live media/adapter/plan state into the overlay's status line.
    *
    * The caption and glosses shown are those of the unit the avatar is actually signing (or is
@@ -656,7 +684,7 @@ export class SignoraSession {
     if (this.adShowing) {
       this.overlay.update({
         status: 'advertisement', caption: 'Advertisement — signing paused', glosses: [],
-        activeGloss: null, unitStatus: null, fingerspelledWords: [],
+        activeGloss: null, unitStatus: null, fingerspelledWords: [], spelledWord: null,
       })
       return
     }
@@ -682,7 +710,7 @@ export class SignoraSession {
 
     const patch = {
       status, progress: snapshot.progress ?? 0, rate: this.media.getPlaybackRate(),
-      modePending: this.scheduler.pendingPolicy !== null,
+      modePending: this.scheduler.pendingPolicy !== null, spelledWord: this.spelledWordNow(),
     }
     const shown = signing
       ? this.allUnits.find((unit) => unit.id === signing.id) ?? signing
@@ -714,7 +742,7 @@ export class SignoraSession {
     if (this.adShowing) {
       this.overlay.update({
         status: 'advertisement', caption: 'Advertisement — signing paused', glosses: [],
-        activeGloss: null, unitStatus: null, fingerspelledWords: [],
+        activeGloss: null, unitStatus: null, fingerspelledWords: [], spelledWord: null,
       })
       return
     }
@@ -727,6 +755,7 @@ export class SignoraSession {
       rate: snapshot.speed, modePending: false,
       progress: snapshot.itemCount ? Math.min(1, snapshot.index / snapshot.itemCount) : 0,
       activeGloss: snapshot.state === 'signing' ? avatar.activeGloss ?? null : null,
+      spelledWord: this.spelledWordNow(),
     }
     // A plan that failed for any reason other than missing recordings still has to say so.
     if (this.planStatusValue === 'failed' && !['blocked', 'error'].includes(snapshot.state)) {
@@ -796,7 +825,7 @@ export class SignoraSession {
     this.csvPlayer = null
     this.pendingAdapter?.destroy?.()
     this.pendingAdapter = null
-    this.overlay?.update({ csv: null })
+    this.overlay?.update({ csv: null, spelledWord: null })
     this.adapter?.destroy?.()
     this.adapter?.clear?.()
     this.adapter = null
